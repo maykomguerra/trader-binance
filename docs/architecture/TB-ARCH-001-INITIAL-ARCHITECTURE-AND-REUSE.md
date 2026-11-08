@@ -118,3 +118,9 @@ Referências oficiais para próxima análise documental, sem conectar conta:
 ## 8. Protocolo de continuidade
 
 Antes de nova atividade: verificar `trader-binance/develop` remoto e Issue #1, depois consultar somente as dependências pertinentes no CODEX Trader. Uma tarefa principal por vez. Estados separados: `PROPOSED`, `DOCUMENTED`, `OWNER_RATIFIED`, `PUBLISHED`, `FROZEN`, `IMPLEMENTED`, `RUNTIME_VALIDATED`, `OPERATIONALLY_AUTHORIZED`. Toda entrega deve indicar links/SHAs reais e itens não realizados. Não reabrir verificações encerradas sem divergência material.
+
+## Adendo de continuidade — pesquisa externa de reutilização (08/11/2026)
+
+Este é um adendo **posterior** à proposta original TB-ARCH-001; não altera retroativamente seus estados ou alegações históricas. TB-002 e TB-003 já foram integradas à `develop`, segundo [Painel Mestre #1](../../issues/1). A prioridade vigente passa a ser TB-004, sem comunicação externa. Para módulos posteriores, consultar o [TB-REUSE-001](../research/TB-REUSE-001-EXTERNAL-CODE-AND-RESULTS.md), que seleciona reuso externo verificável em backtesting, validação, Risk, ledger, OMS, recuperação e UX.
+
+**Direção proposta, não congelada ou implementada:** preservar contratos offline próprios e módulos já existentes; preferir o menor porte de arquivo/testes a substituir frameworks inteiros. Antes de qualquer integração, verificar licença, dependências transitivas, SHAs, incompatibilidades de preço/quantidade, condições de mercado e testes no destino. O sucesso de engenharia de um módulo não promove estratégias para operação real. As propostas TB-005 a TB-008 no TB-REUSE-001 são backlog e não substituem a frente única TB-004.
