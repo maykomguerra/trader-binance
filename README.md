@@ -43,3 +43,10 @@ A governança, decisões normativas, congelamentos e bloqueios do CODEX Trader *
 - Nunca registrar segredos ou credenciais em Git. Avaliar licenças de terceiros antes de copiar bibliotecas/ativos.
 
 **Governança:** o Architecture Owner conserva autoridade final. Documentação, fonte implementada, validação em runtime e autorização operacional são estados diferentes.
+
+## Pesquisa externa aplicada e reaproveitamento (TB-REUSE-001)
+
+- [TB-REUSE-001 — fontes de código, evidências, armadilhas e roadmap executável](docs/research/TB-REUSE-001-EXTERNAL-CODE-AND-RESULTS.md) — **pesquisa/documentação publicada; módulos externos ainda não portados**.
+- Diretriz do Owner (08/11/2026): antes de criar qualquer módulo ou estratégia, procurar componentes existentes no CODEX Trader e nos projetos externos selecionados, comparar reuso/adaptação/reimplementação, licenças, dependências, testes e custos. **Evitar repetir pesquisas com resultados negativos**, sem assumir rentabilidade apenas por backtest lucrativo.
+- Reuso priorizado para incrementos futuros: simulador causal [0xRuAI](https://github.com/0xRuAI/honest-backtester), validação walk-forward [pooriag](https://github.com/pooriag/crypto-strategy-backtest), Risk/ledger [0Smallcat](https://github.com/0Smallcat0/crypto-quant-signal), ordens/recuperação [Hummingbot](https://github.com/hummingbot/hummingbot) e [Trade Lab](https://github.com/gistrec/trade-lab), UX/diagnósticos [Binance Trading Bot](https://github.com/chrisleekr/binance-trading-bot). Todas são **referências candidatas**, não integrações executadas.
+- **Prioridade permanece TB-004**, a ponte inteiramente offline entre o núcleo Python TB-003 e a UI TB-002. Backtest, Risk, ledger e integração Binance só entram na ordem documentada no Painel Mestre e exigem escopo de implementação próprio.
