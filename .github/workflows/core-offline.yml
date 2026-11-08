@@ -11,6 +11,7 @@ on:
       - "pyproject.toml"
       - "examples/offline_historical_replay.py"
       - "examples/offline_spot_backtest.py"
+      - "examples/offline_strategy_comparison.py"
       - ".github/workflows/core-offline.yml"
   push:
     branches: [develop]
@@ -22,6 +23,7 @@ on:
       - "pyproject.toml"
       - "examples/offline_historical_replay.py"
       - "examples/offline_spot_backtest.py"
+      - "examples/offline_strategy_comparison.py"
       - ".github/workflows/core-offline.yml"
   workflow_dispatch:
 
@@ -49,6 +51,8 @@ jobs:
         run: python examples/offline_historical_replay.py
       - name: Run offline Spot fee/slippage simulation example
         run: python examples/offline_spot_backtest.py
+      - name: Run causal strategy research and benchmarks (offline)
+        run: python examples/offline_strategy_comparison.py
       - name: No executable exchange client code in offline package
         run: |
           python - <<'PY'
