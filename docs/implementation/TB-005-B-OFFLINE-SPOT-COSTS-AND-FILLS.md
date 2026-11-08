@@ -1,6 +1,6 @@
 # TB-005-B — Simulador Spot offline com custos e preenchimento hipotético
 
-**Situação:** código candidato; não equivale a backtest completo ou autorização operacional.  
+**Situação:** IMPLEMENTADO / PUBLICADO EM `develop` pelo [PR #6](https://github.com/maykomguerra/trader-binance/pull/6), squash `745be09c0fa355b5bdfe5c7fb739e98ac7771a0f`, [CI do PR](https://github.com/maykomguerra/trader-binance/actions/runs/42531347099) e [CI pós-merge](https://github.com/maykomguerra/trader-binance/actions/runs/42531434237) `SUCCESS`. Não equivale a backtest completo ou autorização operacional.  
 **Origem no destino:** `trader-binance/develop@efc72e0498a2a4d5b52ce18f3fa257e11cb13626`.  
 **Fonte CODEX Trader (leitura):** `codex-trader/develop@a6809d9ad175c0f331bfe0658082c8230fe7881e`.  
 **Referência externa contextual (MIT):** [honest-backtester, commit 05c7a8b](https://github.com/0xRuAI/honest-backtester/tree/05c7a8bc6dcd1b3bb8efcf95a0c3c5340c2c0577), `backtester/engine.py`, `tests/test_execution_realism.py`; [crypto-strategy-backtest, commit fd210a3](https://github.com/pooriag/crypto-strategy-backtest/tree/fd210a38e4786b31acd06bc081dca9d79ecd3ff4), `src/cryptobt/backtest.py`.
@@ -39,7 +39,7 @@ O PnL exibido é a diferença entre patrimônio **bruto marcado** no último fec
 
 - `tests/test_offline_backtest.py`: 23 testes novos, cobrindo preço na barra posterior, precisão `Decimal`, taxa e slippage, caixa insuficiente, ausência de short, não preenchimento parcial, notional mínimo parametrizado, recebimento atrasado, confirmação atrasada, decisão anterior ao fechamento, sinal tardio, histórico faltante/conflitante, ordem temporal, deduplicação e ausência de fills em falha.
 - `examples/offline_spot_backtest.py`: cenário sintético com saldo inicial **fictício** de USD 200, taxa 10 bps e slippage 5 bps **hipotéticos**, sem conexão de corretora.
-- `.github/workflows/core-offline.yml`: testes stdlib Python 3.13 e exemplo, sem instalação de SDK. Somente registrar `CI SUCCESS` quando verificado no SHA do PR.
+- `.github/workflows/core-offline.yml`: testes stdlib Python 3.13 e exemplo, sem instalação de SDK. **Evidências verificadas:** [run PR 42531347099](https://github.com/maykomguerra/trader-binance/actions/runs/42531347099) `SUCCESS` no SHA `dc0cc1ae6e1b65a87ba9682d3e34190a1691412a`; [run develop 42531434237](https://github.com/maykomguerra/trader-binance/actions/runs/42531434237) `SUCCESS` no commit squash `745be09c0fa355b5bdfe5c7fb739e98ac7771a0f`. O CI cobre o contrato **offline**, não a execução de mercado.
 
 Para rodar na raiz do repositório, com Python 3.13:
 
@@ -53,4 +53,4 @@ python examples/offline_spot_backtest.py
 
 Antes de classificar como **backtesting de estratégia validado**, faltam pelo menos integração causal das decisões de estratégia, benchmark buy-and-hold e ficar em caixa, testes de regime e fora da amostra, stress de custos, execução com spread/liquidez e fills parciais, stop/target simultâneos de forma conservadora, filtros Spot reais e relatórios robustos. Ledger persistente e motor de risco independente são frentes posteriores. Paper/Demo Testnet conectado exige autorização expressa.
 
-**Próxima frente após aceite:** continuar a TB-005 para backtest estratégico e métricas offline, sem repetir histórico já implementado ou ampliar escopo operacional.
+**Próxima frente:** TB-005-C — integrar sinais causais produzidos exclusivamente de informações admitidas pelo replay, benchmark ficar em caixa/buy-and-hold e métricas offline, sem duplicar o motor de custos nem ampliar escopo operacional.

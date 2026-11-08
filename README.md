@@ -14,6 +14,7 @@ Plataforma própria, independente e modular para trading automatizado de criptom
 - [TB-003 — núcleo offline de mercado e indicadores](docs/implementation/TB-003-OFFLINE-MARKET-CORE.md).
 - [TB-004 — indicadores Python exibidos no Dashboard React](docs/implementation/TB-004-OFFLINE-INDICATOR-DASHBOARD.md).
 - [TB-005-A — replay histórico causal 24/7 (primeira fatia)](docs/implementation/TB-005-A-OFFLINE-HISTORICAL-REPLAY.md).
+- [TB-005-B — simulação Spot offline de custos/fills hipotéticos](docs/implementation/TB-005-B-OFFLINE-SPOT-COSTS-AND-FILLS.md).
 
 ## Origem e independência
 
@@ -57,4 +58,6 @@ A governança, decisões normativas, congelamentos e bloqueios do CODEX Trader *
 
 **TB-005-A implementada e integrada:** [PR #5](https://github.com/maykomguerra/trader-binance/pull/5), squash `37cbe298afa944b76b2852db04b4fffabe1411ed`; [CI Python pós-merge](https://github.com/maykomguerra/trader-binance/actions/runs/42529617853) `SUCCESS`. Consulta histórico causal offline 24/7 com evidências de recebimento/fechamento, deduplicação, cobertura e bloqueio de look-ahead; 19 testes novos. Código em `src/trader_binance/replay.py`; executar exemplo `python examples/offline_historical_replay.py` com `PYTHONPATH=src`.
 
-**Importante:** TB-005 **não está concluída**. Backtest de estratégias, custos, fills virtuais, ledger e relatórios de desempenho ainda não foram implementados. Nenhuma corretora conectada. Reutilização do CODEX Trader é seletiva: seus contratos históricos dependem de sessão de bolsa, por isso adaptamos as invariantes/testes para Spot UTC 24/7, sem copiar toda a árvore.
+**TB-005-B implementada e integrada:** [PR #6](https://github.com/maykomguerra/trader-binance/pull/6), squash `745be09c0fa355b5bdfe5c7fb739e98ac7771a0f`; [CI Python na develop](https://github.com/maykomguerra/trader-binance/actions/runs/42531434237) `SUCCESS`. O pacote `offline_backtest.py` simula exclusivamente **fills hipotéticos** long-only à abertura do candle posterior ao sinal, com taxa taker e slippage `Decimal` configuráveis, veto por caixa/posição insuficientes e 23 testes novos. Exemplo: `python examples/offline_spot_backtest.py` com `PYTHONPATH=src`.
+
+**Importante:** TB-005 **não está concluída**. A simulação B não é um motor de ordens, não gera sinais de estratégia, não implementa Risk independente, ledger durável, fills reais, limites efetivos da Binance, stop/target, partial fills, comparação com benchmarks, stress/walk-forward ou relatórios financeiros completos. Não há corretora conectada. Reutilização de CODEX Trader e projetos externos é seletiva, não transplante de contratos ou premissas.
