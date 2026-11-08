@@ -21,6 +21,9 @@ describe("TB-002 frontend offline", () => {
     expect(screen.getByRole("note")).toHaveTextContent("SEM ORDENS");
     expect(await screen.findByRole("heading", { name: /Clareza primeiro/i })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Navegação principal" })).toBeInTheDocument();
+    expect(await screen.findByText("Disponíveis no cenário")).toBeInTheDocument();
+    expect(screen.getByText("Observações do cenário")).toBeInTheDocument();
+    expect(screen.queryByText("Disponíveis agora")).not.toBeInTheDocument();
   });
 
   it("permite navegar por hash para Screener sem requisições externas", async () => {
@@ -28,6 +31,9 @@ describe("TB-002 frontend offline", () => {
     render(<App />);
     await waitFor(() => expect(screen.getByRole("heading", { name: /Screener local/i })).toBeInTheDocument());
     expect(screen.getByRole("link", { name: /Screener/i })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByText("Estado dos filtros")).toBeInTheDocument();
+    expect(screen.getByText("Leitura sintética · sem ordens")).toBeInTheDocument();
+    expect(screen.queryByText("CODEX-OFFLINE-SCREENER/v1")).not.toBeInTheDocument();
   });
 
   it("expõe cenário vazio sem fabricar preços", async () => {

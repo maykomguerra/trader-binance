@@ -89,12 +89,12 @@ export function DashboardPage({ adapter, scenario }: DashboardPageProps) {
               <small>universo declarado</small>
             </article>
             <article className="metric-card">
-              <span>Disponíveis agora</span>
+              <span>Disponíveis no cenário</span>
               <strong>{availableCount}</strong>
               <small>sem inferir ausências</small>
             </article>
             <article className="metric-card wide-metric">
-              <span>Referência mais recente</span>
+              <span>Referência do cenário</span>
               <strong className="metric-date">{formatUtc(latestAsOf)}</strong>
               <small>timestamp fixo da fixture</small>
             </article>
@@ -121,7 +121,7 @@ export function DashboardPage({ adapter, scenario }: DashboardPageProps) {
             <div className="section-heading">
               <div>
                 <p className="eyebrow">Leitura local</p>
-                <h2 id="latest-title">Últimas observações</h2>
+                <h2 id="latest-title">Observações do cenário</h2>
               </div>
               <span className="metadata-chip">Fixture determinística</span>
             </div>

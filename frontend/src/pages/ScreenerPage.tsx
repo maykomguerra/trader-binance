@@ -273,9 +273,9 @@ export function ScreenerPage({ adapter, scenario }: ScreenerPageProps) {
         <>
           <section className="screener-summary" aria-label="Resumo do Screener">
             <article>
-              <span>Estado resultante</span>
+              <span>Estado dos filtros</span>
               <strong>{projection.state}</strong>
-              <small>{projection.schemaVersion}</small>
+              <small>Leitura sintética · sem ordens</small>
             </article>
             <article>
               <span>Registros admitidos</span>
