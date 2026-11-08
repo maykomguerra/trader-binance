@@ -34,6 +34,8 @@ A lista e as janelas são fixadas no código/exemplo, **mas não existe prova cr
 - `examples/offline_walk_forward.py` — 48 candles sintéticos (treino 12 + três testes consecutivos de 12) e três candidatos EMA/SMA com US$ 200 fictícios. Imprime cada fold, resultados positivos/negativos, estresses e ressalvas.
 - `.github/workflows/core-offline.yml` — valida a suíte Python completa e o exemplo, sem rede ou SDK.
 - Nenhuma instalação Python runtime externa.
+- Regressão de precisão: somas e médias decimais são verificadas com contexto local de 34 dígitos; os testes não dependem da precisão global do processo.
+- Regressão de mutação: a substituição de um holdout futuro precisa alterar observações com sinais e fills, não apenas preços de uma tendência baixista que mantém o modelo long-only em caixa.
 
 Na raiz do projeto, para validação local:
 

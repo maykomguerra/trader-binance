@@ -5,7 +5,7 @@ rolling folds to existing Spot Decimal replay, without copying trading engines.
 """
 from dataclasses import FrozenInstanceError, replace
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
+from decimal import Decimal, localcontext
 import unittest
 
 from trader_binance.holdout_research import (
@@ -110,7 +110,12 @@ class RollingWalkForwardTests(unittest.TestCase):
 
     def test_mutating_last_oos_does_not_rewrite_first_two_folds(self):
         baseline = run()
-        changed_prices = PRICES[:36] + tuple(str(130 - i * 4) for i in range(12))
+        # A synthetic up-then-down regime causes fills, unlike a one-way
+        # downtrend which correctly remains flat under long-only policy.
+        changed_prices = PRICES[:36] + (
+            "100", "100", "100", "100", "110", "120",
+            "130", "100", "90", "80", "70", "60",
+        )
         altered = run(dataset(changed_prices))
         self.assertEqual(altered.folds[:2], baseline.folds[:2])
         self.assertEqual(altered.folds[2].report.training_scores,
@@ -135,8 +140,12 @@ class RollingWalkForwardTests(unittest.TestCase):
         summary = report.aggregate
         self.assertEqual(summary.sum_independent_net_change_quote,
                          sum(totals, D(0)))
-        self.assertEqual(summary.mean_independent_net_change_quote,
-                         sum(totals, D(0)) / D(3))
+        # Compare at the explicit 34-digit research precision, not Python's
+        # default process-wide 28-digit Decimal arithmetic context.
+        with localcontext() as ctx:
+            ctx.prec = 34
+            expected_mean = +(sum(totals, D(0)) / D(3))
+        self.assertEqual(summary.mean_independent_net_change_quote, expected_mean)
         self.assertEqual(summary.worst_independent_net_change_quote, min(totals))
         self.assertEqual(summary.folds, 3)
 
@@ -260,10 +269,8 @@ class RollingWalkForwardTests(unittest.TestCase):
             with self.subTest(value=invalid), self.assertRaises(ValueError):
                 RollingWalkForwardPlan(HOLDOUT, invalid)
         with self.assertRaisesRegex(ValueError, "budget"):
-            RollingWalkForwardPlan(HOLDOUT, 8) if False else RollingWalkForwardPlan(
-                HoldoutPlan(
-                    120, 100, CANDIDATES, D("200"), COSTS, STRESS
-                ), 5
+            RollingWalkForwardPlan(
+                HoldoutPlan(120, 100, CANDIDATES, D("200"), COSTS, STRESS), 5
             )
 
     def test_reject_invalid_types_of_plan_or_evidence(self):

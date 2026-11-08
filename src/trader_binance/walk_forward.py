@@ -12,10 +12,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal, localcontext
-from enum import Enum
 
 from .holdout_research import HoldoutPlan, HoldoutReport, evaluate_sealed_holdout
-from .market import _decimal
 from .offline_backtest import SimulationStatus
 from .replay import CandleReceipt, HistoricalWindow
 from .strategy_research import (
@@ -145,8 +143,11 @@ def _aggregate_cost_stress(
             )
             for fold in folds
         )
+        with localcontext() as ctx:
+            ctx.prec = _PRECISION
+            total = +sum(scores, Decimal(0))
         summaries.append(CostStressAssessment(
-            declared.label, sum(scores, Decimal(0)),
+            declared.label, total,
             sum(score < 0 for score in scores),
             min(scores),
         ))
