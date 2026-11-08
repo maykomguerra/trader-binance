@@ -1,2 +1,38 @@
-# trader-binance
-Plataforma autônoma de trading de criptomoedas com IA, agentes especializados, estratégias quantitativas, gestão de risco independente, simulação e integração progressiva com Binance Spot.
+# Trader Binance
+
+Plataforma própria, independente e modular para trading automatizado de criptomoedas, inicialmente orientada a **Binance Spot**, com agentes especializados, análise quantitativa, estratégias, simulação e gestão de risco independente.
+
+> **ESTADO ATUAL:** planejamento/documentação e inventário de reuso. **Não é uma plataforma de negociação implementada**. Nenhuma conta conectada, depósito, SDK de corretora, risco operacional, ordem ou negociação real está autorizada.
+
+## Continuidade
+
+- [Painel Mestre #1 — avanço e próximos passos](https://github.com/maykomguerra/trader-binance/issues/1).
+- [AGENTS.md — instruções de continuidade](AGENTS.md).
+- [Contexto persistente do projeto](docs/PROJECT_CONTEXT.md).
+- [TB-ARCH-001 — arquitetura alvo, inicialmente proposta](docs/architecture/TB-ARCH-001-INITIAL-ARCHITECTURE-AND-REUSE.md).
+- [TB-001 — inventário de componentes reutilizáveis do CODEX Trader](docs/architecture/TB-001-REUSE-INVENTORY.md).
+
+## Origem e independência
+
+O [CODEX Trader](https://github.com/maykomguerra/codex-trader) é fonte de referência e componentes **potencialmente** reutilizáveis, não submódulo obrigatório nem repositório a ser modificado. Uma eventual migração será seletiva, com identificação exata do SHA/arquivo de origem, dependências, licenças e testes.
+
+A governança, decisões normativas, congelamentos e bloqueios do CODEX Trader **não** são automaticamente importados. Os dois projetos possuem painéis, código e roadmaps independentes.
+
+## Plano de validação: sem dinheiro real
+
+1. Desenvolvimento com fixtures sintéticas, sem conexão a corretora.
+2. Backtesting/replay com custos, eventos de falha, causalidade e limites.
+3. Após autorização própria, integração controlada com ambiente compatível de **Binance Demo Trading ou Spot Testnet**, somente saldo e ordens virtuais.
+4. Avaliação de estabilidade, consistência de posições/ordens, desempenho e segurança.
+5. Somente depois de resultados satisfatórios e autorização expressa separada do Architecture Owner, considerar capital real (referência inicial ~USD 200). Nenhuma ativação automática.
+
+**Primeira fatia funcional recomendada:** Dashboard + Mercados + Screener, totalmente offline e com dados rotulados como sintéticos. A seleção exata e os testes esperados constam da TB-001. Não há código de produto portado até este momento.
+
+## Desenvolvimento
+
+- `main`: branch principal, preservada.
+- `develop`: documentação e desenvolvimento incremental.
+- PRs/CI: usar verificações relevantes e proteger contra alterações inadvertidas; configurações de proteção ainda dependem de verificação específica.
+- Nunca registrar segredos ou credenciais em Git. Avaliar licenças de terceiros antes de copiar bibliotecas/ativos.
+
+**Governança:** o Architecture Owner conserva autoridade final. Documentação, fonte implementada, validação em runtime e autorização operacional são estados diferentes.
