@@ -1,6 +1,6 @@
 # TB-005-D — Holdout cronológico e estresse de custos, 100% offline
 
-**Estado inicial:** candidato em branch / PR, verificar CI antes de declarar aprovado.  
+**Estado verificado:** IMPLEMENTADO / PUBLICADO EM `develop`, [PR #8](https://github.com/maykomguerra/trader-binance/pull/8) integrado, squash `9ece842e67cdf408a8630557a15e657b9c9a2557`. [CI HEAD do PR 42533819028](https://github.com/maykomguerra/trader-binance/actions/runs/42533819028) `SUCCESS` no SHA `42e117701d789b98ec16fd6c0f3e6cc9ed0e6098`; [CI pós-merge 42533914883](https://github.com/maykomguerra/trader-binance/actions/runs/42533914883) `SUCCESS` no squash, total **116 testes Python**. Somente domínio de pesquisa offline.  
 **Baseline do Trader Binance:** `develop@dae8ed0d5e7f27d7c47984baa290c4e081140aac`.  
 **CODEX Trader consultado (somente leitura):** `develop@a6809d9ad175c0f331bfe0658082c8230fe7881e`.  
 **Autorização:** apenas pesquisa sintética offline; nenhuma API/SDK, credencial, ordem conectada ou transferência.
@@ -46,4 +46,6 @@ python -m unittest discover -s tests -p "test_*.py" -v
 python examples/offline_sealed_holdout.py
 ```
 
-**Não há walk-forward de múltiplas janelas, holdout real de mercado, otimização validada, teste de regimes, bootstrap, modelo de fill/latência real, filtros Binance, execução Demo/Spot Testnet, ledger persistente ou Risk independente.** A TB-005 geral não deve ser concluída com esta entrega; a próxima etapa deve ser definida pela lacuna funcional mais importante após aceite.
+**Resultado do exemplo sintético no CI:** configuração EMA3/SMA4 escolhida apenas com treino de 12 candles, variação hipotética −US$ 11,4665605 no treino e −US$ 17,3105085 no holdout de 12 candles; cenário adverso −US$ 17,724551 e cenário severo −US$ 18,552738. Todos os valores em moeda de cotação **fictícia**, partindo de US$ 200 simulados, sem dados de mercado. Nenhum resultado autoriza inferência de lucratividade.
+
+**Não há walk-forward de múltiplas janelas, holdout real de mercado, otimização validada, teste de regimes, bootstrap, modelo de fill/latência real, filtros Binance, execução Demo/Spot Testnet, ledger persistente ou Risk independente.** A TB-005 geral permanece EM ANDAMENTO. **Próximo recorte proposto TB-005-E:** agregar múltiplas janelas offline predeclaradas e investigar robustez, sem reimplementar indicadores, replay ou simulador.
