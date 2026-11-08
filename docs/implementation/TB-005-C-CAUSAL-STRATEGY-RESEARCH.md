@@ -27,7 +27,7 @@ Cada observação depois do warmup consulta novamente a **janela histórica pref
 
 Política de sinal, meramente didática: quando EMA ultrapassa SMA e o último estado admissível não era acima, gerar hipótese BUY; quando EMA cai abaixo da SMA e o estado anterior admitido era acima, gerar hipótese SELL. Igualdade não gera sinal e não altera o estado anterior; histórico não admitido restaura estado desconhecido. A avaliação exclui o último candle, pois não existe uma abertura posterior na janela onde hipoteticamente executar.
 
-**Não é estratégia aprovada, recomendada, otimizada ou automatizada em ambiente externo.** Nenhum preenchimento é possível no mesmo candle da decisão; os sinais são apenas hipóteses de teste. A geração de sinal não observa saldos; o simulador rejeita falta de caixa ou posição. Isso pode resultar em rejeições mesmo com uma regra de sinal consistente.
+**Não é estratégia aprovada, recomendada, otimizada ou automatizada em ambiente externo.** Nenhum preenchimento é possível no mesmo candle da decisão; os sinais são apenas hipóteses de teste. **Limitação temporal importante:** a fronteira entre fechamento de um candle e abertura do próximo coincide no mesmo timestamp UTC. O preenchimento hipotético instantâneo da TB-005-B permite igualdade de instantes, mas exige identidade do candle de fill distinta e posterior na sequência. Não modela latência, microestrutura nem possibilidade real de negociar nesse exato instante. A geração de sinal não observa saldos; o simulador rejeita falta de caixa ou posição. Isso pode resultar em rejeições mesmo com uma regra de sinal consistente.
 
 ## Benchmarks e métricas
 

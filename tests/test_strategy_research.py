@@ -61,7 +61,9 @@ class StrategyResearchTests(unittest.TestCase):
         result = evaluate()
         self.assertEqual(len(result.observations), len(CLOSES) - 1)
         for proposed, fill in zip(result.generated_intents, result.strategy.fills):
-            self.assertGreater(fill.fill_at, proposed.decision_at)
+            # Contiguous bars share a boundary timestamp; zero-latency next-open
+            # modeling permits equality, but NEVER the source candle's fill.
+            self.assertGreaterEqual(fill.fill_at, proposed.decision_at)
             self.assertNotEqual(proposed.source_event_id, fill.fill_bar_event_id)
 
     def test_reuses_existing_tb003_decimal_calculators(self):
