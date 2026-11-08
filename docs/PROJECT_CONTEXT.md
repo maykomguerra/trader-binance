@@ -33,7 +33,8 @@ Plataforma própria e auditável para análise e trading automatizado de criptom
 | Arquitetura inicial | Publicada como proposta | Não implementado | Não validado | Nenhuma |
 | Inventário de reuso TB-001 | Publicado na Issue #1 | Primeira onda reutilizada no TB-002 | Testes de UI + verificação visual no destino | Nenhuma |
 | Dashboard / Mercados / Screener offline (TB-002) | PR #2 integrado; manifesto publicado | Implementados na `develop` | CI UI aprovado, cenário Normal visual, quatro cenários confirmados pelo Owner; sem validação financeira | Nenhuma |
-| Núcleo Spot + qualidade + EMA/SMA (TB-003) | PR #3 integrado; manifesto publicado | Implementado em Python na `develop` | CI offline de compileall/unittest aprovado; 29 testes definidos; sem conexão à UI | Nenhuma |
+| Núcleo Spot + qualidade + EMA/SMA (TB-003) | PR #3 integrado; manifesto publicado | Implementado em Python na `develop` | CI offline de compileall/unittest aprovado; 29 testes definidos | Nenhuma |
+| Exibição de indicadores e proveniência (TB-004) | PR #4 integrado; manifesto publicado | Ponte offline JSON gerada por Python e visualizada em React | CI Python/UI aprovado na develop; imagem Normal revisada pelo Owner | Nenhuma |
 | Adaptador Binance Testnet/Demo | Pesquisa futura | Não implementado | Não validado | Nenhuma |
 | Risk independente / ledger | Futuro | Não implementado | Não validado | Nenhuma |
 | Live | Condicionado | Não implementado | Não validado | Nenhuma |
@@ -62,4 +63,4 @@ O Owner determinou que a plataforma deve **aproveitar implementações e liçõe
 
 **Política:** comparar reuso direto, adaptação e reimplementação; listar código/commit, testes, licenças/dependências e falhas conhecidas; preservar casos de teste úteis; documentar evidência de origem e validação no destino. Projetos com sucesso **técnico** podem fornecer código de simulação/risco ainda que suas estratégias não sejam rentáveis. Estratégias só serão candidatas a operação após custos, validação fora da amostra, forward e gates autorizados; nenhuma das pesquisadas foi aprovada para operação.
 
-**Continuidade:** TB-002 e TB-003 permanecem DONE; **TB-004** é a única frente prioritária (exportação/leitura local de indicadores sintéticos com proveniência). A sequência proposta no estudo (backtest, Risk/ledger, simulação integrada, pesquisa da Binance) é backlog **NÃO IMPLEMENTADO / NÃO AUTORIZADO** e não constitui abertura simultânea de frentes. Nenhuma alteração de CODEX Trader ou ativação financeira.
+**Continuidade atualizada:** TB-002, TB-003 e **TB-004** estão integradas à `develop`; a TB-004 [PR #4](https://github.com/maykomguerra/trader-binance/pull/4) (squash `87eeb3e9b21bfc90545484058d17eec99300081e`) disponibiliza EMA/SMA em Dashboard com qualidade/UTC/proveniência e CI pós-merge Python/UI aprovados. A captura do Owner confirmou cenário Normal. **TB-005** é a frente principal: histórico e replay offline aproveitando contratos/testes do CODEX Trader, com adaptação para 24/7/UTC/Decimal e sem ordem. TB-006+ permanecem backlog não implementado e não autorizado operacionalmente.

@@ -1,6 +1,6 @@
 # TB-004 — Indicadores Python offline no Dashboard React
 
-**Estado inicial:** implementação em branch candidata, aguardando CI e revisão.  
+**Estado atualizado:** IMPLEMENTADO / INTEGRADO EM `develop` no [PR #4](https://github.com/maykomguerra/trader-binance/pull/4), squash `87eeb3e9b21bfc90545484058d17eec99300081e`; [CI Python pós-merge](https://github.com/maykomguerra/trader-binance/actions/runs/42528772605) e [CI frontend pós-merge](https://github.com/maykomguerra/trader-binance/actions/runs/42528772602) SUCCESS. Captura visual da seção Normal revisada pelo Owner. Cenários negativos cobertos por CI; não inferir revisão visual dos negativos.  
 **Baseline:** `maykomguerra/trader-binance/develop@4a23ebd0b804ce4e49c10afd0dd7b53c8e0099ec` (TB-002/TB-003 concluídas e TB-REUSE-001 publicado).  
 **Front prioritária:** única TB-004, sem introduzir negociação, conector, ORM, servidor ou dependências adicionais.
 
@@ -50,7 +50,7 @@ Não foi integrado novo histórico/replay, live trading, Risk ou emissão de sin
 - Para regenerar localmente: `python examples/export_offline_dashboard.py --write` na raiz; para validar: `python examples/export_offline_dashboard.py --check`.
 - Do frontend: `cd frontend; npm ci; npm run dev`.
 
-**Evidência de CI no SHA exato deve ser adicionada após execução real.** Nenhuma passagem de teste é presumida por este documento.
+**Evidência no SHA exato do PR:** [Python 42527812191](https://github.com/maykomguerra/trader-binance/actions/runs/42527812191) e [UI 42527812068](https://github.com/maykomguerra/trader-binance/actions/runs/42527812068) SUCCESS em `909e0ccd18336b75ee5aeea11891f16cda9c759d`. **Evidência pós-merge:** [Python 42528772605](https://github.com/maykomguerra/trader-binance/actions/runs/42528772605) e [UI 42528772602](https://github.com/maykomguerra/trader-binance/actions/runs/42528772602) SUCCESS em `87eeb3e9b21bfc90545484058d17eec99300081e`. Testes não comprovam lucratividade ou conexão Binance.
 
 ## Próximo incremento (não autoriza execução)
 
