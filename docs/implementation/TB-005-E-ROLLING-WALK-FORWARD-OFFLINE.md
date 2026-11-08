@@ -1,6 +1,6 @@
 # TB-005-E — Avaliação walk-forward por janelas móveis, offline e sintética
 
-**Situação inicial:** implementação candidata em branch isolada; CI e PR a verificar.  
+**Estado verificado:** IMPLEMENTADO / PUBLICADO NA `develop`, [PR #9](https://github.com/maykomguerra/trader-binance/pull/9), squash `bc851895f451dab268070b96a12a0b271d1613a9`; [CI HEAD do PR 42534899419](https://github.com/maykomguerra/trader-binance/actions/runs/42534899419) `SUCCESS` no commit `e2452555a0e10ce8e1238546d13d4759fc83a528`; [CI pós-merge 42534978929](https://github.com/maykomguerra/trader-binance/actions/runs/42534978929) `SUCCESS` no squash. Suíte Python **140 testes** (24 novos). Primeira tentativa `4518149` falhou em duas asserções do teste novo; corrigida com teste de `Decimal` sob precisão explícita e mutação futura que efetivamente altera sinais, sem reduzir os bloqueios de causalidade.  
 **Baseline destino:** `trader-binance/develop@44d8160648e20f442d05a2aee82add04eda071c6`.  
 **Origem CODEX Trader:** `develop@a6809d9ad175c0f331bfe0658082c8230fe7881e`, somente leitura.  
 **Escopo:** pesquisa com candles artificiais, sem autorização operacional, sem API/SDK Binance, sem credenciais, ordens ou capital.
@@ -45,4 +45,6 @@ python -m unittest discover -s tests -p "test_*.py" -v
 python examples/offline_walk_forward.py
 ```
 
-**TB-005 geral continua EM ANDAMENTO.** Não implementados: backtest de dados reais autênticos, carteira financeira contínua entre folds, walk-forward com transições e custos, filtro Spot Binance oficial, limites de risco independentes, ledger persistente, liquidez/livro de ordens, comunicação API, paper/demo/live. Evidência sintética não autoriza uso de capital.
+**Saída verificada no CI** (48 candles e US$ 200 exclusivamente fictícios): fold 1 selecionou EMA3/SMA4, variação OOS −17,3105085; fold 2 EMA3/SMA4, −5,4995585; fold 3 EMA3/SMA6, 0. Dois folds negativos, um zerado, nenhuma janela positiva, uma troca de parâmetros, sensibilidade adversa/severa de custos com somas descritivas −23,890402 / −26,051876. **NÃO** são resultados de mercado, previsão, lucro composto ou autorização para investir.
+
+**TB-005 geral continua EM ANDAMENTO.** Não implementados: importação de dados de mercado autênticos, carteira financeira contínua entre folds, walk-forward com transições e custos, filtro Spot Binance oficial, limites de risco independentes, ledger persistente, liquidez/livro de ordens, comunicação API, paper/demo/live. **Próxima frente prioritária proposta TB-005-F:** importação offline de histórico Spot de arquivos locais com esquema verificável, integridade e proveniência; sem download automático ou acesso a credenciais. Evidência sintética não autoriza uso de capital.
