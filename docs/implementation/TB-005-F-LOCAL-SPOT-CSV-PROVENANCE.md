@@ -1,6 +1,6 @@
 # TB-005-F — Importação offline de CSV Spot local com manifesto de proveniência
 
-**Situação inicial:** implementação candidata em branch isolada / CI pendente.  
+**Estado verificado:** IMPLEMENTADO / PUBLICADO NA `develop` via [PR #10](https://github.com/maykomguerra/trader-binance/pull/10), squash `c33dbf5da4c31f9f2bfba70aadd75f8e0c639a2d`. [CI candidato 42537135925](https://github.com/maykomguerra/trader-binance/actions/runs/42537135925) `SUCCESS` no SHA `c406da688004ed08f600e6836f7fc512d2ada24f`, [CI pós-merge 42537207355](https://github.com/maykomguerra/trader-binance/actions/runs/42537207355) `SUCCESS` no squash. **165 testes Python** (+25 TB-005-F).  
 **Baseline:** `trader-binance/develop@d4210c185b01388b9d42534621d0815574d83ded`.  
 **CODEX Trader somente leitura:** `develop@a6809d9ad175c0f331bfe0658082c8230fe7881e`.
 
@@ -78,4 +78,6 @@ Retorna `BLOCKED` com código de saída 2 se algum requisito falhar; caso contr�
 
 A demonstração `examples/offline_local_csv_demo.py` cria CSV e manifesto sintéticos **apenas dentro de diretório temporário**, invoca o importador e confirma `ReplayStatus.SATISFIED`. O teste de integração `test_48_local_rows_feed_existing_walk_forward_without_adapter` passa 48 candles importados ao avaliador TB-005-E, sem escrever adaptador extra.
 
-**Limites remanescentes:** formatos originais ZIP/CSV da Binance, taxas reais, filtros de ativos, prova independente de origem, logs de recepção histórica, maiores lotes e persistência, execução com microestrutura, risk engine, ledger, paper/demo/live. Esse incremento não usa internet e não transforma dados declarados em dados autenticados. **TB-005 geral continua EM ANDAMENTO.**
+**Evidência demonstrativa CI:** 4 candles sintéticos num CSV temporário, `Import status: STRUCTURE_AND_HASH_OK`, `Replay: SATISFIED`, preços de fechamento `Decimal('100')` e `Decimal('130')`, procedência `UNVERIFIED_USER_DECLARATION` e disponibilidade simulada `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`. Um teste integrado passa 48 candles importados a TB-005-E; **não** foi testado histórico Binance real.
+
+**Limites remanescentes:** formatos originais ZIP/CSV públicos da Binance, taxas reais, filtros de ativos, prova independente de origem, logs de recepção histórica, maiores lotes e persistência, execução com microestrutura, risk engine, ledger, paper/demo/live. Esse incremento não usa internet e não transforma dados declarados em dados autenticados. **TB-005 geral continua EM ANDAMENTO. Próxima frente proposta TB-005-G:** converter formatos históricos Spot públicos nativos a partir de arquivos já obtidos localmente, com evidência de checksum externa à declaração local sempre que fornecida pelo provedor; manter autorização operacional separada.
