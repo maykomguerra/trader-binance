@@ -35,4 +35,4 @@
 - Marcar [x] na Issue #1 apenas quando a entrega correspondente estiver verificável; conclusão documental não significa implementação.
 - Economize tokens e verificações. A próxima atividade deve avançar o produto.
 
-**Frente inicial escolhida para avaliação técnica:** primeira interface offline/sintética (dashboard, mercado, screener); executar código somente sob escopo próprio, com testes pertinentes e sem networking.
+**Checkpoint TB-002:** interface offline/sintética com Dashboard, Mercados e Screener integrada em `develop` pelo [PR #2](https://github.com/maykomguerra/trader-binance/pull/2), squash `5af15b6f69b312efd8c5898693f1f4add2454265`. Cenarios Normal/Vazio/Defasado/Erro/Indisponível confirmados pelo Owner; [CI do último head antes do merge](https://github.com/maykomguerra/trader-binance/actions/runs/42523779885) passou. **Próxima frente:** TB-003 — definir e validar o incremento offline de dados cripto e indicadores, reaproveitando somente o necessário. Sem inferir permissão para SDK/API/ordens.

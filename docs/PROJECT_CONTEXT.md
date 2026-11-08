@@ -31,8 +31,8 @@ Plataforma própria e auditável para análise e trading automatizado de criptom
 | --- | --- | --- | --- | --- |
 | Novo GitHub e branches | Criado | N/A | N/A | N/A |
 | Arquitetura inicial | Publicada como proposta | Não implementado | Não validado | Nenhuma |
-| Inventário de reuso TB-001 | Publicado quando confirmado na Issue #1 | Nenhum código portado | Não validado no destino | Nenhuma |
-| Dashboard / screener offline | Previsto | Não implementado | Não validado | Nenhuma |
+| Inventário de reuso TB-001 | Publicado na Issue #1 | Primeira onda reutilizada no TB-002 | Testes de UI + verificação visual no destino | Nenhuma |
+| Dashboard / Mercados / Screener offline (TB-002) | PR #2 integrado; manifesto publicado | Implementados na `develop` | CI UI aprovado, cenário Normal visual, quatro cenários confirmados pelo Owner; sem validação financeira | Nenhuma |
 | Adaptador Binance Testnet/Demo | Pesquisa futura | Não implementado | Não validado | Nenhuma |
 | Risk independente / ledger | Futuro | Não implementado | Não validado | Nenhuma |
 | Live | Condicionado | Não implementado | Não validado | Nenhuma |
@@ -45,6 +45,8 @@ Plataforma própria e auditável para análise e trading automatizado de criptom
 - Dados históricos precisam de proveniência, causalidade e avaliação fora da amostra.
 - Copiar seletivamente requer lista de arquivos, proveniência SHA, dependências, licenças e teste focal. O código do CODEX Trader tem partes documentadas e implementadas, mas **não** um bot pronto para executar ordens.
 
-## Próximo incremento de produto
+## Entrega TB-002 e próximo incremento
 
-Após o fechamento da **TB-001**, preparar a primeira fatia funcional totalmente offline e sem credenciais: navegação, Dashboard, Mercados e Screener com fixtures sintéticas e estados normal/empty/stale/error/unavailable. Não criar adaptadores de negociação. Fonte exata e allowlist: [TB-001](architecture/TB-001-REUSE-INVENTORY.md). Nenhuma implementação automática decorre deste documento.
+**TB-002 integrada:** [PR #2](https://github.com/maykomguerra/trader-binance/pull/2) por squash `5af15b6f69b312efd8c5898693f1f4add2454265`. Validação do Owner: Normal, Vazio, Defasado, Erro, Indisponível; [CI PR final](https://github.com/maykomguerra/trader-binance/actions/runs/42523779885) `SUCCESS`. Esse aceite é de MVP **offline**, não de runtime financeiro ou Binance.
+
+**TB-003 (próxima frente proposta):** recorte funcional offline em Python para dados de criptomoedas com `Decimal`, timestamps UTC, volumes fracionários, identificadores de pares e qualidade, seguido de portagem seletiva das features/EMA/SMA do CODEX Trader. Primeiro conferir grafo de dependências e testes existentes no HEAD de origem; definir allowlist e testes focais; nenhum acesso à corretora ou nova biblioteca sem permissão. Uma tarefa por vez.

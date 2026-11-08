@@ -1,8 +1,8 @@
-# TB-002 — Manifesto da candidata de UI offline
+# TB-002 — Manifesto de reutilização da UI offline (integrada)
 
 **Fonte:** `maykomguerra/codex-trader/develop@a6809d9ad175c0f331bfe0658082c8230fe7881e`.  
 **Destino:** branch candidata `feature/tb-002-offline-ui` do Trader Binance, base `develop@c2564078beb5519b62b51427e40ca2dfb86deb86`.  
-**Estado:** CANDIDATE IMPLEMENTATION / PR REVIEW — não publicado em `develop` por este mandato; sem freeze ou runtime validado.
+**Estado:** IMPLEMENTADO / PUBLICADO EM `develop` pelo [PR #2](https://github.com/maykomguerra/trader-binance/pull/2), commit squash `5af15b6f69b312efd8c5898693f1f4add2454265`. CI e inspeção visual do MVP verificados; nenhum freeze financeiro nem autorização operacional.
 
 ## Arquivos transportados seletivamente
 
@@ -28,8 +28,8 @@ Esses caminhos vêm da **mesma versão Git de origem**; para identidade de cada 
 
 1. Verificar grafo de imports completo, ausência de `fetch`/`WebSocket`/SDK na fatia e nenhum proxy Vite.
 2. Executar CI de UI na PR e corrigir **somente** achados materiais, preservando origem e testes relevantes.
-3. Inspeção visual futura pelo Architecture Owner; não presumir aceite de UI, merge ou operação.
-4. Não declarar testes passados até haver workflow `SUCCESS` associado ao commit exato.
-5. Mesmo após merge, produto permanece exclusivamente offline e sem dinheiro real.
+3. Inspeção visual do cenário Normal realizada com capturas; Owner confirmou também Vazio, Defasado, Erro e Indisponível. Isso comprova o aceite do MVP offline, não funcionalidade financeira.
+4. CI [run 42523779885](https://github.com/maykomguerra/trader-binance/actions/runs/42523779885) `SUCCESS` no head `c584a59d8c9db97cc0abcd5e4fda298e7873626f` do PR, com Typecheck, Tests, Build. Merge por squash `5af15b6f69b312efd8c5898693f1f4add2454265` — esse CI pertence ao HEAD do PR, não ao commit squash.
+5. Merge concluído; produto permanece exclusivamente offline e sem dinheiro real. `.gitignore` do destino passou a ignorar `node_modules/`, build Vite e arquivos locais `.env.*` preservando exemplos sanitizados.
 
 **Não incluídos:** Runtime Python, IBKR, Risk, OrderIntent, execução, posições, estratégia ativa, serviço Core HTTP ou APIs Binance.

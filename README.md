@@ -2,7 +2,7 @@
 
 Plataforma própria, independente e modular para trading automatizado de criptomoedas, inicialmente orientada a **Binance Spot**, com agentes especializados, análise quantitativa, estratégias, simulação e gestão de risco independente.
 
-> **ESTADO ATUAL:** planejamento/documentação e inventário de reuso. **Não é uma plataforma de negociação implementada**. Nenhuma conta conectada, depósito, SDK de corretora, risco operacional, ordem ou negociação real está autorizada.
+> **ESTADO ATUAL:** MVP de interface **offline implementado** (Dashboard, Mercados e Screener com dados sintéticos), integrado à `develop` no [PR #2](https://github.com/maykomguerra/trader-binance/pull/2). **Não é um robô de negociação operacional.** Nenhuma conta conectada, depósito, SDK de corretora, risco operacional, ordem ou negociação real está autorizada.
 
 ## Continuidade
 
@@ -26,7 +26,9 @@ A governança, decisões normativas, congelamentos e bloqueios do CODEX Trader *
 4. Avaliação de estabilidade, consistência de posições/ordens, desempenho e segurança.
 5. Somente depois de resultados satisfatórios e autorização expressa separada do Architecture Owner, considerar capital real (referência inicial ~USD 200). Nenhuma ativação automática.
 
-**Primeira fatia funcional recomendada:** Dashboard + Mercados + Screener, totalmente offline e com dados rotulados como sintéticos. A seleção exata e os testes esperados constam da TB-001. Não há código de produto portado até este momento.
+**Fatia funcional TB-002 entregue:** Dashboard + Mercados + Screener 100% offline, portados seletivamente do CODEX Trader e adaptados. O Owner confirmou visualmente as três telas no cenário Normal e os cenários Vazio, Defasado, Erro e Indisponível. O [CI do PR](https://github.com/maykomguerra/trader-binance/actions/runs/42523779885) passou (dependências, types, testes, build); merge em `develop`: `5af15b6f69b312efd8c5898693f1f4add2454265`.
+
+**Executar localmente:** `cd frontend`, `npm ci`, `npm run dev`. Verificação: `npm run typecheck`, `npm run test:ci`, `npm run build`. Nenhum serviço de corretora é necessário. Próximo estudo: TB-003, núcleo offline de dados cripto e indicadores.
 
 ## Desenvolvimento
 
