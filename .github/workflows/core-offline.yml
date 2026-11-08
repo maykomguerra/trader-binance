@@ -14,6 +14,8 @@ on:
       - "examples/offline_strategy_comparison.py"
       - "examples/offline_sealed_holdout.py"
       - "examples/offline_walk_forward.py"
+      - "examples/offline_local_csv_demo.py"
+      - "examples/check_local_spot_csv.py"
       - ".github/workflows/core-offline.yml"
   push:
     branches: [develop]
@@ -28,6 +30,8 @@ on:
       - "examples/offline_strategy_comparison.py"
       - "examples/offline_sealed_holdout.py"
       - "examples/offline_walk_forward.py"
+      - "examples/offline_local_csv_demo.py"
+      - "examples/check_local_spot_csv.py"
       - ".github/workflows/core-offline.yml"
   workflow_dispatch:
 
@@ -61,6 +65,8 @@ jobs:
         run: python examples/offline_sealed_holdout.py
       - name: Run rolling walk-forward offline research
         run: python examples/offline_walk_forward.py
+      - name: Run read-only local Spot CSV import demonstration
+        run: python examples/offline_local_csv_demo.py
       - name: No executable exchange client code in offline package
         run: |
           python - <<'PY'
