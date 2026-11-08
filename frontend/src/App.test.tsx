@@ -24,6 +24,8 @@ describe("TB-002 frontend offline", () => {
     expect(await screen.findByText("Disponíveis no cenário")).toBeInTheDocument();
     expect(screen.getByText("Observações do cenário")).toBeInTheDocument();
     expect(screen.queryByText("Disponíveis agora")).not.toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: /Indicadores offline · EMA e SMA/i })).toBeInTheDocument();
+    expect(screen.getAllByText(/Valor decimal original:/i)).toHaveLength(2);
   });
 
   it("permite navegar por hash para Screener sem requisições externas", async () => {
@@ -34,6 +36,13 @@ describe("TB-002 frontend offline", () => {
     expect(screen.getByText("Estado dos filtros")).toBeInTheDocument();
     expect(screen.getByText("Leitura sintética · sem ordens")).toBeInTheDocument();
     expect(screen.queryByText("CODEX-OFFLINE-SCREENER/v1")).not.toBeInTheDocument();
+  });
+
+  it("não exibe EMA/SMA defasadas como resultados válidos", async () => {
+    setRoute("#/dashboard?scenario=stale");
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: /Indicadores bloqueados: dados defasados/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Valor decimal original:/i)).not.toBeInTheDocument();
   });
 
   it("expõe cenário vazio sem fabricar preços", async () => {
