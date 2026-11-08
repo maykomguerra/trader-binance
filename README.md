@@ -11,6 +11,7 @@ Plataforma própria, independente e modular para trading automatizado de criptom
 - [Contexto persistente do projeto](docs/PROJECT_CONTEXT.md).
 - [TB-ARCH-001 — arquitetura alvo, inicialmente proposta](docs/architecture/TB-ARCH-001-INITIAL-ARCHITECTURE-AND-REUSE.md).
 - [TB-001 — inventário de componentes reutilizáveis do CODEX Trader](docs/architecture/TB-001-REUSE-INVENTORY.md).
+- [TB-003 — núcleo offline de mercado e indicadores](docs/implementation/TB-003-OFFLINE-MARKET-CORE.md).
 
 ## Origem e independência
 
@@ -28,7 +29,11 @@ A governança, decisões normativas, congelamentos e bloqueios do CODEX Trader *
 
 **Fatia funcional TB-002 entregue:** Dashboard + Mercados + Screener 100% offline, portados seletivamente do CODEX Trader e adaptados. O Owner confirmou visualmente as três telas no cenário Normal e os cenários Vazio, Defasado, Erro e Indisponível. O [CI do PR](https://github.com/maykomguerra/trader-binance/actions/runs/42523779885) passou (dependências, types, testes, build); merge em `develop`: `5af15b6f69b312efd8c5898693f1f4add2454265`.
 
-**Executar localmente:** `cd frontend`, `npm ci`, `npm run dev`. Verificação: `npm run typecheck`, `npm run test:ci`, `npm run build`. Nenhum serviço de corretora é necessário. Próximo estudo: TB-003, núcleo offline de dados cripto e indicadores.
+**Executar interface localmente:** `cd frontend`, `npm ci`, `npm run dev`. Verificação: `npm run typecheck`, `npm run test:ci`, `npm run build`. Nenhum serviço de corretora é necessário.
+
+**TB-003 entregue:** núcleo Python offline com `Decimal`, UTC, volumes fracionários, avaliação de qualidade temporal e indicadores EMA/SMA determinísticos. [PR #3 integrado](https://github.com/maykomguerra/trader-binance/pull/3), commit `52ed44d2c2d7c51fc6dc6fd82fc813f1089e07ed`; [CI em `develop`](https://github.com/maykomguerra/trader-binance/actions/runs/42525155760) `SUCCESS`. 29 testes unitários definidos. O Python ainda **não** está integrado ao Dashboard React.
+
+**Testar núcleo no PowerShell (raiz):** `$env:PYTHONPATH = "src"; python -m unittest discover -s tests -p "test_*.py" -v` e `python examples/offline_indicators.py`, com Python 3.13. Próxima frente: TB-004 — demonstração offline e leitura explícita dos indicadores no dashboard, sem corretora.
 
 ## Desenvolvimento
 

@@ -33,6 +33,7 @@ Plataforma própria e auditável para análise e trading automatizado de criptom
 | Arquitetura inicial | Publicada como proposta | Não implementado | Não validado | Nenhuma |
 | Inventário de reuso TB-001 | Publicado na Issue #1 | Primeira onda reutilizada no TB-002 | Testes de UI + verificação visual no destino | Nenhuma |
 | Dashboard / Mercados / Screener offline (TB-002) | PR #2 integrado; manifesto publicado | Implementados na `develop` | CI UI aprovado, cenário Normal visual, quatro cenários confirmados pelo Owner; sem validação financeira | Nenhuma |
+| Núcleo Spot + qualidade + EMA/SMA (TB-003) | PR #3 integrado; manifesto publicado | Implementado em Python na `develop` | CI offline de compileall/unittest aprovado; 29 testes definidos; sem conexão à UI | Nenhuma |
 | Adaptador Binance Testnet/Demo | Pesquisa futura | Não implementado | Não validado | Nenhuma |
 | Risk independente / ledger | Futuro | Não implementado | Não validado | Nenhuma |
 | Live | Condicionado | Não implementado | Não validado | Nenhuma |
@@ -49,4 +50,6 @@ Plataforma própria e auditável para análise e trading automatizado de criptom
 
 **TB-002 integrada:** [PR #2](https://github.com/maykomguerra/trader-binance/pull/2) por squash `5af15b6f69b312efd8c5898693f1f4add2454265`. Validação do Owner: Normal, Vazio, Defasado, Erro, Indisponível; [CI PR final](https://github.com/maykomguerra/trader-binance/actions/runs/42523779885) `SUCCESS`. Esse aceite é de MVP **offline**, não de runtime financeiro ou Binance.
 
-**TB-003 (próxima frente proposta):** recorte funcional offline em Python para dados de criptomoedas com `Decimal`, timestamps UTC, volumes fracionários, identificadores de pares e qualidade, seguido de portagem seletiva das features/EMA/SMA do CODEX Trader. Primeiro conferir grafo de dependências e testes existentes no HEAD de origem; definir allowlist e testes focais; nenhum acesso à corretora ou nova biblioteca sem permissão. Uma tarefa por vez.
+**TB-003 (concluída como núcleo offline):** [PR #3](https://github.com/maykomguerra/trader-binance/pull/3), squash `52ed44d2c2d7c51fc6dc6fd82fc813f1089e07ed`. Modelos e indicadores cripto implementados com `Decimal`, UTC e verificação causal; [CI develop](https://github.com/maykomguerra/trader-binance/actions/runs/42525155760) `SUCCESS`. Não é o FeatureEngine completo do CODEX nem prova de trading/runtime financeiro. Sem comunicação Python-React.
+
+**TB-004 (próxima frente proposta):** ponte offline explícita para apresentar indicadores sintéticos com fonte/tempo/proveniência ao Dashboard React, preservando valores ausentes, limites de qualidade e desconexão de serviços externos. Investigar reuso do frontend/histórico antes de implementar. Sem SDK/credenciais/ordens.

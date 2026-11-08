@@ -1,6 +1,6 @@
 # TB-003 — Núcleo offline de mercado cripto e indicadores
 
-**Status:** IMPLEMENTADO EM BRANCH CANDIDATA, ainda não integrado à `develop`.  
+**Status:** IMPLEMENTADO / PUBLICADO NA `develop` pelo [PR #3](https://github.com/maykomguerra/trader-binance/pull/3), squash `52ed44d2c2d7c51fc6dc6fd82fc813f1089e07ed`; [CI de integração](https://github.com/maykomguerra/trader-binance/actions/runs/42525155760) `SUCCESS`. Não ratificado como autoridade financeira nem validado em mercado.  
 **Baseline destino:** `trader-binance/develop@e14f9173950eea93dfcd03c0773e3687eab8a343`.  
 **Referência origem:** `codex-trader/develop@a6809d9ad175c0f331bfe0658082c8230fe7881e`.  
 **Escopo autorizado:** incremento **offline**, sem rede, SDK, credenciais, ordens ou capital real.
@@ -43,6 +43,6 @@ python -m unittest discover -s tests -p "test_*.py" -v
 python examples/offline_indicators.py
 ```
 
-Os testes automatizados do PR devem ser verificados pelo **SHA exato** de CI antes de declarar sucesso. Códigos e docs podem mudar sem ampliar permissões.
+**Evidências verificadas:** [CI do HEAD do PR](https://github.com/maykomguerra/trader-binance/actions/runs/42525025243) `SUCCESS` no commit `1ffa38a17075b976be81c6609509cd3120dc785c`; [CI pós-merge na develop](https://github.com/maykomguerra/trader-binance/actions/runs/42525155760) `SUCCESS` no commit `52ed44d2c2d7c51fc6dc6fd82fc813f1089e07ed`. Pipeline executou `compileall`, unittest stdlib e cheque superficial de importações de SDK/rede. Os 29 testes são de domínio offline, não operações reais. Códigos e docs podem mudar sem ampliar permissões.
 
-**Próxima frente após TB-003:** avaliação de integração offline dos resultados de indicadores à UI e posterior persistência/replay histórico, com escopo definido após aceite. Nenhuma autorização de API, demo, paper ou live decorre desta entrega.
+**Próxima frente:** TB-004 — integração offline dos resultados de indicadores à UI e posterior estudo de persistência/replay histórico, em escopo próprio. Nenhuma autorização de API, demo, paper ou live decorre desta entrega.
