@@ -1,0 +1,49 @@
+name: Python Core Offline
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".github/workflows/core-offline.yml"
+  push:
+    branches: [develop]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "pyproject.toml"
+      - ".github/workflows/core-offline.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PYTHONPATH: src
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Python syntax
+        run: python -m compileall -q src tests
+      - name: Unit tests (stdlib; no SDK and no test broker)
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: No executable exchange client code in offline package
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          files = list(Path("src/trader_binance").glob("*.py"))
+          assert files
+          forbidden = ("import requests", "import httpx", "from binance", "import binance", "websocket", "Client(", "create_order", "place_order")
+          for path in files:
+              source = path.read_text(encoding="utf-8")
+              assert not any(term in source for term in forbidden), str(path)
+          print("Offline-only source boundary checked:", len(files), "modules")
+          PY
