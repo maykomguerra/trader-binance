@@ -1,0 +1,19 @@
+/* TB-004: scoped offline indicator presentation; reuse existing palette. */
+.tb004-body { padding: 22px 26px; display: grid; gap: 18px; }
+.tb004-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.tb004-facts > div { display: grid; gap: 8px; min-width: 0; padding: 14px; background: rgba(0,0,0,0.14); border: 1px solid var(--line); border-radius: 12px; }
+.tb004-facts span { color: var(--muted); font-size: 0.73rem; }
+.tb004-facts strong { overflow-wrap: anywhere; font-size: 0.78rem; }
+.tb004-note { margin: 0; line-height: 1.55; color: var(--muted); font-size: 0.82rem; }
+.tb004-cards { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px; }
+.tb004-indicator { min-width: 0; border: 1px solid rgba(88,220,245,0.23); border-radius: 16px; padding: 20px; background: rgba(88,220,245,0.045); }
+.tb004-indicator-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tb004-indicator-top strong { color: var(--cyan); font-size: 1.1rem; }
+.tb004-indicator-top span, .tb004-indicator p, .tb004-indicator details { color: var(--muted); font-size: 0.77rem; }
+.tb004-decimal { font: 700 clamp(1.5rem,3vw,2.15rem)/1.5 ui-monospace,monospace; color: var(--lime); margin: 12px 0; }
+.tb004-indicator p { margin: 7px 0; }
+.tb004-indicator details { margin-top: 12px; }
+.tb004-indicator details code { display: block; margin-top: 8px; overflow-wrap: anywhere; line-height: 1.5; }
+.tb004-foot { display: flex; gap: 14px; justify-content: space-between; flex-wrap: wrap; color: var(--muted); font-size: 0.7rem; }
+@media (max-width: 990px) { .tb004-facts { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 650px) { .tb004-facts, .tb004-cards { grid-template-columns: 1fr; } .tb004-body { padding: 16px; } }

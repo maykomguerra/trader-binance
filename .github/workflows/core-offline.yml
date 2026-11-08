@@ -6,6 +6,8 @@ on:
     paths:
       - "src/**"
       - "tests/**"
+      - "examples/export_offline_dashboard.py"
+      - "frontend/src/generated/tb004-indicators.json"
       - "pyproject.toml"
       - ".github/workflows/core-offline.yml"
   push:
@@ -13,6 +15,8 @@ on:
     paths:
       - "src/**"
       - "tests/**"
+      - "examples/export_offline_dashboard.py"
+      - "frontend/src/generated/tb004-indicators.json"
       - "pyproject.toml"
       - ".github/workflows/core-offline.yml"
   workflow_dispatch:
@@ -35,6 +39,8 @@ jobs:
         run: python -m compileall -q src tests
       - name: Unit tests (stdlib; no SDK and no test broker)
         run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: Check generated frontend artifact against Python calculations
+        run: python examples/export_offline_dashboard.py --check
       - name: No executable exchange client code in offline package
         run: |
           python - <<'PY'

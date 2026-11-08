@@ -5,6 +5,7 @@ import { formatUtc } from "../model";
 import { AvailabilityBadge } from "../components/AvailabilityBadge";
 import { ObservationTable } from "../components/ObservationTable";
 import { StatePanel } from "../components/StatePanel";
+import { OfflineIndicatorsPanel } from "../components/OfflineIndicatorsPanel";
 
 interface DashboardPageProps {
   readonly adapter: MarketReadPort;
@@ -129,6 +130,8 @@ export function DashboardPage({ adapter, scenario }: DashboardPageProps) {
           </section>
         </>
       ) : null}
+
+      <OfflineIndicatorsPanel scenario={scenario} />
     </div>
   );
 }
