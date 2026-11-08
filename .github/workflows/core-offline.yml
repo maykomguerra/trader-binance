@@ -12,6 +12,7 @@ on:
       - "examples/offline_historical_replay.py"
       - "examples/offline_spot_backtest.py"
       - "examples/offline_strategy_comparison.py"
+      - "examples/offline_sealed_holdout.py"
       - ".github/workflows/core-offline.yml"
   push:
     branches: [develop]
@@ -24,6 +25,7 @@ on:
       - "examples/offline_historical_replay.py"
       - "examples/offline_spot_backtest.py"
       - "examples/offline_strategy_comparison.py"
+      - "examples/offline_sealed_holdout.py"
       - ".github/workflows/core-offline.yml"
   workflow_dispatch:
 
@@ -53,6 +55,8 @@ jobs:
         run: python examples/offline_spot_backtest.py
       - name: Run causal strategy research and benchmarks (offline)
         run: python examples/offline_strategy_comparison.py
+      - name: Run sealed chronological holdout and adverse costs (offline)
+        run: python examples/offline_sealed_holdout.py
       - name: No executable exchange client code in offline package
         run: |
           python - <<'PY'
