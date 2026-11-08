@@ -13,6 +13,7 @@ Plataforma própria, independente e modular para trading automatizado de criptom
 - [TB-001 — inventário de componentes reutilizáveis do CODEX Trader](docs/architecture/TB-001-REUSE-INVENTORY.md).
 - [TB-003 — núcleo offline de mercado e indicadores](docs/implementation/TB-003-OFFLINE-MARKET-CORE.md).
 - [TB-004 — indicadores Python exibidos no Dashboard React](docs/implementation/TB-004-OFFLINE-INDICATOR-DASHBOARD.md).
+- [TB-005-A — replay histórico causal 24/7 (primeira fatia)](docs/implementation/TB-005-A-OFFLINE-HISTORICAL-REPLAY.md).
 
 ## Origem e independência
 
@@ -51,3 +52,9 @@ A governança, decisões normativas, congelamentos e bloqueios do CODEX Trader *
 - Diretriz do Owner (08/11/2026): antes de criar qualquer módulo ou estratégia, procurar componentes existentes no CODEX Trader e nos projetos externos selecionados, comparar reuso/adaptação/reimplementação, licenças, dependências, testes e custos. **Evitar repetir pesquisas com resultados negativos**, sem assumir rentabilidade apenas por backtest lucrativo.
 - Reuso priorizado para incrementos futuros: simulador causal [0xRuAI](https://github.com/0xRuAI/honest-backtester), validação walk-forward [pooriag](https://github.com/pooriag/crypto-strategy-backtest), Risk/ledger [0Smallcat](https://github.com/0Smallcat0/crypto-quant-signal), ordens/recuperação [Hummingbot](https://github.com/hummingbot/hummingbot) e [Trade Lab](https://github.com/gistrec/trade-lab), UX/diagnósticos [Binance Trading Bot](https://github.com/chrisleekr/binance-trading-bot). Todas são **referências candidatas**, não integrações executadas.
 - **TB-004 concluída:** [PR #4 integrado](https://github.com/maykomguerra/trader-binance/pull/4) (squash `87eeb3e9b21bfc90545484058d17eec99300081e`), indicadores sintéticos Python/Decimal mostrados no Dashboard React com proveniência, horário UTC e admissão de qualidade. [CI Python develop](https://github.com/maykomguerra/trader-binance/actions/runs/42528772605) e [CI UI develop](https://github.com/maykomguerra/trader-binance/actions/runs/42528772602) SUCCESS. O Owner compartilhou captura do cenário normal; cenários negativos estão cobertos por testes automatizados, **não** declarados aceitos visualmente nesta nova seção. **Prioridade TB-005**: histórico/replay/backtest offline incremental, reutilizando testes e contratos do CODEX Trader quando compatíveis. Nenhuma corretora conectada.
+
+## TB-005 — desenvolvimento incremental de histórico e backtesting
+
+**TB-005-A implementada e integrada:** [PR #5](https://github.com/maykomguerra/trader-binance/pull/5), squash `37cbe298afa944b76b2852db04b4fffabe1411ed`; [CI Python pós-merge](https://github.com/maykomguerra/trader-binance/actions/runs/42529617853) `SUCCESS`. Consulta histórico causal offline 24/7 com evidências de recebimento/fechamento, deduplicação, cobertura e bloqueio de look-ahead; 19 testes novos. Código em `src/trader_binance/replay.py`; executar exemplo `python examples/offline_historical_replay.py` com `PYTHONPATH=src`.
+
+**Importante:** TB-005 **não está concluída**. Backtest de estratégias, custos, fills virtuais, ledger e relatórios de desempenho ainda não foram implementados. Nenhuma corretora conectada. Reutilização do CODEX Trader é seletiva: seus contratos históricos dependem de sessão de bolsa, por isso adaptamos as invariantes/testes para Spot UTC 24/7, sem copiar toda a árvore.

@@ -1,6 +1,6 @@
 # TB-005-A — Consulta histórica e replay causal Spot, 24/7 (primeira fatia)
 
-**Status:** CANDIDATA DE IMPLEMENTAÇÃO EM BRANCH, PR/CI A CONFERIR. **Não** equivale a backtester ou motor de execução.  
+**Status:** IMPLEMENTADO/PUBLICADO EM `develop` — [PR #5](https://github.com/maykomguerra/trader-binance/pull/5) integrado, commit squash `37cbe298afa944b76b2852db04b4fffabe1411ed`. [CI da candidata](https://github.com/maykomguerra/trader-binance/actions/runs/42529539960) e [CI pós-merge](https://github.com/maykomguerra/trader-binance/actions/runs/42529617853) SUCCESS. **Não** equivale a backtester ou motor de execução.  
 **Base do Trader Binance:** `develop@6a7d0a9b1f4e8590cb78ca4b3bb4b4dc19479acd`.  
 **Referência CODEX Trader:** `develop@a6809d9ad175c0f331bfe0658082c8230fe7881e` (somente leitura).  
 **Condição de produto:** Binance Spot, offline, `Decimal`/UTC, sem ordens, sem conta e sem depósitos.
@@ -49,6 +49,6 @@ python -m unittest discover -s tests -p "test_*.py" -v
 python examples/offline_historical_replay.py
 ```
 
-CI Python 3.13 deve comprovar `compileall`, testes e limites offline no HEAD exato do PR; não há dependências Python runtime externas. **CI não foi comprovado no momento da redação inicial**.
+**Evidência executada:** Python 3.13 `compileall`, testes unitários, exemplo offline, verificação do artefato TB-004 e limite de importações via [run 42529539960](https://github.com/maykomguerra/trader-binance/actions/runs/42529539960) no HEAD `9f4d00e647de788bf399fcd71e1e14cb6bf3b04f`. [Run 42529617853](https://github.com/maykomguerra/trader-binance/actions/runs/42529617853) SUCCESS no squash `37cbe298afa944b76b2852db04b4fffabe1411ed`. Sem dependências Python runtime externas, SDK ou rede.
 
 **Próximo recorte TB-005-B (ainda não iniciado):** estudar e adaptar custos, fills virtuais, execução na barra seguinte, confirmação de fills e walk-forward; comparar primeiro o próprio CORE (inclusive SQLite), honest-backtester e crypto-strategy-backtest. Exigir parâmetros específicos Spot e contabilidade auditável, sem transpor regras de alavancagem ou sessão de NYSE. Somente simulação offline; qualquer papel financeiro exige mandato separado.
