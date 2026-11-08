@@ -1,0 +1,38 @@
+# Trader Binance — instruções de continuidade para agentes
+
+**Papel:** roteador operacional leve. Não é contrato financeiro, freeze arquitetural ou autorização de implementação/negociação.
+
+## Entrada em toda nova sessão
+
+1. Consulte [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1) e confira os HEADs remotos atuais de `trader-binance/develop` e, se houver reuso, de `codex-trader/develop`.
+2. Leia [Project Context](docs/PROJECT_CONTEXT.md) e apenas os documentos necessários à tarefa: [Arquitetura TB-ARCH-001](docs/architecture/TB-ARCH-001-INITIAL-ARCHITECTURE-AND-REUSE.md) e [Inventário TB-001](docs/architecture/TB-001-REUSE-INVENTORY.md).
+3. Identifique a **única frente READY** e diferencie entregas `DOCUMENTED`, `RATIFIED`, `PUBLISHED`, `FROZEN`, `IMPLEMENTED`, `RUNTIME_VALIDATED`, `OPERATIONALLY_AUTHORIZED`.
+4. Consulte a [Issue #11 do CODEX Trader](https://github.com/maykomguerra/codex-trader/issues/11), [Authority Registry](https://github.com/maykomguerra/codex-trader/blob/develop/docs/architecture/AUTHORITY_REGISTRY.md) e [Governance Index](https://github.com/maykomguerra/codex-trader/blob/develop/docs/architecture/GOVERNANCE_INDEX.md) **somente para interpretar o componente de origem**. São autoridade do CODEX Trader, **não** do Trader Binance.
+5. Reaproveite evidências e testes existentes quando relevantes; não refaça gates passados sem divergência material. Não use ZIP, chat ou README como autoridade normativa.
+
+## Hierarquia e execução
+
+- Architecture Owner: decisões arquiteturais e financeiras finais, ampliação de permissões e autorizações operacionais.
+- ChatGPT: análise, planejamento, documentação e coordenação técnica dentro de sua delegação.
+- Codex: execução de código somente em escopo aprovado; não decide políticas de Risk nem autoridade de corretora.
+- Git/CI: preservam e reproduzem evidências; não autorizam negociação.
+
+**Delegação registrada em 2026-11-08:** planejamento e documentação do **Trader Binance** estão autorizados. Não estender automaticamente a permissão a conexão de corretora, SDK de negociação, envio/cancelamento de ordens, portfólio financeiro real, Risk operacional, paper/demo trading conectado ou live. Nenhuma alteração no CODEX Trader é autorizada por este mandato.
+
+## Segurança: não negociável
+
+1. **Zero depósito real durante desenvolvimento/testes.** Offline primeiro; Binance Demo/Spot Testnet apenas se disponível e após autorização específica de integração e ordens exclusivamente virtuais.
+2. Não instalar/importar SDK da Binance nem usar chaves, contas, endpoints privados ou negociar por inferência. Nenhuma conexão a serviço externo por default.
+3. Estratégia e agentes de IA não substituem risco independente ou autorização do Owner.
+4. Evidência de corretora != saldo verdadeiro; sinal != ordem; teste ≠ validação runtime; validação demo ≠ autorização live.
+5. Segredos jamais são incluídos em Git, relatórios, logs ou anexos. Verifique dependências e licenças antes de copiar código.
+
+## Reuso e entregas
+
+- Origem exata: `codex-trader` em SHA verificado; registre path, blob, testes, dependências e modificações. Nunca importar contratos congelados/atestação/infraestrutura IBKR em bloco.
+- Destino: branch candidata do `trader-binance`, PR de revisão para `develop` conforme escopo; preservar `main`. Não presumir merge nem proteção já configurada.
+- Relatar: `TAREFA / BASELINE / O QUE FOI REUTILIZADO / DELTA / COMMITS-TESTES-CI / STATUS / LIMITES / PRÓXIMO PASSO ÚNICO`.
+- Marcar [x] na Issue #1 apenas quando a entrega correspondente estiver verificável; conclusão documental não significa implementação.
+- Economize tokens e verificações. A próxima atividade deve avançar o produto.
+
+**Frente inicial escolhida para avaliação técnica:** primeira interface offline/sintética (dashboard, mercado, screener); executar código somente sob escopo próprio, com testes pertinentes e sem networking.
