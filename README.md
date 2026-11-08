@@ -15,6 +15,7 @@ Plataforma própria, independente e modular para trading automatizado de criptom
 - [TB-004 — indicadores Python exibidos no Dashboard React](docs/implementation/TB-004-OFFLINE-INDICATOR-DASHBOARD.md).
 - [TB-005-A — replay histórico causal 24/7 (primeira fatia)](docs/implementation/TB-005-A-OFFLINE-HISTORICAL-REPLAY.md).
 - [TB-005-B — simulação Spot offline de custos/fills hipotéticos](docs/implementation/TB-005-B-OFFLINE-SPOT-COSTS-AND-FILLS.md).
+- [TB-005-C — sinais causais EMA/SMA, benchmarks e métricas offline](docs/implementation/TB-005-C-CAUSAL-STRATEGY-RESEARCH.md).
 
 ## Origem e independência
 
@@ -60,4 +61,6 @@ A governança, decisões normativas, congelamentos e bloqueios do CODEX Trader *
 
 **TB-005-B implementada e integrada:** [PR #6](https://github.com/maykomguerra/trader-binance/pull/6), squash `745be09c0fa355b5bdfe5c7fb739e98ac7771a0f`; [CI Python na develop](https://github.com/maykomguerra/trader-binance/actions/runs/42531434237) `SUCCESS`. O pacote `offline_backtest.py` simula exclusivamente **fills hipotéticos** long-only à abertura do candle posterior ao sinal, com taxa taker e slippage `Decimal` configuráveis, veto por caixa/posição insuficientes e 23 testes novos. Exemplo: `python examples/offline_spot_backtest.py` com `PYTHONPATH=src`.
 
-**Importante:** TB-005 **não está concluída**. A simulação B não é um motor de ordens, não gera sinais de estratégia, não implementa Risk independente, ledger durável, fills reais, limites efetivos da Binance, stop/target, partial fills, comparação com benchmarks, stress/walk-forward ou relatórios financeiros completos. Não há corretora conectada. Reutilização de CODEX Trader e projetos externos é seletiva, não transplante de contratos ou premissas.
+**TB-005-C implementada e integrada:** [PR #7](https://github.com/maykomguerra/trader-binance/pull/7), squash `957385cdd760f4d0af85114adf20e3a926d4cea7`; [CI Python develop](https://github.com/maykomguerra/trader-binance/actions/runs/42532673658) `SUCCESS`, total **95 testes**. O novo `strategy_research.py` reutiliza diretamente EMA/SMA, replay temporal e simulação de custos para gerar hipóteses buy/sell a partir do alinhamento EMA/SMA, confrontadas com buy-and-hold de mesma quantidade e permanecer em caixa. No cenário sintético criado para expor perda, a estratégia apresentou −US$ 30,315015, buy-and-hold −US$ 30,15005 e caixa US$ 0; **nenhum valor veio do mercado real**. Exemplo: `python examples/offline_strategy_comparison.py` com `PYTHONPATH=src`.
+
+**Importante:** TB-005 **não está concluída**. Esta é pesquisa de sinais com backtesting simplificado e custos hipotéticos, sem dados de mercado reais, sem walk-forward/fora da amostra, sem filtros Spot confirmados, liquidez/slippage/latência reais, parcial/stop/target, Risk independente ou ledger durável. Não existe corretora conectada e nenhum resultado demonstra lucratividade. **Próxima frente: TB-005-D** (robustez, holdout e sensibilidade a custos). Reuso de CODEX Trader e estudos externos continua seletivo.

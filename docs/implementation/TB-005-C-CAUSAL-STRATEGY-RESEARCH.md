@@ -1,6 +1,6 @@
 # TB-005-C — Sinais causais EMA/SMA e comparação de cenários offline
 
-**Situação inicial:** candidato em branch separada (PR/CI pendentes na redação inicial).  
+**Situação atual:** IMPLEMENTADO / PUBLICADO EM `develop` pelo [PR #7](https://github.com/maykomguerra/trader-binance/pull/7), squash `957385cdd760f4d0af85114adf20e3a926d4cea7`; [CI PR](https://github.com/maykomguerra/trader-binance/actions/runs/42532603411) `SUCCESS` no HEAD `484110204cef1b6e7282960d1f4182c7f9dce97e` e [CI pós-merge](https://github.com/maykomguerra/trader-binance/actions/runs/42532673658) `SUCCESS` no squash, **95 testes**. Não ratificado como estratégia de trading nem validado em condições financeiras reais.  
 **Baseline:** `trader-binance/develop@3ce870a5a2932eaf4a4a056050f193a2762700b1`.  
 **Origem consultada:** `codex-trader/develop@a6809d9ad175c0f331bfe0658082c8230fe7881e`, em modo somente leitura.  
 **Objetivo:** avaliar regras quantitativas simples e *explicitamente hipotéticas*, não comprovar capacidade preditiva ou resultado financeiro.
@@ -57,4 +57,6 @@ python -m unittest discover -s tests -p "test_*.py" -v
 python examples/offline_strategy_comparison.py
 ```
 
-**Nenhuma conexão Binance ou autorização financeira decorre desta etapa.**
+**Evidência de demonstração:** cenário sintético com US$ 200 fictícios e taxas/slippage hipotéticas: estratégia −US$ 30,315015, buy-and-hold de mesma quantidade −US$ 30,15005, caixa US$ 0. Não avaliar significância estatística com essa amostra; não generalizar qualquer resultado.
+
+**Próxima frente:** TB-005-D — período fora da amostra/holdout e sensibilidade de parâmetros/custos, antes de estratégias reais. Sem conexão Binance ou autorização financeira.
