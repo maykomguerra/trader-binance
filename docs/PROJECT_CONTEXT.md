@@ -53,3 +53,13 @@ Plataforma própria e auditável para análise e trading automatizado de criptom
 **TB-003 (concluída como núcleo offline):** [PR #3](https://github.com/maykomguerra/trader-binance/pull/3), squash `52ed44d2c2d7c51fc6dc6fd82fc813f1089e07ed`. Modelos e indicadores cripto implementados com `Decimal`, UTC e verificação causal; [CI develop](https://github.com/maykomguerra/trader-binance/actions/runs/42525155760) `SUCCESS`. Não é o FeatureEngine completo do CODEX nem prova de trading/runtime financeiro. Sem comunicação Python-React.
 
 **TB-004 (próxima frente proposta):** ponte offline explícita para apresentar indicadores sintéticos com fonte/tempo/proveniência ao Dashboard React, preservando valores ausentes, limites de qualidade e desconexão de serviços externos. Investigar reuso do frontend/histórico antes de implementar. Sem SDK/credenciais/ordens.
+
+## Diretriz de reaproveitamento externo — TB-REUSE-001 (08/11/2026)
+
+O Owner determinou que a plataforma deve **aproveitar implementações e lições documentadas de outros projetos**, evitando repetir esforços malsucedidos ou programar do zero componentes já resolvidos. Materializá-la no desenvolvimento é prioridade, mas não se deve confundir estudo publicado com fonte integrada ou estratégia financeiramente validada.
+
+**Documento obrigatório quando o incremento envolver componentes existentes, estratégia, Risk, ledger, backtest ou conector:** [TB-REUSE-001 — matriz de fontes, provas e backlog](research/TB-REUSE-001-EXTERNAL-CODE-AND-RESULTS.md). Consultar antes de propor implementação, junto da [TB-001](architecture/TB-001-REUSE-INVENTORY.md) e da versão real de cada repositório no momento do trabalho.
+
+**Política:** comparar reuso direto, adaptação e reimplementação; listar código/commit, testes, licenças/dependências e falhas conhecidas; preservar casos de teste úteis; documentar evidência de origem e validação no destino. Projetos com sucesso **técnico** podem fornecer código de simulação/risco ainda que suas estratégias não sejam rentáveis. Estratégias só serão candidatas a operação após custos, validação fora da amostra, forward e gates autorizados; nenhuma das pesquisadas foi aprovada para operação.
+
+**Continuidade:** TB-002 e TB-003 permanecem DONE; **TB-004** é a única frente prioritária (exportação/leitura local de indicadores sintéticos com proveniência). A sequência proposta no estudo (backtest, Risk/ledger, simulação integrada, pesquisa da Binance) é backlog **NÃO IMPLEMENTADO / NÃO AUTORIZADO** e não constitui abertura simultânea de frentes. Nenhuma alteração de CODEX Trader ou ativação financeira.
