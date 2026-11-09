@@ -1,6 +1,6 @@
 # TB-005-J — Auditoria offline de 3 ZIPs Spot BTCUSDT 1h, 2025-01-02 a 2025-01-04
 
-**Estado: PARCIALMENTE VALIDADA.** Auditoria independente sobre os três arquivos históricos fornecidos pelo usuário (ZIP e `.CHECKSUM` de cada dia) **APROVADA**. A execução da **CLI original** `examples/combine_spot_archives.py` contra os três arquivos reais no ambiente do usuário permanece **PENDENTE**. Não marcar o gate concluído somente por reconstrução independente ou pela demo sintética.
+**Estado: CONCLUÍDA — VALIDADA EM RUNTIME OFFLINE NA MÁQUINA DO USUÁRIO.** Auditoria independente dos três ZIPs externos e seus `.CHECKSUM` aprovada anteriormente; a execução das **duas CLIs originais** `examples/combine_spot_archives.py` (TB-005-I) e `examples/check_local_spot_csv.py` (TB-005-F) contra os três arquivos externos **também foi comprovada por log PowerShell**, com 72 candles, SHA consolidado idêntico e três registros de custódia. Esta conclusão diz respeito **somente à compatibilidade e integridade local**; não é autenticação independente da Binance, prova de disponibilidade histórica ou validação financeira.
 
 **Data do exame:** 2026-11-08 no Brasil / disponibilização dos anexos em 2026-11-09 UTC.  
 **Baseline funcional:** `develop@fb7cccd2694fd64f9a9ba72ff6234c383ec5f881`.  
@@ -16,7 +16,7 @@
 
 **Resultado dos bytes anexados:** para cada dia, o texto do `.CHECKSUM` coincide com o SHA-256 calculado do ZIP e menciona o nome correspondente; ZIP único contém o CSV nativo esperado, sem header, **24 linhas com 12 campos**; timestamps de abertura e fechamento no formato Spot de **microssegundos**, horários contíguos, `Decimal` para OHLCV, valores sem inconsistências de bounds, volumes taker <= volume total. Os **72 slots horários** de `2025-01-02T00:00:00Z` a `2025-01-05T00:00:00Z` (fim exclusivo) são consecutivos, sem gap/duplicação.
 
-**Saída da reconstrução independente (não CLI original):**
+**Auditoria independente anterior (agora confrontada com a execução da CLI original):**
 - CSV normalizado `TB-SPOT-CSV/v1`, **72 candles**, **8.143 bytes**, SHA-256: `0d926f40855c1307641269241d58303ee13531b238db8454c723fe908f03fd0e`.
 - Hash CSV normalizado **somente do dia 02**: `3bb4a2681d42583dce31d7c7580326dafe85e8553a8bf49f377bd856f09d1cdd`, idêntico à auditoria TB-005-H e aos bytes gerados pela CLI original para aquele dia.
 - Manifesto consolidado normalizado de auditoria: SHA-256 `d40de837909d793f837d86dd63e677dc78c63c1423840a3feb00e1f09a9120eb`.
@@ -26,8 +26,43 @@
 
 **Limite de autenticidade:** `MATCHED_SUPPLIED_LOCAL_SIDECAR` só comprova igualdade entre arquivos locais fornecidos; **não autentica quem publicou os dois arquivos**. `UNVERIFIED_SIDECAR_ORIGIN`, `UNVERIFIED_LOCAL_SIDECARS` e `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED` permanecem. Nenhum log real de chegada/confirmacão original das barras foi observado.
 
-## Gate pendente (não reimplementar TB-005-I)
+## Gate executado — execução original no PowerShell do usuário
 
-Executar no Windows local `examples/combine_spot_archives.py` com os três ZIPs e sidecars (ordem 02, 03, 04), `--base BTC --quote USDT` e uma data UTC declarada por arquivo, saída em pasta externa ao Git. Em seguida executar `examples/check_local_spot_csv.py` no CSV + manifesto agregado; conferir **3 arquivos, 72 candles, intervalo `2025-01-02T00:00Z .. 2025-01-05T00:00Z`** e hash do CSV resultante `0d926f40855c1307641269241d58303ee13531b238db8454c723fe908f03fd0e`. Preservar a custódia por fonte; se houver divergência material, registrar e corrigir no módulo existente sem duplicar validação.
+**Condição de ambiente:** na raiz `C:\Projetos\trader-binance`, `git status --short` sem linhas de alteração; `git pull --ff-only origin develop` por fast-forward `fb7cccd..4e2f717` (somente atualizações documentais TB-005-J). As CLIs já integradas à `develop` foram executadas em seguida. A data `--obtained-at-utc` de cada arquivo é uma **declaração** da disponibilização dos anexos na conversa, não um timestamp original de download verificado.
 
-Até essa saída real da CLI, TB-005-J **não pode ser marcada como VALIDADA EM RUNTIME ORIGINAL**. Mesmo após a execução, não haverá autorização operacional, autenticação independente da Binance ou demonstração de estratégia lucrativa. A TB-005 geral permanece aberta.
+O log do usuário apresenta exatamente:
+
+```text
+TB-005-I: CONSECUTIVE LOCAL SPOT ARCHIVES ACCEPTED OFFLINE
+Archives: 3
+Candles: 72
+Pair: BTCUSDT
+Period: 2025-01-02T00:00:00+00:00 to 2025-01-05T00:00:00+00:00
+Archive 1: BTCUSDT-1h-2025-01-02.zip rows=[0,24) ZIP SHA256=7615431267eec61ab67add2206f2efdfd53c38cb0db21322aec013c12203a084 CHECKSUM=MATCHED_SUPPLIED_LOCAL_SIDECAR ORIGIN=UNVERIFIED_SIDECAR_ORIGIN
+Archive 2: BTCUSDT-1h-2025-01-03.zip rows=[24,48) ZIP SHA256=f5bb795fe2f7d3a8c5e2ff17af092a9b9345432be679e8b53111c9864dc3dbb2 CHECKSUM=MATCHED_SUPPLIED_LOCAL_SIDECAR ORIGIN=UNVERIFIED_SIDECAR_ORIGIN
+Archive 3: BTCUSDT-1h-2025-01-04.zip rows=[48,72) ZIP SHA256=ba95b069e29acd31966f76a93be19bed36c48224e56efbaa742c9afaeee93046 CHECKSUM=MATCHED_SUPPLIED_LOCAL_SIDECAR ORIGIN=UNVERIFIED_SIDECAR_ORIGIN
+Combined CSV: C:\Users\mayko\AppData\Local\Temp\tb005j-20261108-205615\combined.csv
+Combined manifest: C:\Users\mayko\AppData\Local\Temp\tb005j-20261108-205615\manifest.json
+Per-archive custody: C:\Users\mayko\AppData\Local\Temp\tb005j-20261108-205615\custody.json
+NO INDEPENDENT ORIGIN AUTHENTICATION OR OBSERVED HISTORICAL RECEIPTS
+NO NETWORK, NO ORDERS, NO FINANCIAL AUTHORIZATION
+TB-005-F: LOCAL CSV VERIFIED FOR STRUCTURE/COVERAGE ONLY
+Candles: 72
+Pair: BTCUSDT
+Window: 2025-01-02T00:00:00+00:00 to 2025-01-05T00:00:00+00:00
+SHA256 checked: 0d926f40855c1307641269241d58303ee13531b238db8454c723fe908f03fd0e
+Provider claim: BINANCE_MULTI_PUBLIC_ARCHIVES_UNVERIFIED
+Availability: ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED
+Origin: UNVERIFIED_USER_DECLARATION
+TB-005-J: HASH CONSOLIDADO CONFIRMADO
+```
+
+Os comandos PowerShell tinham verificações que lançariam erro se qualquer CLI retornasse código de saída diferente de zero ou se o hash final fosse diferente do esperado. Não houve exceção, e a confirmação final apareceu. A tabela de custódia impressa contém exatamente os três ZIPs e os três SHA-256 já identificados na auditoria anterior.
+
+**Comparação cruzada:** os SHA de cada ZIP e o SHA consolidado do CSV coincidem com a auditoria independente. O validador TB-005-F aceitou novamente os 72 candles do intervalo completo. Nenhuma divergência material foi constatada; **não há correção de código nem reexecução da auditoria necessária** para fechar este gate.
+
+## Conclusão e continuidade
+
+**TB-005-J encerrada como VALIDADA EM RUNTIME OFFLINE.** O pipeline original TB-005-G → TB-005-I → TB-005-F consumiu uma sequência externa de três dias e preservou a custódia por arquivo. **Limites preservados:** `MATCHED_SUPPLIED_LOCAL_SIDECAR` compara apenas ZIP e checksum locais; `UNVERIFIED_SIDECAR_ORIGIN` e `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED` não são certificação de origem nem logs de recepção reais. **Não** foi executado walk-forward com os 72 candles externos nesta TB-005-J; os 2 folds anteriores foram apenas da demo sintética da TB-005-I.
+
+**TB-005 geral continua EM ANDAMENTO. Próxima frente técnica única PROPOSTA TB-005-K:** usar **sem novo backtester** os 72 candles externos já admitidos para uma pesquisa EMA/SMA offline com plano e custos explícitos, registrando resultados negativos, benchmarks e limites, **classificada como análise exploratória retrospectiva**, não avaliação prospectiva pré-registrada, independência estatística ou promessa de lucro. Evitar sobreajuste e não conceder permissões operacionais. Nenhum SDK, credencial, conta, paper conectado, ordem ou capital autorizado.
