@@ -17,6 +17,8 @@ on:
       - "examples/offline_local_csv_demo.py"
       - "examples/offline_binance_spot_archive_demo.py"
       - "examples/convert_binance_spot_archive.py"
+      - "examples/offline_multi_archive_demo.py"
+      - "examples/combine_spot_archives.py"
       - "examples/check_local_spot_csv.py"
       - ".github/workflows/core-offline.yml"
   push:
@@ -35,6 +37,8 @@ on:
       - "examples/offline_local_csv_demo.py"
       - "examples/offline_binance_spot_archive_demo.py"
       - "examples/convert_binance_spot_archive.py"
+      - "examples/offline_multi_archive_demo.py"
+      - "examples/combine_spot_archives.py"
       - "examples/check_local_spot_csv.py"
       - ".github/workflows/core-offline.yml"
   workflow_dispatch:
@@ -73,6 +77,8 @@ jobs:
         run: python examples/offline_local_csv_demo.py
       - name: Run local Binance-format Spot ZIP/checksum conversion (synthetic)
         run: python examples/offline_binance_spot_archive_demo.py
+      - name: Run multi-day checked Spot archive assembly and walk-forward demo
+        run: python examples/offline_multi_archive_demo.py
       - name: No executable exchange client code in offline package
         run: |
           python - <<'PY'
