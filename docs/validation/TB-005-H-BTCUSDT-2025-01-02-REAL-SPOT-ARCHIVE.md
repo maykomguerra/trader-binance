@@ -1,7 +1,7 @@
 # TB-005-H — Auditoria offline de amostra Spot BTCUSDT 1h (2025-01-02)
 
 **Data do exame:** 2026-11-08 (Brasil; arquivos recebidos na conversa em 2026-11-09 UTC).  
-**Situação:** **PARCIALMENTE VALIDADA** — bytes, checksum, ZIP, 24 linhas nativas e conversão independente foram examinados. **PENDENTE**: executar a CLI `examples/convert_binance_spot_archive.py` do repositório sobre o ZIP real no ambiente de usuário e registrar a saída/código de retorno. Nenhuma conexão/ordem autorizada.  
+**Situação:** **VALIDADA EM RUNTIME OFFLINE NO COMPUTADOR DO USUÁRIO** em 2026-11-08 (America/Cuiaba), depois da auditoria independente. As CLIs originais `examples/convert_binance_spot_archive.py` e `examples/check_local_spot_csv.py` executaram o par ZIP/sidecar fornecido; a conversão e a readmissão reportaram **24 candles**, hashes idênticos aos da auditoria e ausência de erros. **Não é validação de autoria Binance, timestamp real de aquisição ou operação financeira.** Nenhuma conexão/ordem autorizada.  
 **Baseline código:** `trader-binance/develop@0994c278c3886a1a75efb36954e34ebc464c064b`.  
 **Origem declarada do conteúdo:** arquivo `BTCUSDT-1h-2025-01-02.zip` e arquivo `BTCUSDT-1h-2025-01-02.zip.CHECKSUM` enviados pelo usuário. URL de origem e momento original do download **não foram observados**. Tentativa de ler o `.CHECKSUM` diretamente da URL pública Binance no ambiente deste exame não foi acessível; não houve comparação independente dos bytes contra o domínio do provedor.
 
@@ -35,9 +35,9 @@ O manifesto temporário de auditoria utiliza `declared_obtained_at_utc=2026-11-0
 
 O SHA-256 local pode detectar adulteração **entre** ZIP e sidecar, mas alguém que substitua os dois pode produzir um par consistente. Nenhum certificado/assinatura Binance ou log factual de disponibilidade histórica foi apresentado. **Não classificar a origem como autenticada.**
 
-## 3. Gate pendente — executar o módulo já integrado em ambiente de usuário
+## 3. Gate executado — CLIs do Trader Binance com arquivo externo (evidência de terminal)
 
-Com `develop` atualizada e os arquivos ZIP + sidecar no computador (usar **caminhos reais**, sem presumir diretórios), executar:
+**Execução demonstrada em PowerShell local:** `git pull --ff-only origin develop` avançou `0994c27..af7c390` por fast-forward, sem conflito. As CLIs foram executadas com o ZIP + sidecar em `$HOME\Downloads` e saída na pasta `%TEMP%\tb005h-20261108-202426`. O próprio `git status --short` mostrou **dois arquivos não rastreados também na raiz do repositório**; não adicioná-los a commit por engano. O código de saída explícito (`$LASTEXITCODE`) não foi impresso no log; entretanto, ambas as ferramentas imprimiram suas linhas de sucesso e nenhum traceback ou erro foi apresentado. Comandos equivalentes para repetição, apenas se houver necessidade:
 
 ```powershell
 $env:PYTHONPATH = "src"
@@ -45,8 +45,33 @@ python examples/convert_binance_spot_archive.py --zip "CAMINHO\\BTCUSDT-1h-2025-
 python examples/check_local_spot_csv.py --csv "tb005h-BTCUSDT-normalized.csv" --manifest "tb005h-BTCUSDT-normalized.manifest.json"
 ```
 
-O `obtained-at-utc` acima é **apenas o horário de disponibilização nesta sessão**, não timestamp de download certificado. Os destinos precisam estar vazios: a CLI recusa sobrescrever arquivos. Registrar: CLI exit code, total de 24 candles, janela UTC, SHA do ZIP, `MATCHED_SUPPLIED_LOCAL_SIDECAR`, `UNVERIFIED_SIDECAR_ORIGIN`, `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`, `ReplayStatus.SATISFIED` e hashes derivados. Confrontar CSV normalizado com a auditoria acima; se houver divergência, abrir reparo de formato em TB-005-G e teste de regressão proporcional. Não criar outro motor.
+O `obtained-at-utc` acima é **apenas a data declarada de disponibilização nesta sessão**, não timestamp de download certificado. Os destinos não podem existir: a CLI recusa sobrescrever arquivos.
+
+**Saída observada da execução original:**
+
+```text
+TB-005-G: ZIP SPOT CONVERTED OFFLINE (NO NETWORK/ORDERS)
+Candles: 24
+Pair: BTCUSDT
+Window: 2025-01-02T00:00:00+00:00 to 2025-01-03T00:00:00+00:00
+ZIP SHA256: 7615431267eec61ab67add2206f2efdfd53c38cb0db21322aec013c12203a084
+CHECKSUM status: MATCHED_SUPPLIED_LOCAL_SIDECAR
+Authenticity: UNVERIFIED_SIDECAR_ORIGIN
+Receipt assumption: ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED
+Normalized CSV: C:\Users\mayko\AppData\Local\Temp\tb005h-20261108-202426\candles.csv
+Manifest: C:\Users\mayko\AppData\Local\Temp\tb005h-20261108-202426\manifest.json
+TB-005-F: LOCAL CSV VERIFIED FOR STRUCTURE/COVERAGE ONLY
+Candles: 24
+Pair: BTCUSDT
+Window: 2025-01-02T00:00:00+00:00 to 2025-01-03T00:00:00+00:00
+SHA256 checked: 3bb4a2681d42583dce31d7c7580326dafe85e8553a8bf49f377bd856f09d1cdd
+Provider claim: BINANCE_PUBLIC_ARCHIVE_CLAIM_UNVERIFIED
+Availability: ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED
+Origin: UNVERIFIED_USER_DECLARATION
+```
+
+Comparação com a auditoria independente anterior: **ZIP SHA-256 idêntico, CSV convertido SHA-256 idêntico, 24 candles/mesma janela UTC e contratos aceitos**. Não houve divergência material no formato; não há motivo para reimplementar o conversor TB-005-G. O `Replay: SATISFIED` da demonstração sintética anterior **não é a saída direta desta execução**; a segunda CLI confirmou `STRUCTURE/COVERAGE` e, pelo seu contrato, utiliza o replay para admitir a janela. Não transformar isso em backtest de rentabilidade real.
 
 ## 4. Encerramento e restrições
 
-**TB-005-H não concluída** até execução do conversor existente contra este par de arquivos e comparação dos resultados; uma auditoria independente não substitui esse gate. Mesmo após a execução, a autenticação independente da fonte continuaria **não demonstrada**. A TB-005 geral permanece `EM ANDAMENTO`; próximas decisões de importação em lotes dependem desse resultado. Nenhuma credencial, SDK de negociação, paper, live, ordem ou capital autorizado.
+**TB-005-H CONCLUÍDA quanto ao gate de compatibilidade/runtime offline.** O arquivo Spot externo do usuário passou na CLI original de conversão e no validador existente, com hashes de ZIP/CSV iguais aos da auditoria independente. **A origem do sidecar continua não autenticada**, não existem logs factuais de recebimento histórico e nenhum histórico real foi ainda usado para validar uma estratégia lucrativa. TB-005 geral permanece `EM ANDAMENTO`. **Próxima frente única proposta: TB-005-I — admitir, com checksum e procedência por arquivo, uma sequência de múltiplos dias Spot obtidos localmente para estudos fora da amostra, sem novos motores de replay e sem download automático.** Nenhuma credencial, SDK de negociação, paper, live, ordem ou capital autorizado.
