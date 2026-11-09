@@ -19,6 +19,8 @@ on:
       - "examples/convert_binance_spot_archive.py"
       - "examples/offline_multi_archive_demo.py"
       - "examples/combine_spot_archives.py"
+      - "examples/research_external_spot_72h.py"
+      - "examples/offline_external_research_demo.py"
       - "examples/check_local_spot_csv.py"
       - ".github/workflows/core-offline.yml"
   push:
@@ -39,6 +41,8 @@ on:
       - "examples/convert_binance_spot_archive.py"
       - "examples/offline_multi_archive_demo.py"
       - "examples/combine_spot_archives.py"
+      - "examples/research_external_spot_72h.py"
+      - "examples/offline_external_research_demo.py"
       - "examples/check_local_spot_csv.py"
       - ".github/workflows/core-offline.yml"
   workflow_dispatch:
@@ -79,6 +83,8 @@ jobs:
         run: python examples/offline_binance_spot_archive_demo.py
       - name: Run multi-day checked Spot archive assembly and walk-forward demo
         run: python examples/offline_multi_archive_demo.py
+      - name: Run retrospective external-input research on generated offline fixtures
+        run: python examples/offline_external_research_demo.py
       - name: No executable exchange client code in offline package
         run: |
           python - <<'PY'
