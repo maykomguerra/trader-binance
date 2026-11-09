@@ -1,6 +1,6 @@
 # TB-005-K — Pesquisa EMA/SMA retrospectiva com 72 candles Spot externos
 
-**Estado inicial:** implementação candidata, PR e CI ainda a validar no início da tarefa.  
+**Estado verificado:** IMPLEMENTADA / PUBLICADA EM `develop` pelo [PR #13](https://github.com/maykomguerra/trader-binance/pull/13), squash `3ba7bf0060e8bac8ccfccf3996b0ee704614a7e1`. [CI candidato 42544239827](https://github.com/maykomguerra/trader-binance/actions/runs/42544239827) `SUCCESS` no HEAD `393070b0e948a4c8b21350455d7c9f448e601287` e [CI pós-merge 42544357430](https://github.com/maykomguerra/trader-binance/actions/runs/42544357430) `SUCCESS` no squash. **245 testes Python** (18 novos), com demo **SINTÉTICA**; pesquisa original em runtime com dados históricos externos ainda pendente.  
 **Baseline origem:** `trader-binance/develop@c144f6e20515cd0ed68dcccbe9780559f695d162`.  
 **CODEX Trader de referência:** `develop@a6809d9ad175c0f331bfe0658082c8230fe7881e`, somente leitura.
 
