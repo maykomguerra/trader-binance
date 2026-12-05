@@ -13,20 +13,29 @@ TB-006-B adds `EquityFractionSizing`: exposure 1 == the whole marked equity
 at the decision close, floored to the lot step and kept affordable with a
 declared price buffer. Quantities use only information known at the close.
 
+TB-007-A adds an optional independent `RiskEngine`: when given, every BUY is
+sized/refused by it, open positions carry a volatility stop checked at each
+close, and every risk decision is returned for the audit trail. The strategy
+never receives the engine and cannot change or skip it.
+
 Not a live strategy, trading agent, execution adapter or profitable claim.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from decimal import ROUND_FLOOR, Decimal, localcontext
 from enum import Enum
 from typing import Protocol, runtime_checkable
 
+from .indicators import atr_wilder
 from .market import Candle, _decimal
 from .offline_backtest import (
     CostAssumptions, IntentSide, OfflineIntent, OfflineSimulationResult,
     SimulationStatus, simulate_spot_next_open,
+)
+from .risk_engine import (
+    AccountSnapshot, EntryRequest, OpenPosition, RiskDecision, RiskEngine, stop_hit,
 )
 from .replay import CandleReceipt, HistoricalWindow, ReplayStatus, query_historical
 from .strategy_research import OfflineMetrics, _metrics
@@ -117,6 +126,7 @@ class DecisionState(str, Enum):
     WARMUP = "WARMUP"
     NOT_ADMITTED = "NOT_ADMITTED"
     DECIDED = "DECIDED"
+    RISK_STOP = "RISK_STOP"
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,6 +163,7 @@ class StrategyComparison:
     buy_and_hold_metrics: OfflineMetrics | None
     buy_and_hold_full_metrics: OfflineMetrics | None
     stay_in_cash_metrics: OfflineMetrics | None
+    risk_decisions: tuple[RiskDecision, ...] = ()
 
 
 def _check_target(value: object, previous: Decimal | None) -> Decimal | None:
@@ -228,6 +239,43 @@ def _equity_intent(
     return OfflineIntent(bar.source_event_id, bar.close_time, side, quantity)
 
 
+def _risk_gate(
+    risk: RiskEngine, intent: OfflineIntent, admitted: tuple[Candle, ...],
+    bar: Candle, held: Decimal, stop_price: Decimal | None,
+    entry_price: Decimal | None, equity: Decimal,
+    peak: Decimal, month_start: Decimal, decisions: list[RiskDecision],
+) -> OfflineIntent | None:
+    """Ask the independent engine; it can only shrink or refuse a BUY."""
+    if intent.side is IntentSide.SELL:
+        decisions.append(risk.record_exit(
+            symbol=risk.rules.symbol, source_event_id=bar.source_event_id,
+            decided_at=bar.close_time, reference_price=bar.close,
+            quantity=intent.base_quantity, stop_hit=False, stop_price=stop_price,
+            equity_quote=equity,
+        ))
+        return intent
+    period = risk.policy.atr_period
+    atr = None
+    if len(admitted) >= period + 1:
+        atr = atr_wilder(admitted, period, as_of=bar.close_time).value
+    positions: tuple[OpenPosition, ...] = ()
+    if held > 0:
+        positions = (OpenPosition(
+            risk.rules.symbol, held,
+            entry_price if entry_price is not None else bar.close, bar.close,
+            stop_price if stop_price is not None else _ZERO,
+        ),)
+    decision = risk.evaluate_entry(EntryRequest(
+        risk.rules.symbol, bar.source_event_id, bar.close_time, bar.close, atr,
+        intent.base_quantity,
+        AccountSnapshot(equity, peak, month_start, positions),
+    ))
+    decisions.append(decision)
+    if decision.approved_quantity <= 0:
+        return None
+    return replace(intent, base_quantity=decision.approved_quantity)
+
+
 def evaluate_strategy(
     evidence: tuple[CandleReceipt, ...],
     window: HistoricalWindow,
@@ -238,6 +286,7 @@ def evaluate_strategy(
     context_slots: int = 0,
     quantity_step: Decimal = Decimal("0.00001"),
     sizing: EquityFractionSizing | None = None,
+    risk: RiskEngine | None = None,
 ) -> StrategyComparison:
     """Evaluate one plugin causally over `window`, trading only inside it.
 
@@ -259,6 +308,13 @@ def evaluate_strategy(
         raise ValueError("historical research window exceeds evaluation budget")
     if sizing is not None and not isinstance(sizing, EquityFractionSizing):
         raise ValueError("sizing must be EquityFractionSizing or None")
+    if risk is not None:
+        if not isinstance(risk, RiskEngine):
+            raise ValueError("risk must be RiskEngine or None")
+        if risk.rules.symbol != window.pair.symbol:
+            raise ValueError("risk symbol rules do not match the evaluated pair")
+        if sizing is None:
+            sizing = EquityFractionSizing(quantity_step=risk.rules.quantity_step)
     if sizing is not None:
         quantity_step = sizing.quantity_step
     if (isinstance(context_slots, bool) or not isinstance(context_slots, int)
@@ -296,11 +352,26 @@ def evaluate_strategy(
     cash = +initial_quote_cash
     held = _ZERO
     pending: OfflineIntent | None = None
+    # Risk state (only with `risk`): stop of the open position, marked peak
+    # and month-start equity, all from closes already known at each decision.
+    decisions: list[RiskDecision] = []
+    stop_price: Decimal | None = None
+    entry_price: Decimal | None = None
+    pending_stop: Decimal | None = None
+    peak = last_equity = +initial_quote_cash
+    month_start = last_equity
+    month_key: tuple[int, int] | None = None
 
     for index, bar in enumerate(bars[:-1]):
         if sizing is not None and pending is not None:
+            before = held
             cash, held = _apply_fill(pending, bar, cash, held, costs)
-            pending = None
+            if before == 0 and held > 0:
+                stop_price = pending_stop
+                entry_price = bar.open * (_ONE + costs.slippage_bps / _BPS)
+            if held == 0:
+                stop_price = entry_price = None
+            pending = pending_stop = None
         available = context_slots + index + 1
         if available < spec.warmup_bars:
             observations.append(StrategyObservation(
@@ -320,10 +391,42 @@ def evaluate_strategy(
             ))
             previous = None
             continue
+        if risk is not None:
+            with localcontext() as ctx:
+                ctx.prec = _PRECISION
+                equity = +(cash + held * bar.close)
+            key = (bar.open_time.year, bar.open_time.month)
+            if key != month_key:
+                month_key, month_start = key, last_equity
+            peak = max(peak, equity)
+            last_equity = equity
+            if held > 0 and stop_hit(bar.close, stop_price):
+                pending = OfflineIntent(
+                    bar.source_event_id, bar.close_time, IntentSide.SELL, held,
+                )
+                generated.append(pending)
+                decisions.append(risk.record_exit(
+                    symbol=risk.rules.symbol, source_event_id=bar.source_event_id,
+                    decided_at=bar.close_time, reference_price=bar.close,
+                    quantity=held, stop_hit=True, stop_price=stop_price,
+                    equity_quote=equity,
+                ))
+                observations.append(StrategyObservation(
+                    bar.source_event_id, bar.close_time, DecisionState.RISK_STOP,
+                    None, IntentSide.SELL,
+                ))
+                continue
         target = _check_target(spec.target_exposure(admitted.bars, previous), previous)
         side: IntentSide | None = None
         if target is not None and sizing is not None:
             intent = _equity_intent(bar, target, cash, held, costs, sizing)
+            if intent is not None and risk is not None:
+                intent = _risk_gate(
+                    risk, intent, admitted.bars, bar, held, stop_price, entry_price,
+                    equity, peak, month_start, decisions,
+                )
+                if intent is not None and intent.side is IntentSide.BUY:
+                    pending_stop = decisions[-1].stop_price
             if intent is not None:
                 side = intent.side
                 generated.append(intent)
@@ -382,4 +485,5 @@ def evaluate_strategy(
         _metrics(buy_hold, initial_quote_cash),
         _metrics(buy_hold_full, initial_quote_cash),
         _metrics(cash, initial_quote_cash),
+        tuple(decisions),
     )
