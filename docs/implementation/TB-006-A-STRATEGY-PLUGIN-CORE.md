@@ -4,7 +4,7 @@
 
 **Decisão de origem:** proposta TB-006 (biblioteca de estratégias), aprovada pelo Architecture Owner em 2026-12-05: catálogo P1→P4, 10 portões de avaliação fixados antes dos testes, filtro de tendência longa como hipótese nova, base BTCUSDT/ETHUSDT 1d/4h 2018–2025 com 2025 selado.
 
-**Baseline:** branch do PR 17 (`claude/project-thread-inkvhw`, coletor TB-005-L), da qual este trabalho depende.
+**Baseline:** `develop@8fb9fc6` (após merge dos PRs #14, #15, #17 e #18).
 
 ## Objetivo
 
