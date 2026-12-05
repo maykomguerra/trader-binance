@@ -19,7 +19,10 @@ from .local_spot_csv import (
 )
 
 _MAX_ARCHIVES = 12
-_MAX_RESEARCH_SLOTS = 512  # matches TB-005-E walk-forward evaluation budget
+_MAX_RESEARCH_SLOTS = 512  # TB-005-I default research bundle
+# TB-005-L long collected history: bounded by TB-005-F rows (10,000) / bytes.
+_MAX_LONG_ARCHIVES = 400
+_MAX_LONG_SLOTS = 10_000
 _MAX_COMBINED_BYTES = 2_000_000
 _BUNDLE_SCHEMA = "TB-SPOT-ARCHIVE-BUNDLE/v1"
 _HEADER = (",".join(COLUMNS) + "\n").encode("ascii")
@@ -90,10 +93,46 @@ def combine_checked_spot_archives(
     Every local sidecar is checked by TB-005-G; none is independently signed.
     Returned receipts use the *assumption* of availability at candle close.
     """
+    return _combine(
+        sources, base_asset=base_asset, quote_asset=quote_asset,
+        max_archives=_MAX_ARCHIVES, max_slots=_MAX_RESEARCH_SLOTS,
+        provider="BINANCE_MULTI_PUBLIC_ARCHIVES_UNVERIFIED",
+    )
+
+
+def combine_long_spot_history(
+    sources: tuple[LocalArchivePair, ...],
+    *,
+    base_asset: str,
+    quote_asset: str,
+) -> CombinedSpotHistory:
+    """TB-005-L: same checks as TB-005-I for 2..400 archives / 10,000 candles.
+
+    Intended for months of collected public archives. Every archive is still
+    re-verified by TB-005-G and the whole series by TB-005-F.
+    """
+    return _combine(
+        sources, base_asset=base_asset, quote_asset=quote_asset,
+        max_archives=_MAX_LONG_ARCHIVES, max_slots=_MAX_LONG_SLOTS,
+        provider="BINANCE_COLLECTED_PUBLIC_ARCHIVES_SIDECAR_UNSIGNED",
+    )
+
+
+def _combine(
+    sources: tuple[LocalArchivePair, ...],
+    *,
+    base_asset: str,
+    quote_asset: str,
+    max_archives: int,
+    max_slots: int,
+    provider: str,
+) -> CombinedSpotHistory:
     if (not isinstance(sources, tuple)
-        or not 2 <= len(sources) <= _MAX_ARCHIVES
+        or not 2 <= len(sources) <= max_archives
         or not all(isinstance(item, LocalArchivePair) for item in sources)):
-        raise ValueError("sources must be a bounded tuple of 2..12 LocalArchivePair")
+        raise ValueError(
+            f"sources must be a bounded tuple of 2..{max_archives} LocalArchivePair"
+        )
     if len({item.zip_path.name for item in sources}) != len(sources):
         raise ValueError("duplicate archive names are not allowed")
 
@@ -125,7 +164,7 @@ def combine_checked_spot_archives(
                 raise ValueError("overlapping or reversed archive time windows")
             if window.start > prior_end:
                 raise ValueError("missing archive period/gap between consecutive windows")
-        if total + part.candles_count > _MAX_RESEARCH_SLOTS:
+        if total + part.candles_count > max_slots:
             raise ValueError("combined history exceeds TB-005-E research slot budget")
         if not result.normalized_csv.startswith(_HEADER):
             raise AssertionError("TB-005-G output violated normalized CSV contract")
@@ -170,7 +209,7 @@ def combine_checked_spot_archives(
         "end_utc": _stamp(prior_end),
         "row_count": total,
         "csv_sha256": hashlib.sha256(normalized).hexdigest(),
-        "declared_provider": "BINANCE_MULTI_PUBLIC_ARCHIVES_UNVERIFIED",
+        "declared_provider": provider,
         "acquisition_reference": f"{len(sources)} local ZIP+CHECKSUM pairs; see custody file",
         "declared_obtained_at_utc": _stamp(max(obtained_dates)),
         "availability_model": ASSUMPTION,
