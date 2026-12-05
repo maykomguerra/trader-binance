@@ -22,6 +22,8 @@ on:
       - "examples/research_external_spot_72h.py"
       - "examples/offline_external_research_demo.py"
       - "examples/check_local_spot_csv.py"
+      - "examples/collect_binance_spot_history.py"
+      - "examples/research_collected_spot_history.py"
       - ".github/workflows/core-offline.yml"
   push:
     branches: [develop]
@@ -44,6 +46,8 @@ on:
       - "examples/research_external_spot_72h.py"
       - "examples/offline_external_research_demo.py"
       - "examples/check_local_spot_csv.py"
+      - "examples/collect_binance_spot_history.py"
+      - "examples/research_collected_spot_history.py"
       - ".github/workflows/core-offline.yml"
   workflow_dispatch:
 
@@ -85,13 +89,17 @@ jobs:
         run: python examples/offline_multi_archive_demo.py
       - name: Run retrospective external-input research on generated offline fixtures
         run: python examples/offline_external_research_demo.py
+      - name: TB-005-L CLIs parse (no network in CI)
+        run: |
+          python examples/collect_binance_spot_history.py --help > /dev/null
+          python examples/research_collected_spot_history.py --help > /dev/null
       - name: No executable exchange client code in offline package
         run: |
           python - <<'PY'
           from pathlib import Path
           files = list(Path("src/trader_binance").glob("*.py"))
           assert files
-          forbidden = ("import requests", "import httpx", "from binance", "import binance", "websocket", "Client(", "create_order", "place_order")
+          forbidden = ("import requests", "import httpx", "from binance", "import binance", "websocket", "Client(", "create_order", "place_order", "urllib", "http.client")
           for path in files:
               source = path.read_text(encoding="utf-8")
               assert not any(term in source for term in forbidden), str(path)
