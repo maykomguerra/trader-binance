@@ -33,14 +33,17 @@ STRESS = (
     DeclaredStress("adverse", CostAssumptions(Decimal("20"), Decimal("15"))),
     DeclaredStress("severe", CostAssumptions(Decimal("40"), Decimal("35"))),
 )
-CASH = Decimal("200")
+# Virtual cash per segment by quote asset (~USD 200 planned capital, D-003).
+CASH_BY_QUOTE = {"USDT": Decimal("200"), "BTC": Decimal("0.003")}
 # D-014 gate 7 regimes, by calendar year of the segment midpoint.
 REGIMES = {"bull": (2020, 2021), "bear": (2022,), "range": (2019, 2023)}
 
 
-def active_variants() -> tuple[StrategySpec, ...]:
+def active_variants(quote_asset: str = "USDT") -> tuple[StrategySpec, ...]:
     return tuple(
-        v for e in REGISTRY if e.status is FamilyStatus.ACTIVE for v in e.registered_variants
+        v for e in REGISTRY
+        if e.status is FamilyStatus.ACTIVE and quote_asset in e.quote_assets
+        for v in e.registered_variants
     )
 
 
@@ -92,6 +95,13 @@ def research_strategy_library(
         start=full.start, end=full.end, rows=admitted.candles_count,
         symbol=full.pair.symbol, seconds=int(full.timeframe.total_seconds()),
     )
+    quote = full.pair.quote_asset
+    if quote not in CASH_BY_QUOTE:
+        raise ValueError(f"no registered virtual cash for quote asset {quote}")
+    cash = CASH_BY_QUOTE[quote]
+    variants = active_variants(quote)
+    if not variants:
+        raise ValueError(f"no ACTIVE family registered for {quote} pairs")
     segments = (full.expected_slots - context_slots) // segment_slots
     if segments < 2:
         raise ValueError("history too short for context + 2 segments")
@@ -100,11 +110,14 @@ def research_strategy_library(
     start = full.start + full.timeframe * dropped
     window = HistoricalWindow(full.pair, full.timeframe, start, full.end, full.end, used)
     evidence = tuple(x for x in admitted.evidence if x.candle.open_time >= start)
-    plan = SegmentPlan(segment_slots, context_slots, segments, CASH, COSTS, STRESS,
+    plan = SegmentPlan(segment_slots, context_slots, segments, cash, COSTS, STRESS,
                        EquityFractionSizing())
     prior = read_trials(ledger_path) if ledger_path is not None else ()
-    prior_keys = frozenset(r.variant_key for r in prior)
-    variants = active_variants()
+    # N counts every variant ever tried (ledger) AND every pre-registered
+    # variant in the registry, so the order of studies cannot lower N.
+    prior_keys = frozenset(r.variant_key for r in prior) | frozenset(
+        (v.family, v.variant_id) for e in REGISTRY for v in e.registered_variants
+    )
     report = run_variant_study(evidence, window, variants, plan, prior_variants=prior_keys)
     if report.status.value != "COMPLETE":
         raise ValueError(f"study BLOCKED: {report.reason}")
@@ -158,7 +171,8 @@ def research_strategy_library(
         "study_start_utc": _utc(window.start), "end_utc_exclusive": _utc(window.end),
         "dropped_oldest_bars": dropped, "context_slots": context_slots,
         "segment_slots": segment_slots, "segments": segments,
-        "virtual_cash_per_segment_quote": str(CASH),
+        "virtual_cash_per_segment_quote": str(cash),
+        "quote_asset": quote,
         "sizing": "EQUITY_FRACTION step=0.00001 buffer=200bps band=5%",
         "costs_bps": {"fee": "10", "slippage": "5"},
         "trials_for_deflation": report.trials_for_deflation,
