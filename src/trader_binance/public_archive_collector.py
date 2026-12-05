@@ -28,7 +28,7 @@ from .binance_spot_archive import (
     _INTERVALS, _MAX_ZIP_BYTES, _period_bounds, convert_binance_spot_zip,
 )
 from .multi_archive_spot import LocalArchivePair
-from .xs_data import parse_daily_archive
+from .xs_data import parse_daily_archive_detailed
 
 ARCHIVE_HOST = "data.binance.vision"
 BASE_URL = "https://" + ARCHIVE_HOST + "/data/spot"
@@ -206,7 +206,9 @@ def _validated_candles(
     for daily archives that may cover only part of the month (listing,
     delisting or exchange gaps)."""
     if partial_daily_ok:
-        bars = parse_daily_archive(zip_path, checksum_path)
+        # A truncated final candle at a delisting is dropped by the reader
+        # (counted in `partial_final_candles_dropped` of the receipt).
+        bars, _dropped = parse_daily_archive_detailed(zip_path, checksum_path)
         return hashlib.sha256(zip_path.read_bytes()).hexdigest(), len(bars)
     converted = convert_binance_spot_zip(
         zip_path, checksum_path, base_asset=base_asset, quote_asset=quote_asset,
@@ -317,6 +319,9 @@ def collect_spot_klines(
                     "origin_authenticity": "UNSIGNED_SAME_HOST_SIDECAR",
                     "availability_model": "ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED",
                 }
+                if partial_daily_ok:
+                    receipt["partial_final_candles_dropped"] = (
+                        parse_daily_archive_detailed(stage_zip, stage_sum)[1])
                 _write_new(staging / item.receipt_name, (
                     json.dumps(receipt, sort_keys=True, indent=2) + "\n"
                 ).encode("utf-8"))

@@ -16,7 +16,7 @@ from trader_binance.public_archive_collector import collect_spot_klines, plan_sp
 from trader_binance.risk_engine import RiskPolicy
 from trader_binance.xs_data import (
     DailyBar, build_universe_manifest, classify_base, load_universe, months_from_keys,
-    parse_daily_archive, parse_s3_listing, read_universe_manifest,
+    parse_daily_archive, parse_daily_archive_detailed, parse_s3_listing, read_universe_manifest,
 )
 from trader_binance.xs_momentum import (
     COSTS, VARIANTS, MarketPanel, XsVariant, plan_segments, run_xs_momentum_study,
@@ -133,6 +133,36 @@ class PartialArchiveTests(unittest.TestCase):
             s.write_bytes(bad_sum)
             with self.assertRaises(ValueError):
                 parse_daily_archive(z, s)
+
+    def test_truncated_final_candle_at_delisting_is_dropped(self):
+        name = "AGIXUSDT-1d-2024-07.zip"
+        ms = int(datetime(2024, 7, 1, tzinfo=timezone.utc).timestamp() * 1000)
+        cut = f"{ms},10,11,9,10,5,{ms + 10_799_999},50,3,1,10,0"  # 3-hour candle
+        raw, sidecar = _native_zip([cut], name)
+        with tempfile.TemporaryDirectory() as d:
+            z, s = Path(d) / name, Path(d) / (name + ".CHECKSUM")
+            z.write_bytes(raw)
+            s.write_bytes(sidecar)
+            self.assertEqual(parse_daily_archive_detailed(z, s), ((), 1))
+        name = "OLDUSDT-1d-2021-03.zip"
+        ms2 = int(datetime(2021, 3, 2, tzinfo=timezone.utc).timestamp() * 1000)
+        raw, sidecar = _native_zip([_row(date(2021, 3, 1)),
+                                    f"{ms2},10,11,9,10,5,{ms2 + 3_600_000},50,3,1,10,0"], name)
+        with tempfile.TemporaryDirectory() as d:
+            z, s = Path(d) / name, Path(d) / (name + ".CHECKSUM")
+            z.write_bytes(raw)
+            s.write_bytes(sidecar)
+            bars, dropped = parse_daily_archive_detailed(z, s)
+            self.assertEqual((len(bars), dropped), (1, 1))
+        name = "MIDUSDT-1d-2021-03.zip"  # truncated row followed by more rows: refused
+        raw, sidecar = _native_zip([f"{ms2},10,11,9,10,5,{ms2 + 3_600_000},50,3,1,10,0",
+                                    _row(date(2021, 3, 3))], name)
+        with tempfile.TemporaryDirectory() as d:
+            z, s = Path(d) / name, Path(d) / (name + ".CHECKSUM")
+            z.write_bytes(raw)
+            s.write_bytes(sidecar)
+            with self.assertRaises(ValueError):
+                parse_daily_archive_detailed(z, s)
 
     def test_collector_partial_flag_and_loader(self):
         name = "NEWUSDT-1d-2021-03.zip"
