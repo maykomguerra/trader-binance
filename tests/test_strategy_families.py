@@ -18,7 +18,8 @@ from trader_binance.overfitting import (
 )
 from trader_binance.replay import CandleReceipt, HistoricalWindow
 from trader_binance.strategy_families import (
-    DonchianBreakout, LongTrendFilter, TimeSeriesMomentum, VolatilityTarget,
+    BollingerReversion, DonchianBreakout, LongTrendFilter, RsiReversion,
+    TimeSeriesMomentum, VolatilityTarget,
 )
 from trader_binance.strategy_library import REGISTRY, FamilyStatus, candidate_variants
 from trader_binance.strategy_plugin import (
@@ -157,17 +158,53 @@ class FamilyRuleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             VolatilityTarget(inner, D("40"), 4)
 
-    def test_registry_p1_variants_are_valid_and_active(self):
+    def test_registry_p1_archived_and_p2a_active(self):
         active = [e for e in REGISTRY if e.status is FamilyStatus.ACTIVE]
-        self.assertEqual({e.family for e in active},
-                         {"tsmom", "donchian", "trend_filter", "vol_target"})
+        self.assertEqual({e.family for e in active}, {"rsi_reversion", "bollinger_reversion"})
+        for name in ("tsmom", "donchian", "trend_filter", "vol_target"):
+            with self.assertRaises(ValueError):
+                candidate_variants(name)
         ids = [(v.family, v.variant_id) for e in REGISTRY for v in e.registered_variants]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 12)
+        self.assertEqual(len(ids), 16)
+        self.assertEqual(
+            [v.variant_id for e in active for v in e.registered_variants],
+            ["rsi2_10_sma200", "rsi2_5_sma200", "boll20_2_sma200", "boll20_2"],
+        )
         for entry in active:
             for spec in candidate_variants(entry.family):
                 check_spec(spec)
                 hash(spec)
+
+
+class MeanReversionRuleTests(unittest.TestCase):
+    def test_rsi_reversion_enters_on_pullback_above_trend_and_exits_on_bounce(self):
+        rule = RsiReversion(30, 70, 2, 8, UNIT)
+        self.assertEqual(rule.warmup_bars, 8)
+        rising_then_dip = bars([100, 102, 104, 106, 108, 110, 112, 109, 107.5])
+        self.assertEqual(rule.target_exposure(rising_then_dip, None), 1)
+        below_trend = bars([130, 125, 120, 115, 110, 108, 107, 104, 101])
+        self.assertEqual(rule.target_exposure(below_trend, None), 0)
+        bounce = bars([100, 102, 104, 106, 108, 110, 112, 109, 107.5, 111, 113])
+        self.assertEqual(rule.target_exposure(bounce, D(1)), 0)
+        still_low = bars([100, 102, 104, 106, 108, 110, 112, 109, 107.5, 106])
+        self.assertEqual(rule.target_exposure(still_low, D(1)), 1)
+        with self.assertRaises(ValueError):
+            RsiReversion(70, 10, 2, 200, UNIT)
+
+    def test_bollinger_enters_below_lower_band_and_exits_at_mean(self):
+        # The band includes the decision bar (Bollinger's convention), so a
+        # 10-bar band is used: a lone 5-bar outlier can never exceed z = 2.
+        calm = [100, 101] * 6
+        rule = BollingerReversion(10, D(2), None, UNIT)
+        calm_then_drop = bars(calm + [90])
+        self.assertEqual(rule.target_exposure(calm_then_drop, None), 1)
+        self.assertEqual(rule.target_exposure(bars(calm + [99.5]), None), 0)
+        self.assertEqual(rule.target_exposure(bars(calm + [90, 101]), D(1)), 0)
+        self.assertEqual(rule.target_exposure(bars(calm + [90, 95]), D(1)), 1)
+        filtered = BollingerReversion(10, D(2), 12, UNIT)
+        self.assertEqual(filtered.target_exposure(calm_then_drop, None), 0)
+        self.assertEqual(filtered.variant_id, "boll10_2_sma12")
 
 
 class OverfittingStatisticsTests(unittest.TestCase):

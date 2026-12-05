@@ -187,3 +187,16 @@ def rsi_wilder(bars: tuple[Candle, ...], period: int, *, as_of: datetime) -> Ind
             value = Decimal(100) - Decimal(100) / (Decimal(1) + avg_gain / avg_loss)
         value = +value
     return _value("RSI_WILDER", period, admitted, value)
+
+
+def close_stdev(bars: tuple[Candle, ...], period: int, *, as_of: datetime) -> IndicatorValue:
+    """Population standard deviation of the latest `period` closes (Bollinger)."""
+    if isinstance(period, bool) or not isinstance(period, int) or period < 2:
+        raise ValueError("period must be integer >= 2")
+    selected = _admit(bars, period, as_of=as_of)[-period:]
+    with localcontext() as ctx:
+        ctx.prec = _WORK_PRECISION
+        mean = sum((b.close for b in selected), Decimal(0)) / Decimal(period)
+        var = sum(((b.close - mean) ** 2 for b in selected), Decimal(0)) / Decimal(period)
+        value = +var.sqrt()
+    return _value("CLOSE_STDEV", period, selected, value)

@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 from trader_binance.indicators import (
-    atr_wilder, close_return, highest_high, lowest_low, return_stdev, rsi_wilder,
+    atr_wilder, close_return, close_stdev, highest_high, lowest_low, return_stdev, rsi_wilder,
 )
 from trader_binance.market import Candle, SpotSymbol
 from trader_binance.research_ledger import (
@@ -67,6 +67,11 @@ class IndicatorTests(unittest.TestCase):
         self.assertEqual(rsi_wilder(up, 3, as_of=up[-1].close_time).value, D(100))
         flat = bars((("10",) * 4,) * 6)
         self.assertEqual(rsi_wilder(flat, 3, as_of=flat[-1].close_time).value, D(50))
+
+    def test_close_stdev_is_population_stdev(self):
+        # last 3 closes 11, 9, 10 -> mean 10, var 2/3
+        self.assertAlmostEqual(close_stdev(B, 3, as_of=AS_OF).value,
+                               (D(2) / D(3)).sqrt(), places=25)
 
     def test_look_ahead_and_short_input_refused(self):
         with self.assertRaises(ValueError):

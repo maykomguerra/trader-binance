@@ -144,7 +144,7 @@ def research_strategy_library(
             spec = next(s for s in variants if s.variant_id == row["variant_id"])
             append_trial(ledger_path, TrialRecord(
                 at, spec.family, spec.variant_id, spec.params, csv_sha,
-                f"TB-006 P1 {full.pair.symbol} {int(full.timeframe.total_seconds())}s "
+                f"TB-006 library {full.pair.symbol} {int(full.timeframe.total_seconds())}s "
                 f"{_utc(window.start)}..{_utc(window.end)}",
                 TrialOutcome.REJECTED if row["verdict"] == "REJECTED" else TrialOutcome.INCONCLUSIVE,
                 "D-014 gates; " + row["verdict"],
