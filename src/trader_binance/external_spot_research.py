@@ -73,6 +73,14 @@ def _metric(value: OfflineMetrics) -> dict[str, str | int]:
 
 
 def _policy(value: AlignmentResearchPolicy) -> dict[str, str | int]:
+    if not isinstance(value, AlignmentResearchPolicy):
+        # TB-006-A generic plugin: family, variant and declared params only.
+        return {
+            "family": value.family,
+            "variant_id": value.variant_id,
+            **{f"param_{k}": v for k, v in value.params},
+            "base_quantity": str(value.base_quantity),
+        }
     return {
         "ema_period": value.ema_period,
         "sma_period": value.sma_period,
