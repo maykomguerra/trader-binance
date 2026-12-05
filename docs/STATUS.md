@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-05 (TB-006-E implementada).
+**Atualizado em:** 2026-12-05 (estudos P2 e P3 executados).
 
 ## Frente única atual
 
-**TB-006 — biblioteca de estratégias** (D-014). P1 rejeitada e arquivada (TB-006-C, D-015). P2a (reversão à média, D-016) implementada; rodada no Windows em andamento. **TB-006-E (D-017): estratégias dos livros pré-registradas e implementadas**, com P2b (5 variantes) e P3 (rotação ETHBTC). N = 22. Próximo: rodar P2a+P2b em BTC e ETH e P3 em ETHBTC no Windows ([comandos](implementation/TB-006-E-BOOK-STRATEGIES.md)).
+**TB-006 — biblioteca de estratégias** (D-014). P1 rejeitada e arquivada (TB-006-C, D-015). **P2a, P2b e P3 executadas em 2018–2024 e todas rejeitadas** ([resultado](validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md)); a rotação ETHBTC falhou só no Deflated Sharpe (0,83). N = 22. Próximo: decisão do Owner sobre arquivar P2/P3 (D-018, proposta) e a frente seguinte.
 
 ## Entregas
 
@@ -32,6 +32,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-006-C | Estudo P1 real: BTCUSDT e ETHUSDT 1d 2018–2024, 24 segmentos de 90 dias, N = 12 | RUNTIME_VALIDATED (offline); **negativo, 18/18 rejeitadas** | [resultado](validation/TB-006-C-P1-DAILY-2018-2024-RESULT.md) |
 | TB-006-D | P2a: RSI(2) de Connors e Bollinger, 4 variantes diárias; P1 arquivada no registro | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-006-D-P2A-MEAN-REVERSION.md) |
 | TB-006-E | Estratégias dos livros: P2b (Carter, Singh, Elder) e P3 rotação ETHBTC (Didi), pré-registradas antes dos dados | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-006-E-BOOK-STRATEGIES.md) |
+| TB-006-D/E real | P2a+P2b em BTCUSDT/ETHUSDT e P3 em ETHBTC, 1d 2018–2024, N = 22 | RUNTIME_VALIDATED (offline); **negativo, todas rejeitadas** | [resultado](validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 308 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
