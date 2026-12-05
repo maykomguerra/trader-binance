@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**A definir pelo Owner.** A família EMA/SMA de cruzamento foi **arquivada** (TB-005-K e TB-005-L, sem sinal útil; ver D-013). O próximo passo natural é escolher uma nova hipótese de estratégia, com critérios de aceite escritos antes do teste, reaproveitando coletor, walk-forward e custos já implementados.
+**TB-006 — biblioteca de estratégias (em andamento, Painel #1, checkpoint 2026-12-05).** A família EMA/SMA de cruzamento foi **arquivada** (TB-005-K e TB-005-L, sem sinal útil; ver D-013). Cada nova hipótese de estratégia deve ter critérios de aceite escritos antes do teste, reaproveitando coletor, walk-forward e custos já implementados.
 
 ## Entregas
 
