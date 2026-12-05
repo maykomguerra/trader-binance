@@ -20,9 +20,8 @@ from .offline_backtest import CostAssumptions, SimulationStatus
 from .replay import (
     CandleReceipt, HistoricalWindow, ReplayStatus, query_historical,
 )
-from .strategy_research import (
-    AlignmentResearchPolicy, OfflineMetrics, evaluate_alignment_research,
-)
+from .strategy_plugin import StrategySpec, check_spec, evaluate_strategy
+from .strategy_research import OfflineMetrics
 
 _MAX_CANDIDATES = 12
 _MAX_STRESSES = 5
@@ -54,10 +53,14 @@ class HoldoutPlan:
 
     train_slots: int
     holdout_slots: int
-    candidates: tuple[AlignmentResearchPolicy, ...]
+    candidates: tuple[StrategySpec, ...]
     initial_quote_cash: Decimal
     baseline_costs: CostAssumptions
     stress_cases: tuple[DeclaredStress, ...]
+    # TB-006-A: when True the holdout may READ the training candles as
+    # indicator warmup (no trades, no PnL there). Default keeps TB-005-D
+    # cold-start semantics bit-for-bit.
+    warm_start: bool = False
 
     def __post_init__(self) -> None:
         for name in ("train_slots", "holdout_slots"):
@@ -68,12 +71,18 @@ class HoldoutPlan:
             raise ValueError("holdout plan exceeds offline slot budget")
         if (not isinstance(self.candidates, tuple)
             or not 1 <= len(self.candidates) <= _MAX_CANDIDATES
-            or not all(isinstance(x, AlignmentResearchPolicy) for x in self.candidates)):
+            or not all(isinstance(x, StrategySpec) for x in self.candidates)):
             raise ValueError("candidates must be a bounded tuple of research policies")
+        for candidate in self.candidates:
+            check_spec(candidate)
         if len(set(self.candidates)) != len(self.candidates):
             raise ValueError("candidate policies must be distinct")
-        max_period = max(max(x.ema_period, x.sma_period) for x in self.candidates)
-        if self.train_slots <= max_period or self.holdout_slots <= max_period:
+        if not isinstance(self.warm_start, bool):
+            raise ValueError("warm_start must be bool")
+        max_period = max(x.warmup_bars for x in self.candidates)
+        if self.train_slots <= max_period:
+            raise ValueError("both partitions need warmup plus at least one decision bar")
+        if not self.warm_start and self.holdout_slots <= max_period:
             raise ValueError("both partitions need warmup plus at least one decision bar")
         _decimal(self.initial_quote_cash, "initial_quote_cash", positive=True)
         if not isinstance(self.baseline_costs, CostAssumptions):
@@ -102,7 +111,7 @@ class CandidateScore:
     open positions are NOT liquidated at the boundary.
     """
 
-    policy: AlignmentResearchPolicy
+    policy: StrategySpec
     metrics: OfflineMetrics
 
 
@@ -124,7 +133,7 @@ class HoldoutReport:
     selection_locked_at: datetime
     train_coverage: ReplayStatus
     holdout_coverage: ReplayStatus
-    selected_policy: AlignmentResearchPolicy | None
+    selected_policy: StrategySpec | None
     training_scores: tuple[CandidateScore, ...]
     holdout_parameter_sensitivity: tuple[CandidateScore, ...]
     selected_policy_cost_stress: tuple[StressScore, ...]
@@ -137,12 +146,14 @@ class HoldoutReport:
 def _score(
     evidence: tuple[CandleReceipt, ...],
     window: HistoricalWindow,
-    policy: AlignmentResearchPolicy,
+    policy: StrategySpec,
     costs: CostAssumptions,
     initial_cash: Decimal,
+    context_slots: int = 0,
 ) -> tuple[CandidateScore, OfflineMetrics, OfflineMetrics]:
-    result = evaluate_alignment_research(
-        evidence, window, policy, initial_quote_cash=initial_cash, costs=costs
+    result = evaluate_strategy(
+        evidence, window, policy, initial_quote_cash=initial_cash, costs=costs,
+        context_slots=context_slots,
     )
     if (result.status is not SimulationStatus.COMPLETE
         or result.strategy_metrics is None
@@ -206,15 +217,18 @@ def evaluate_sealed_holdout(
     )
     selected = max(training_scores, key=lambda item: item.metrics.net_change_vs_initial_quote).policy
 
+    context = plan.train_slots if plan.warm_start else 0
     holdout_scores = tuple(
-        _score(evidence, holdout, candidate, plan.baseline_costs, plan.initial_quote_cash)[0]
+        _score(evidence, holdout, candidate, plan.baseline_costs,
+               plan.initial_quote_cash, context)[0]
         for candidate in plan.candidates
     )
     adverse = tuple(
         (score, metrics_bh, metrics_cash, case)
         for case in plan.stress_cases
         for score, metrics_bh, metrics_cash in (
-            _score(evidence, holdout, selected, case.costs, plan.initial_quote_cash),
+            _score(evidence, holdout, selected, case.costs,
+                   plan.initial_quote_cash, context),
         )
     )
     return HoldoutReport(

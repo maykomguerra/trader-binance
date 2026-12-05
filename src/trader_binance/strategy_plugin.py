@@ -1,0 +1,283 @@
+"""TB-006-A: generic causal strategy contract and evaluator (offline only).
+
+A strategy is a pure decision function. At each bar close it receives ONLY the
+candles admitted by the 24/7 replay at that close (TB-005-A) and returns a
+target exposure in [0, 1] (Spot long/flat) or None ("no opinion yet / keep").
+The evaluator — not the strategy — turns target changes into synthetic
+intents, which the unchanged TB-005-B simulator fills at the NEXT open with
+declared fee and slippage. Strategies never see later candles, never size
+from fills, never send orders and cannot touch risk controls.
+
+Sizing in TB-006-A is FIXED UNITS: exposure 1 == `base_quantity` of base
+asset. Equity-fraction sizing is deferred (TB-006-B) and must not be implied.
+
+Not a live strategy, trading agent, execution adapter or profitable claim.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import ROUND_FLOOR, Decimal, localcontext
+from enum import Enum
+from typing import Protocol, runtime_checkable
+
+from .market import Candle, _decimal
+from .offline_backtest import (
+    CostAssumptions, IntentSide, OfflineIntent, OfflineSimulationResult,
+    SimulationStatus, simulate_spot_next_open,
+)
+from .replay import CandleReceipt, HistoricalWindow, ReplayStatus, query_historical
+from .strategy_research import OfflineMetrics, _metrics
+
+_MAX_EVALUATION_SLOTS = 512
+_MAX_CONTEXT_SLOTS = 512
+_PRECISION = 34
+_BPS = Decimal(10_000)
+_ONE = Decimal(1)
+_ZERO = Decimal(0)
+
+
+@runtime_checkable
+class StrategySpec(Protocol):
+    """Contract every research strategy plugin must satisfy.
+
+    Implementations must be immutable and hashable (frozen dataclasses), so a
+    candidate can be registered, compared and logged without ambiguity.
+    """
+
+    @property
+    def family(self) -> str: ...
+
+    @property
+    def variant_id(self) -> str: ...
+
+    @property
+    def params(self) -> tuple[tuple[str, str], ...]: ...
+
+    @property
+    def warmup_bars(self) -> int: ...
+
+    @property
+    def base_quantity(self) -> Decimal: ...
+
+    def target_exposure(
+        self, admitted: tuple[Candle, ...], previous: Decimal | None,
+    ) -> Decimal | None: ...
+
+
+def check_spec(spec: object) -> StrategySpec:
+    """Fail closed on malformed plugins before any evaluation."""
+    if not isinstance(spec, StrategySpec):
+        raise ValueError("strategy must implement StrategySpec")
+    for name in ("family", "variant_id"):
+        value = getattr(spec, name)
+        if not isinstance(value, str) or not value or value.strip() != value:
+            raise ValueError(f"strategy {name} must be a nonblank trimmed string")
+    warmup = spec.warmup_bars
+    if isinstance(warmup, bool) or not isinstance(warmup, int) or warmup < 1:
+        raise ValueError("warmup_bars must be integer >= 1")
+    if warmup > _MAX_EVALUATION_SLOTS + _MAX_CONTEXT_SLOTS:
+        raise ValueError("warmup_bars exceeds offline research budget")
+    _decimal(spec.base_quantity, "base_quantity", positive=True)
+    params = spec.params
+    if (not isinstance(params, tuple)
+        or not all(isinstance(p, tuple) and len(p) == 2
+                   and all(isinstance(x, str) for x in p) for p in params)):
+        raise ValueError("params must be a tuple of (name, value) string pairs")
+    hash(spec)
+    return spec
+
+
+class DecisionState(str, Enum):
+    WARMUP = "WARMUP"
+    NOT_ADMITTED = "NOT_ADMITTED"
+    DECIDED = "DECIDED"
+
+
+@dataclass(frozen=True, slots=True)
+class StrategyObservation:
+    source_event_id: str
+    at: datetime
+    state: DecisionState
+    target_exposure: Decimal | None
+    proposed_side: IntentSide | None
+
+
+@dataclass(frozen=True, slots=True)
+class StrategyComparison:
+    """Strategy vs benchmarks, all with SAME cash, window and cost assumptions.
+
+    buy_and_hold: same fixed `base_quantity` bought at the first next open
+    (TB-005-C benchmark, kept for continuity).
+    buy_and_hold_full: largest quantity (floored to `quantity_step`) that the
+    starting cash pays for at the first next open including fee and slippage.
+    Sized with that open's price: hindsight is acceptable ONLY because it is a
+    passive reference, never a strategy decision.
+    """
+
+    status: SimulationStatus
+    spec: StrategySpec
+    context_slots: int
+    observations: tuple[StrategyObservation, ...]
+    generated_intents: tuple[OfflineIntent, ...]
+    strategy: OfflineSimulationResult
+    buy_and_hold: OfflineSimulationResult
+    buy_and_hold_full: OfflineSimulationResult
+    stay_in_cash: OfflineSimulationResult
+    strategy_metrics: OfflineMetrics | None
+    buy_and_hold_metrics: OfflineMetrics | None
+    buy_and_hold_full_metrics: OfflineMetrics | None
+    stay_in_cash_metrics: OfflineMetrics | None
+
+
+def _check_target(value: object, previous: Decimal | None) -> Decimal | None:
+    if value is None:
+        return previous
+    if not isinstance(value, Decimal) or not value.is_finite():
+        raise ValueError("target_exposure must be a finite Decimal or None")
+    if value < _ZERO or value > _ONE:
+        raise ValueError("Spot research exposure must be within [0, 1]")
+    return value
+
+
+def _full_quantity(
+    cash: Decimal, next_open: Decimal, costs: CostAssumptions, step: Decimal,
+) -> Decimal:
+    with localcontext() as ctx:
+        ctx.prec = _PRECISION
+        unit_cost = next_open * (_ONE + costs.slippage_bps / _BPS)
+        unit_cost *= _ONE + costs.taker_fee_bps / _BPS
+        raw = cash / unit_cost
+        return +((raw / step).to_integral_value(rounding=ROUND_FLOOR) * step)
+
+
+def evaluate_strategy(
+    evidence: tuple[CandleReceipt, ...],
+    window: HistoricalWindow,
+    spec: StrategySpec,
+    *,
+    initial_quote_cash: Decimal,
+    costs: CostAssumptions,
+    context_slots: int = 0,
+    quantity_step: Decimal = Decimal("0.00001"),
+) -> StrategyComparison:
+    """Evaluate one plugin causally over `window`, trading only inside it.
+
+    `context_slots` > 0 lets indicators read that many admitted candles BEFORE
+    `window.start` (read-only warmup; no trades, no PnL there). Every decision
+    re-queries the replay with as_of equal to that bar's close, so delayed
+    receipts can never create a retroactive signal. The last bar has no next
+    open and cannot generate an intent. With context_slots=0 and the EMA/SMA
+    plugin this reproduces TB-005-C `evaluate_alignment_research` exactly.
+    """
+    check_spec(spec)
+    if not isinstance(costs, CostAssumptions):
+        raise ValueError("costs must be CostAssumptions")
+    _decimal(initial_quote_cash, "initial_quote_cash", positive=True)
+    _decimal(quantity_step, "quantity_step", positive=True)
+    if not isinstance(window, HistoricalWindow):
+        raise ValueError("window must be HistoricalWindow")
+    if window.expected_slots > _MAX_EVALUATION_SLOTS:
+        raise ValueError("historical research window exceeds evaluation budget")
+    if (isinstance(context_slots, bool) or not isinstance(context_slots, int)
+        or not 0 <= context_slots <= _MAX_CONTEXT_SLOTS):
+        raise ValueError(f"context_slots must be integer in [0, {_MAX_CONTEXT_SLOTS}]")
+
+    def blocked() -> StrategyComparison:
+        run = simulate_spot_next_open(
+            evidence, window, (), initial_quote_cash=initial_quote_cash, costs=costs
+        )
+        return StrategyComparison(
+            SimulationStatus.BLOCKED, spec, context_slots, (), (),
+            run, run, run, run, None, None, None, None,
+        )
+
+    complete = query_historical(evidence, window)
+    if complete.status is not ReplayStatus.SATISFIED:
+        return blocked()
+    context_start = window.start - window.timeframe * context_slots
+    if context_slots:
+        context = HistoricalWindow(
+            window.pair, window.timeframe, context_start, window.start,
+            window.start, context_slots,
+        )
+        if query_historical(evidence, context).status is not ReplayStatus.SATISFIED:
+            return blocked()
+
+    bars = complete.bars
+    observations: list[StrategyObservation] = []
+    generated: list[OfflineIntent] = []
+    previous: Decimal | None = None
+
+    for index, bar in enumerate(bars[:-1]):
+        available = context_slots + index + 1
+        if available < spec.warmup_bars:
+            observations.append(StrategyObservation(
+                bar.source_event_id, bar.close_time, DecisionState.WARMUP, None, None,
+            ))
+            continue
+        # The actual information frontier for this decision.
+        prefix = HistoricalWindow(
+            window.pair, window.timeframe, context_start,
+            bar.close_time, bar.close_time, available,
+        )
+        admitted = query_historical(evidence, prefix)
+        if admitted.status is not ReplayStatus.SATISFIED:
+            observations.append(StrategyObservation(
+                bar.source_event_id, bar.close_time, DecisionState.NOT_ADMITTED,
+                None, None,
+            ))
+            previous = None
+            continue
+        target = _check_target(spec.target_exposure(admitted.bars, previous), previous)
+        side: IntentSide | None = None
+        if target is not None:
+            with localcontext() as ctx:
+                ctx.prec = _PRECISION
+                delta = target - (previous if previous is not None else _ZERO)
+                quantity = +(abs(delta) * spec.base_quantity)
+            if delta != 0 and quantity > 0:
+                side = IntentSide.BUY if delta > 0 else IntentSide.SELL
+                generated.append(OfflineIntent(
+                    bar.source_event_id, bar.close_time, side, quantity,
+                ))
+        previous = target
+        observations.append(StrategyObservation(
+            bar.source_event_id, bar.close_time, DecisionState.DECIDED, target, side,
+        ))
+
+    first_buy: tuple[OfflineIntent, ...] = ()
+    full_buy: tuple[OfflineIntent, ...] = ()
+    if len(bars) > 1:
+        first_buy = (OfflineIntent(
+            bars[0].source_event_id, bars[0].close_time,
+            IntentSide.BUY, spec.base_quantity,
+        ),)
+        full_qty = _full_quantity(initial_quote_cash, bars[1].open, costs, quantity_step)
+        if full_qty > 0:
+            full_buy = (OfflineIntent(
+                bars[0].source_event_id, bars[0].close_time, IntentSide.BUY, full_qty,
+            ),)
+
+    def run(intents: tuple[OfflineIntent, ...]) -> OfflineSimulationResult:
+        return simulate_spot_next_open(
+            evidence, window, intents,
+            initial_quote_cash=initial_quote_cash, costs=costs,
+        )
+
+    research_run = run(tuple(generated))
+    buy_hold = run(first_buy)
+    buy_hold_full = run(full_buy)
+    cash = run(())
+    runs = (research_run, buy_hold, buy_hold_full, cash)
+    if any(x.status is not SimulationStatus.COMPLETE for x in runs):
+        raise AssertionError("fully admitted history produced blocked offline comparison")
+    return StrategyComparison(
+        SimulationStatus.COMPLETE, spec, context_slots,
+        tuple(observations), tuple(generated),
+        research_run, buy_hold, buy_hold_full, cash,
+        _metrics(research_run, initial_quote_cash),
+        _metrics(buy_hold, initial_quote_cash),
+        _metrics(buy_hold_full, initial_quote_cash),
+        _metrics(cash, initial_quote_cash),
+    )
