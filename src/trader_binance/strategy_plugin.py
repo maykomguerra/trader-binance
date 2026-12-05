@@ -8,8 +8,10 @@ intents, which the unchanged TB-005-B simulator fills at the NEXT open with
 declared fee and slippage. Strategies never see later candles, never size
 from fills, never send orders and cannot touch risk controls.
 
-Sizing in TB-006-A is FIXED UNITS: exposure 1 == `base_quantity` of base
-asset. Equity-fraction sizing is deferred (TB-006-B) and must not be implied.
+Sizing: FIXED UNITS by default (exposure 1 == `base_quantity` of base asset).
+TB-006-B adds `EquityFractionSizing`: exposure 1 == the whole marked equity
+at the decision close, floored to the lot step and kept affordable with a
+declared price buffer. Quantities use only information known at the close.
 
 Not a live strategy, trading agent, execution adapter or profitable claim.
 """
@@ -88,6 +90,29 @@ def check_spec(spec: object) -> StrategySpec:
     return spec
 
 
+@dataclass(frozen=True, slots=True)
+class EquityFractionSizing:
+    """Exposure as a fraction of marked equity (cash + base x close).
+
+    `price_buffer_bps` reserves room for an adverse gap between the decision
+    close and the next open (+ declared slippage and fee) so buys stay
+    affordable; a gap larger than the buffer is REJECTED by the simulator, not
+    silently resized. `rebalance_band` skips rebalances smaller than that
+    fraction of equity, except moves to or from flat (exposure 0).
+    """
+
+    quantity_step: Decimal = Decimal("0.00001")
+    price_buffer_bps: Decimal = Decimal("200")
+    rebalance_band: Decimal = Decimal("0.05")
+
+    def __post_init__(self) -> None:
+        _decimal(self.quantity_step, "quantity_step", positive=True)
+        _decimal(self.price_buffer_bps, "price_buffer_bps", positive=False)
+        _decimal(self.rebalance_band, "rebalance_band", positive=False)
+        if self.rebalance_band >= _ONE:
+            raise ValueError("rebalance_band must be < 1")
+
+
 class DecisionState(str, Enum):
     WARMUP = "WARMUP"
     NOT_ADMITTED = "NOT_ADMITTED"
@@ -151,6 +176,58 @@ def _full_quantity(
         return +((raw / step).to_integral_value(rounding=ROUND_FLOOR) * step)
 
 
+def _apply_fill(
+    intent: OfflineIntent, fill_bar: Candle, cash: Decimal, held: Decimal,
+    costs: CostAssumptions,
+) -> tuple[Decimal, Decimal]:
+    """Same arithmetic and rejection rules as `simulate_spot_next_open`."""
+    with localcontext() as ctx:
+        ctx.prec = _PRECISION
+        slip = costs.slippage_bps / _BPS
+        price = fill_bar.open * (
+            _ONE + slip if intent.side is IntentSide.BUY else _ONE - slip
+        )
+        gross = +(intent.base_quantity * price)
+        fee = +(gross * costs.taker_fee_bps / _BPS)
+        if gross < costs.min_notional_quote:
+            return cash, held
+        if intent.side is IntentSide.BUY:
+            if cash < gross + fee:
+                return cash, held
+            return cash - (gross + fee), held + intent.base_quantity
+        if held < intent.base_quantity:
+            return cash, held
+        return cash + (gross - fee), held - intent.base_quantity
+
+
+def _equity_intent(
+    bar: Candle, target: Decimal, cash: Decimal, held: Decimal,
+    costs: CostAssumptions, sizing: EquityFractionSizing,
+) -> OfflineIntent | None:
+    with localcontext() as ctx:
+        ctx.prec = _PRECISION
+        step = sizing.quantity_step
+        equity = cash + held * bar.close
+        if target == _ZERO:
+            quantity, side = held, IntentSide.SELL
+        else:
+            unit = bar.close * (_ONE + (costs.slippage_bps + sizing.price_buffer_bps) / _BPS)
+            unit *= _ONE + costs.taker_fee_bps / _BPS
+            wanted = (target * equity / unit / step).to_integral_value(ROUND_FLOOR) * step
+            if wanted > held:
+                affordable = (cash / unit / step).to_integral_value(ROUND_FLOOR) * step
+                quantity, side = min(wanted - held, affordable), IntentSide.BUY
+            else:
+                quantity, side = held - wanted, IntentSide.SELL
+            if held > 0 and equity > 0:
+                if quantity * bar.close < sizing.rebalance_band * equity:
+                    return None
+        quantity = +quantity
+    if quantity <= 0:
+        return None
+    return OfflineIntent(bar.source_event_id, bar.close_time, side, quantity)
+
+
 def evaluate_strategy(
     evidence: tuple[CandleReceipt, ...],
     window: HistoricalWindow,
@@ -160,6 +237,7 @@ def evaluate_strategy(
     costs: CostAssumptions,
     context_slots: int = 0,
     quantity_step: Decimal = Decimal("0.00001"),
+    sizing: EquityFractionSizing | None = None,
 ) -> StrategyComparison:
     """Evaluate one plugin causally over `window`, trading only inside it.
 
@@ -179,6 +257,10 @@ def evaluate_strategy(
         raise ValueError("window must be HistoricalWindow")
     if window.expected_slots > _MAX_EVALUATION_SLOTS:
         raise ValueError("historical research window exceeds evaluation budget")
+    if sizing is not None and not isinstance(sizing, EquityFractionSizing):
+        raise ValueError("sizing must be EquityFractionSizing or None")
+    if sizing is not None:
+        quantity_step = sizing.quantity_step
     if (isinstance(context_slots, bool) or not isinstance(context_slots, int)
         or not 0 <= context_slots <= _MAX_CONTEXT_SLOTS):
         raise ValueError(f"context_slots must be integer in [0, {_MAX_CONTEXT_SLOTS}]")
@@ -208,8 +290,17 @@ def evaluate_strategy(
     observations: list[StrategyObservation] = []
     generated: list[OfflineIntent] = []
     previous: Decimal | None = None
+    # Equity-fraction sizing mirrors the TB-005-B fill arithmetic causally:
+    # the fill of a decision at bar i-1 happens at bar i's open, which is
+    # known at bar i's close. The final simulator run is cross-checked below.
+    cash = +initial_quote_cash
+    held = _ZERO
+    pending: OfflineIntent | None = None
 
     for index, bar in enumerate(bars[:-1]):
+        if sizing is not None and pending is not None:
+            cash, held = _apply_fill(pending, bar, cash, held, costs)
+            pending = None
         available = context_slots + index + 1
         if available < spec.warmup_bars:
             observations.append(StrategyObservation(
@@ -231,7 +322,13 @@ def evaluate_strategy(
             continue
         target = _check_target(spec.target_exposure(admitted.bars, previous), previous)
         side: IntentSide | None = None
-        if target is not None:
+        if target is not None and sizing is not None:
+            intent = _equity_intent(bar, target, cash, held, costs, sizing)
+            if intent is not None:
+                side = intent.side
+                generated.append(intent)
+                pending = intent
+        elif target is not None:
             with localcontext() as ctx:
                 ctx.prec = _PRECISION
                 delta = target - (previous if previous is not None else _ZERO)
@@ -266,6 +363,11 @@ def evaluate_strategy(
         )
 
     research_run = run(tuple(generated))
+    if sizing is not None and research_run.status is SimulationStatus.COMPLETE:
+        if len(bars) > 1 and pending is not None:
+            cash, held = _apply_fill(pending, bars[-1], cash, held, costs)
+        if research_run.final_quote_cash != cash or research_run.final_base_quantity != held:
+            raise AssertionError("equity-fraction tracker diverged from offline simulator")
     buy_hold = run(first_buy)
     buy_hold_full = run(full_buy)
     cash = run(())

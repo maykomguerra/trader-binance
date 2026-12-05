@@ -62,6 +62,7 @@ jobs:
         run: |
           python examples/collect_binance_spot_history.py --help > /dev/null
           python examples/research_collected_spot_history.py --help > /dev/null
+          python examples/research_strategy_library.py --help > /dev/null
       - name: TB-006-A strategy registry and research-trial ledger chain
         run: python examples/strategy_library_status.py
       - name: No executable exchange client code in offline package
