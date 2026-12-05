@@ -93,7 +93,7 @@ REGISTRY: tuple[FamilyEntry, ...] = (
         "Overlay: exposure x min(1, 40% / realized 30-day vol, annualized).",
     ),
     # TB-006-D P2a mean reversion (D-016), fixed before any real-data run.
-    # P2a, P2b and P3 ARCHIVED by D-018 after the 2018-2024 daily study
+    # P2a, P2b and P3 ARCHIVED by D-019 after the 2018-2024 daily study
     # (all rejected; docs/validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md).
     FamilyEntry(
         "rsi_reversion", FamilyStatus.ARCHIVED,

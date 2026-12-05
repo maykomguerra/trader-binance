@@ -117,7 +117,7 @@ class RegistryTests(unittest.TestCase):
     def test_preregistered_counts_and_quote_routing(self):
         keys = {(v.family, v.variant_id) for e in REGISTRY for v in e.registered_variants}
         self.assertEqual(len(keys), 22)
-        self.assertEqual(active_variants("USDT"), ())  # D-018: all archived
+        self.assertEqual(active_variants("USDT"), ())  # D-019: all archived
         self.assertEqual(active_variants("BTC"), ())
         families = tuple(e.family for e in REGISTRY)
         usdt = [v.variant_id for v in registered_variants(families, "USDT")]
