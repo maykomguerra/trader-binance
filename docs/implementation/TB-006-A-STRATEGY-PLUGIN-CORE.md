@@ -1,6 +1,6 @@
 # TB-006-A — Motor genérico de estratégias (plugins) offline
 
-**Estado: IMPLEMENTADO + TESTADO com dados sintéticos.** Sem rede, chaves, SDK, ordens, paper/demo ou capital. Não é validação de estratégia nem autorização operacional.
+**Estado: IMPLEMENTADO + TESTADO; equivalência VALIDADA EM RUNTIME OFFLINE com o histórico real de 2024.** Sem rede, chaves, SDK, ordens, paper/demo ou capital. Não é validação de estratégia nem autorização operacional.
 
 **Decisão de origem:** proposta TB-006 (biblioteca de estratégias), aprovada pelo Architecture Owner em 2026-12-05: catálogo P1→P4, 10 portões de avaliação fixados antes dos testes, filtro de tendência longa como hipótese nova, base BTCUSDT/ETHUSDT 1d/4h 2018–2025 com 2025 selado.
 
@@ -47,7 +47,7 @@ Trocar o motor acoplado à EMA/SMA por um contrato genérico, sem alterar nenhum
 
 **Testes:** 278/278 locais (+23).
 
-**Pendente no runtime do Owner:** reexecutar `examples/research_collected_spot_history.py` sobre o bundle de 2024 já coletado. O esperado é a mesma saída do PR 15 (estratégia **−171,738309369245000** USDT em 365 folds). Como o caminho de código mudou, essa é a prova final de equivalência com dados reais.
+**Validação em runtime offline (Windows do Owner, 2026-12-05):** `examples/research_collected_spot_history.py` no commit `98b8336`, sobre o bundle BTCUSDT 1h 2024 já coletado (CSV SHA-256 `f370f870…5a703`), reproduziu **365 folds e −171,738309369245 USDT**. O relatório JSON ficou idêntico, campo a campo, ao gerado pelo motor antigo (PR 15). Evidência relatada pela sessão que conduziu a execução no computador do Owner; o JSON local não é versionado.
 
 ## Limites
 

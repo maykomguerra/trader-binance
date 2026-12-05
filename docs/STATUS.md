@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-006 — biblioteca de estratégias** (D-014). TB-006-A (motor genérico de plugins, indicadores, ledger de tentativas) no PR #19. Próximo: TB-006-B, famílias P1 + dimensionamento por fração do patrimônio + Deflated Sharpe/PBO. Pendente no Windows: reexecutar `examples/research_collected_spot_history.py` sobre 2024 e confirmar −171,738309369245000 USDT (prova de equivalência com dados reais).
+**TB-006 — biblioteca de estratégias** (D-014). TB-006-A (motor genérico de plugins, indicadores, ledger de tentativas) no PR #19. Próximo: TB-006-B, famílias P1 + dimensionamento por fração do patrimônio + Deflated Sharpe/PBO. Equivalência com dados reais confirmada no Windows: 2024 reproduziu 365 folds e −171,738309369245 USDT, relatório idêntico ao do motor antigo.
 
 ## Entregas
 
@@ -27,7 +27,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-005-J | 3 dias reais (72 candles) combinados no Windows | RUNTIME_VALIDATED (offline) | [relatório](validation/TB-005-J-BTCUSDT-MULTI-DAY-2025-01-02-04.md) |
 | TB-005-K | Pesquisa EMA/SMA retrospectiva sobre os 72 candles | RUNTIME_VALIDATED (offline); **sem sinal útil** | [PR #13](https://github.com/maykomguerra/trader-binance/pull/13), [resultado](validation/TB-005-K-BTCUSDT-72H-RETROSPECTIVE-RESULT.md) |
 | TB-005-L | Coletor público `data.binance.vision` + pesquisa multi-fold; 2024 BTCUSDT 1h (8.784 candles, 365 folds) | RUNTIME_VALIDATED (offline); **negativo, EMA/SMA arquivada** | [PR #17](https://github.com/maykomguerra/trader-binance/pull/17), [resultado](validation/TB-005-L-BTCUSDT-1H-2024-COLLECTED-RESULT.md) |
-| TB-006-A | Motor genérico de estratégias (`StrategySpec`), indicadores Donchian/ATR/RSI/retorno/desvio, buy-and-hold 100% investido, ledger de tentativas com cadeia SHA-256 | IMPLEMENTED (equivalência bit a bit com TB-005-C em dados sintéticos) | [PR #19](https://github.com/maykomguerra/trader-binance/pull/19), [doc](implementation/TB-006-A-STRATEGY-PLUGIN-CORE.md) |
+| TB-006-A | Motor genérico de estratégias (`StrategySpec`), indicadores Donchian/ATR/RSI/retorno/desvio, buy-and-hold 100% investido, ledger de tentativas com cadeia SHA-256 | RUNTIME_VALIDATED (offline): reproduz 2024 exatamente (−171,74 USDT, 365 folds) | [PR #19](https://github.com/maykomguerra/trader-binance/pull/19), [doc](implementation/TB-006-A-STRATEGY-PLUGIN-CORE.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 278 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
