@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-05 (TB-006-E implementada).
+**Atualizado em:** 2026-12-05 (TB-007-A motor de risco offline implementado).
 
 ## Frente única atual
 
-**TB-006 — biblioteca de estratégias** (D-014). P1 rejeitada e arquivada (TB-006-C, D-015). P2a (reversão à média, D-016) implementada; rodada no Windows em andamento. **TB-006-E (D-017): estratégias dos livros pré-registradas e implementadas**, com P2b (5 variantes) e P3 (rotação ETHBTC). N = 22. Próximo: rodar P2a+P2b em BTC e ETH e P3 em ETHBTC no Windows ([comandos](implementation/TB-006-E-BOOK-STRATEGIES.md)).
+**TB-006 — biblioteca de estratégias** (D-014). P1 rejeitada e arquivada (TB-006-C, D-015). P2a (reversão à média, D-016) implementada; rodada no Windows em andamento. **TB-006-E (D-017): estratégias dos livros pré-registradas e implementadas**, com P2b (5 variantes) e P3 (rotação ETHBTC). N = 22. **TB-007-A (D-018): motor de risco independente offline implementado** e acoplável ao avaliador; as rodadas da TB-006 podem ser refeitas com `risk=` depois dos resultados sem risco. Próximo: rodar P2a+P2b em BTC e ETH e P3 em ETHBTC no Windows ([comandos](implementation/TB-006-E-BOOK-STRATEGIES.md)).
 
 ## Entregas
 
@@ -32,20 +32,21 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-006-C | Estudo P1 real: BTCUSDT e ETHUSDT 1d 2018–2024, 24 segmentos de 90 dias, N = 12 | RUNTIME_VALIDATED (offline); **negativo, 18/18 rejeitadas** | [resultado](validation/TB-006-C-P1-DAILY-2018-2024-RESULT.md) |
 | TB-006-D | P2a: RSI(2) de Connors e Bollinger, 4 variantes diárias; P1 arquivada no registro | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-006-D-P2A-MEAN-REVERSION.md) |
 | TB-006-E | Estratégias dos livros: P2b (Carter, Singh, Elder) e P3 rotação ETHBTC (Didi), pré-registradas antes dos dados | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-006-E-BOOK-STRATEGIES.md) |
+| TB-007-A | Motor de risco independente: 2% por operação via stop 2×ATR, trava mensal 6%, −20% a cada −10% de drawdown, BTC+ETH ≤ 50%, recusa abaixo do mínimo, auditoria SHA-256 | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-007-A-OFFLINE-RISK-ENGINE.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 308 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 326 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
 - `UNVERIFIED_SIDECAR_ORIGIN` e `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`: origem dos arquivos e momento de recebimento não são autenticados.
 - Nenhuma estratégia é candidata a operação. EMA/SMA de cruzamento perdeu em 2024 mesmo antes dos custos.
-- Não implementado: adaptador Binance (Testnet/Demo), Risk independente, ledger/estado financeiro, paper trading.
+- Não implementado: adaptador Binance (Testnet/Demo), ledger/estado financeiro persistente, simulação de carteira multi-par, paper trading. Risk independente existe só offline (TB-007-A).
 - **Autorização financeira: nenhuma.** Sem SDK, credenciais, ordens, paper/demo conectado ou capital.
 
 ## Backlog (ordem proposta, não autorizada)
 
 1. Nova hipótese de estratégia (não EMA/SMA) testada no histórico coletado, com critérios de aceite predeclarados.
 2. Critérios objetivos de promoção de estratégia (o que precisa ser verdade para ir a paper trading).
-3. Estado financeiro auditável e Risk independente (offline).
+3. Estado financeiro auditável (ledger persistente) e carteira multi-par usando o motor TB-007-A.
 4. Conector Testnet/Demo conforme TB-008, somente com mandato específico do Owner.
