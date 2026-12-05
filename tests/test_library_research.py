@@ -107,7 +107,7 @@ class LibraryResearchTests(unittest.TestCase):
                                           reproduce_families=p2)
         self.assertEqual(study["segments"], 2)
         self.assertEqual(study["context_slots"], 365)
-        self.assertEqual(study["trials_for_deflation"], 22)  # ledger + all pre-registered
+        self.assertEqual(study["trials_for_deflation"], 28)  # ledger + all pre-registered (P4 incl.)
         self.assertEqual(active_variants(), ())
         self.assertEqual(len(study["variants"]), len(registered_variants(p2)))
         self.assertEqual({r["family"] for r in study["variants"]},
@@ -120,7 +120,7 @@ class LibraryResearchTests(unittest.TestCase):
         self.assertEqual(count_variants(records), 9)
         again = research_strategy_library(*paths, expected_csv_sha256=sha, ledger_path=ledger,
                                           reproduce_families=p2)
-        self.assertEqual(again["trials_for_deflation"], 22)  # same variants: N unchanged
+        self.assertEqual(again["trials_for_deflation"], 28)  # same variants: N unchanged
         self.assertEqual(len(read_trials(ledger)), 18)
 
     def test_sealed_2025_is_refused(self):

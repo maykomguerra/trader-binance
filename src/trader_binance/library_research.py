@@ -24,6 +24,7 @@ from .replay import HistoricalWindow
 from .research_ledger import TrialOutcome, TrialRecord, append_trial, read_trials
 from .strategy_library import REGISTRY, FamilyStatus
 from .strategy_plugin import EquityFractionSizing, StrategySpec
+from .xs_momentum import VARIANT_KEYS as XS_VARIANT_KEYS
 from .variant_study import GateStatus, SegmentPlan, StudyReport, run_variant_study
 
 STUDY_SCHEMA = "TB-006-STRATEGY-LIBRARY-STUDY/v1"
@@ -140,7 +141,7 @@ def research_strategy_library(
     # variant in the registry, so the order of studies cannot lower N.
     prior_keys = frozenset(r.variant_key for r in prior) | frozenset(
         (v.family, v.variant_id) for e in REGISTRY for v in e.registered_variants
-    )
+    ) | XS_VARIANT_KEYS  # TB-006-F P4 grid, pre-registered (D-020)
     report = run_variant_study(evidence, window, variants, plan, prior_variants=prior_keys)
     if report.status.value != "COMPLETE":
         raise ValueError(f"study BLOCKED: {report.reason}")

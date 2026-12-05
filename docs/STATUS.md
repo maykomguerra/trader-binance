@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-006-F — P4 momentum transversal multi-moeda** (D-020). Regras pré-registradas antes dos dados ([pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md)), N = 28, 2025 selado. Próximo: avaliador de carteira multi-moeda com o motor de risco TB-007-A, coleta do universo com pares deslistados e estudo 2018–2024. P1, P2 e P3 seguem arquivadas (D-015, D-019); arquivadas só se reproduzem com `--reproduce FAMÍLIA`.
+**TB-006-F — P4 momentum transversal multi-moeda** (D-020). Regras pré-registradas antes dos dados ([pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md)), N = 28, 2025 selado. Avaliador de carteira multi-moeda com o motor de risco TB-007-A **implementado** ([doc](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md)); universo congelado com 470 pares USDT (deslistados incluídos, 17.573 arquivos mensais até 2024-12). Próximo: coleta e estudo 2018–2024 no Windows. P1, P2 e P3 seguem arquivadas (D-015, D-019); arquivadas só se reproduzem com `--reproduce FAMÍLIA`.
 
 ## Entregas
 
@@ -34,16 +34,16 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-006-E | Estratégias dos livros: P2b (Carter, Singh, Elder) e P3 rotação ETHBTC (Didi), pré-registradas antes dos dados | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-006-E-BOOK-STRATEGIES.md) |
 | TB-006-D/E real | P2a+P2b em BTCUSDT/ETHUSDT e P3 em ETHBTC, 1d 2018–2024, N = 22 | RUNTIME_VALIDATED (offline); **negativo, todas rejeitadas** | [resultado](validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md) |
 | TB-007-A | Motor de risco independente: 2% por operação via stop 2×ATR, trava mensal 6%, −20% a cada −10% de drawdown, BTC+ETH ≤ 50%, recusa abaixo do mínimo, auditoria SHA-256 | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-007-A-OFFLINE-RISK-ENGINE.md) |
-| TB-006-F | Pré-registro P4: momentum transversal semanal das 20 moedas USDT mais líquidas, grade N = 6 | DOCUMENTED (pré-registro, antes dos dados) | [pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md) |
+| TB-006-F | Pré-registro P4 (momentum transversal semanal das 20 USDT mais líquidas, N = 6) + avaliador de carteira multi-moeda com motor de risco, benchmarks BTC e pesos iguais, universo com deslistados | IMPLEMENTED (só dados sintéticos) | [pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md), [doc](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 326 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 337 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
 - `UNVERIFIED_SIDECAR_ORIGIN` e `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`: origem dos arquivos e momento de recebimento não são autenticados.
 - Nenhuma estratégia é candidata a operação. EMA/SMA de cruzamento perdeu em 2024 mesmo antes dos custos.
-- Não implementado: adaptador Binance (Testnet/Demo), ledger/estado financeiro persistente, simulação de carteira multi-par, paper trading. Risk independente existe só offline (TB-007-A).
+- Não implementado: adaptador Binance (Testnet/Demo), ledger/estado financeiro persistente, paper trading. Carteira multi-par existe só como simulação offline (TB-006-F). Risk independente existe só offline (TB-007-A).
 - **Autorização financeira: nenhuma.** Sem SDK, credenciais, ordens, paper/demo conectado ou capital.
 
 ## Backlog (ordem proposta, não autorizada)
