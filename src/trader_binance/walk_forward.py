@@ -15,15 +15,18 @@ from decimal import Decimal, localcontext
 
 from .holdout_research import HoldoutPlan, HoldoutReport, evaluate_sealed_holdout
 from .offline_backtest import SimulationStatus
-from .replay import CandleReceipt, HistoricalWindow
+from .replay import CandleReceipt, HistoricalWindow, query_historical
 from .strategy_research import (
     AlignmentResearchPolicy,
     OfflineMetrics,
     evaluate_alignment_research,
 )
 
-_MAX_FOLDS = 8
-_MAX_TOTAL_SLOTS = 512
+# TB-005-L: long collected histories need many small folds. Each fold window is
+# still capped at 512 slots by HoldoutPlan; the TOTAL is capped by the TB-005-A
+# replay budget (10,000 slots), and every fold only sees its own window slice.
+_MAX_FOLDS = 400
+_MAX_TOTAL_SLOTS = 10_000
 _PRECISION = 34
 
 
@@ -46,7 +49,7 @@ class RollingWalkForwardPlan:
             raise ValueError("holdout must be HoldoutPlan")
         if (isinstance(self.fold_count, bool) or not isinstance(self.fold_count, int)
             or not 2 <= self.fold_count <= _MAX_FOLDS):
-            raise ValueError("fold_count must be integer between 2 and 8")
+            raise ValueError(f"fold_count must be integer between 2 and {_MAX_FOLDS}")
         if self.expected_slots > _MAX_TOTAL_SLOTS:
             raise ValueError("walk-forward exceeds offline slot budget")
 
@@ -179,6 +182,9 @@ def evaluate_rolling_walk_forward(
     train_slots = plan.holdout.train_slots
     test_slots = plan.holdout.holdout_slots
     step = full_window.timeframe
+    # One global pass keeps the fail-closed duplicate/conflict identity check
+    # over ALL evidence (raises ValueError), before per-fold slicing below.
+    query_historical(evidence, full_window)
     assessments: list[FoldAssessment] = []
     last_test_end = None
 
@@ -188,7 +194,14 @@ def evaluate_rolling_walk_forward(
         window = HistoricalWindow(
             full_window.pair, step, start, end, end, train_slots + test_slots,
         )
-        report = evaluate_sealed_holdout(evidence, window, plan.holdout)
+        # Only receipts inside this fold's [start,end) can affect its replay;
+        # slicing keeps long histories tractable without changing semantics.
+        fold_evidence = tuple(
+            x for x in evidence
+            if x.candle.pair == window.pair and x.candle.timeframe == step
+            and start <= x.candle.open_time < end
+        )
+        report = evaluate_sealed_holdout(fold_evidence, window, plan.holdout)
         if report.status is not SimulationStatus.COMPLETE:
             return RollingWalkForwardResult(
                 SimulationStatus.BLOCKED, report.reason, plan.fold_count,
@@ -202,7 +215,7 @@ def evaluate_rolling_walk_forward(
         if selected is None:
             raise AssertionError("no trained policy in completed fold")
         comparison = evaluate_alignment_research(
-            evidence, report.holdout_window, selected,
+            fold_evidence, report.holdout_window, selected,
             initial_quote_cash=plan.holdout.initial_quote_cash,
             costs=plan.holdout.baseline_costs,
         )

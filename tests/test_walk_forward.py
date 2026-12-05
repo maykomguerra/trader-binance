@@ -265,12 +265,12 @@ class RollingWalkForwardTests(unittest.TestCase):
             evaluate_rolling_walk_forward(evidence, replace(window, as_of=window.end + STEP), PLAN)
 
     def test_reject_invalid_fold_count_and_budget(self):
-        for invalid in (True, 0, 1, 9, 2.5):
+        for invalid in (True, 0, 1, 401, 2.5):
             with self.subTest(value=invalid), self.assertRaises(ValueError):
                 RollingWalkForwardPlan(HOLDOUT, invalid)
         with self.assertRaisesRegex(ValueError, "budget"):
             RollingWalkForwardPlan(
-                HoldoutPlan(120, 100, CANDIDATES, D("200"), COSTS, STRESS), 5
+                HoldoutPlan(256, 256, CANDIDATES, D("200"), COSTS, STRESS), 40
             )
 
     def test_reject_invalid_types_of_plan_or_evidence(self):

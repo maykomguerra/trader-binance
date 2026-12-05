@@ -229,3 +229,4 @@ frontend/.vite/
 .env.*
 !.env.example
 !.env.sample
+tests/.collector-scratch-*/
