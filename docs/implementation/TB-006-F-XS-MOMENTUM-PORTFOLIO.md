@@ -32,6 +32,7 @@ Estas escolhas foram feitas antes de qualquer dado real e ficam fixas:
 4. "Início do mês" da trava de 6% = patrimônio no último fechamento do mês anterior (no 1º segmento, o caixa inicial).
 5. Compra sem candle na abertura de segunda é recusada e o caixa fica em USDT.
 6. **Benchmark em pesos iguais:** 1/n exato toda semana, alvo já descontado do custo de ida, **sem mínimo de ordem** (é um controle estatístico; com 200 USDT e 20 moedas cada fatia fica abaixo de 10 USDT). A regra de saída forçada vale também para ele.
+8. **Candle final truncado na deslistagem** (correção após a 1ª coleta, sem olhar resultados): o arquivo de um par deslistado pode terminar com um candle diário parcial (ex.: `AGIXUSDT` 2024-07-01, 3 horas, na fusão AGIX→FET). Só a **última** linha pode ser truncada; ela é descartada, a série termina no último dia completo e o recibo da coleta registra `partial_final_candles_dropped`. A saída forçada pré-registrada usa então esse último fechamento completo, com os 200 bps extras. Truncamento em qualquer outra linha é recusado.
 7. **BTC comprar-e-manter:** compra na primeira abertura com quantidade calculada pelo fechamento de domingo, descontando custos.
 
 ## Medição em escala (dados sintéticos)

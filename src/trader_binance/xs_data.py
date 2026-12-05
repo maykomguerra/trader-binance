@@ -171,6 +171,20 @@ def _uint(value: str, label: str) -> int:
 
 def parse_daily_archive(zip_path: Path, checksum_path: Path) -> tuple[DailyBar, ...]:
     """Checksum-verified monthly 1d archive; partial months allowed (see module doc)."""
+    return parse_daily_archive_detailed(zip_path, checksum_path)[0]
+
+
+def parse_daily_archive_detailed(
+    zip_path: Path, checksum_path: Path,
+) -> tuple[tuple[DailyBar, ...], int]:
+    """(complete daily bars, partial final candles dropped).
+
+    At a delisting the archive may end with ONE truncated daily candle: open
+    on the day grid but closing before the end of the day (e.g. AGIXUSDT
+    2024-07-01, 3 hours). Only the LAST row may be truncated; it is dropped,
+    so the series ends at the last complete day (the pre-registered forced
+    exit then uses that close). A truncated row anywhere else is refused.
+    """
     match = re.fullmatch(r"([A-Z0-9]+)-1d-([0-9]{4}-[0-9]{2})\.zip", zip_path.name, re.ASCII)
     if match is None:
         raise ValueError("expected SYMBOL-1d-YYYY-MM.zip")
@@ -185,14 +199,21 @@ def parse_daily_archive(zip_path: Path, checksum_path: Path) -> tuple[DailyBar, 
     last = date(year, mon, calendar.monthrange(year, mon)[1])
     bars: list[DailyBar] = []
     previous = -1
+    truncated_seen = False
     try:
         for values in csv.reader(io.StringIO(_decode(member), newline=""), strict=True):
             if len(values) != 12:
                 raise ValueError("native Spot kline must have exactly 12 headerless columns")
+            if truncated_seen:
+                raise ValueError("truncated daily candle is not the last row")
             opening = _uint(values[0], "open time")
             closing = _uint(values[6], "close time")
-            if opening % _DAY_MS or closing != opening + _DAY_MS - 1:
+            if opening % _DAY_MS or not opening < closing <= opening + _DAY_MS - 1:
                 raise ValueError("timestamps not on the UTC day grid or not in milliseconds")
+            if closing != opening + _DAY_MS - 1:
+                truncated_seen = True  # validated, then dropped below
+                previous = opening
+                continue
             if opening <= previous:
                 raise ValueError("timestamps not strictly increasing")
             previous = opening
@@ -206,9 +227,9 @@ def parse_daily_archive(zip_path: Path, checksum_path: Path) -> tuple[DailyBar, 
             bars.append(DailyBar(day, o, h, low, c, volume))
     except csv.Error as exc:
         raise ValueError("malformed native CSV") from exc
-    if not bars:
+    if not bars and not truncated_seen:
         raise ValueError("archive has no candles")
-    return tuple(bars)
+    return tuple(bars), int(truncated_seen)
 
 
 def load_universe(
