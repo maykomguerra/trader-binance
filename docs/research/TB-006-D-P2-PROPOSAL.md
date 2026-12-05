@@ -1,6 +1,6 @@
 # TB-006-D — Proposta P2: reversão à média (não implementada)
 
-**Estado: PROPOSTA (DOCUMENTED).** Aguarda o Architecture Owner. Nada implementado.
+**Estado: APROVADA pelo Owner em 2026-12-05 (D-016) e IMPLEMENTADA** (ver [TB-006-D](../implementation/TB-006-D-P2A-MEAN-REVERSION.md)). D-015 (arquivar P1) também aprovada.
 
 ## Por que P2 agora
 
