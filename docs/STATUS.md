@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-05 (estudos P2 e P3 executados e arquivados; TB-007-A motor de risco offline implementado).
+**Atualizado em:** 2026-12-05 (P4 momentum transversal pré-registrada; P1–P3 arquivadas; TB-007-A implementado).
 
 ## Frente única atual
 
-**TB-006 — biblioteca de estratégias** (D-014). P1 rejeitada e arquivada (TB-006-C, D-015). **P2a, P2b e P3 executadas em 2018–2024 e todas rejeitadas** ([resultado](validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md)); a rotação ETHBTC falhou só no Deflated Sharpe (0,83). N = 22. P2 e P3 arquivadas (D-019); **nenhuma família ativa**, a biblioteca fica pausada até uma hipótese nova pré-registrada. Arquivadas só se reproduzem com `--reproduce FAMÍLIA`. **TB-007-A (D-018): motor de risco independente offline implementado** e acoplável ao avaliador.
+**TB-006-F — P4 momentum transversal multi-moeda** (D-020). Regras pré-registradas antes dos dados ([pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md)), N = 28, 2025 selado. Próximo: avaliador de carteira multi-moeda com o motor de risco TB-007-A, coleta do universo com pares deslistados e estudo 2018–2024. P1, P2 e P3 seguem arquivadas (D-015, D-019); arquivadas só se reproduzem com `--reproduce FAMÍLIA`.
 
 ## Entregas
 
@@ -34,6 +34,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-006-E | Estratégias dos livros: P2b (Carter, Singh, Elder) e P3 rotação ETHBTC (Didi), pré-registradas antes dos dados | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-006-E-BOOK-STRATEGIES.md) |
 | TB-006-D/E real | P2a+P2b em BTCUSDT/ETHUSDT e P3 em ETHBTC, 1d 2018–2024, N = 22 | RUNTIME_VALIDATED (offline); **negativo, todas rejeitadas** | [resultado](validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md) |
 | TB-007-A | Motor de risco independente: 2% por operação via stop 2×ATR, trava mensal 6%, −20% a cada −10% de drawdown, BTC+ETH ≤ 50%, recusa abaixo do mínimo, auditoria SHA-256 | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-007-A-OFFLINE-RISK-ENGINE.md) |
+| TB-006-F | Pré-registro P4: momentum transversal semanal das 20 moedas USDT mais líquidas, grade N = 6 | DOCUMENTED (pré-registro, antes dos dados) | [pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 326 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
