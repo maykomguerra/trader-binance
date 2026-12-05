@@ -218,3 +218,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Trader Binance — Node / Vite / frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Local overrides / credentials (keep sanitized examples)
+.env.*
+!.env.example
+!.env.sample
+tests/.collector-scratch-*/
+
+# Trader Binance — arquivos de mercado locais (TB-005-H/J): nunca versionar ZIPs/sidecars/CSVs reais
+*.zip
+*.CHECKSUM

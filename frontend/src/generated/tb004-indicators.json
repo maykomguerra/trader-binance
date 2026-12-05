@@ -1,0 +1,93 @@
+{
+  "dataset_id": "TB004_SYNTHETIC_SAMPLE_V1",
+  "generator": "trader_binance.offline_export",
+  "scenarios": {
+    "empty": {
+      "as_of_utc": null,
+      "indicators": [],
+      "quality": {
+        "reason": "NO_CANDLES",
+        "status": "NOT_EVALUATED"
+      },
+      "source": "TB004_SYNTHETIC_OFFLINE_FIXTURE",
+      "status": "EMPTY",
+      "symbol": "BTCUSDT",
+      "timeframe": "1m"
+    },
+    "error": {
+      "as_of_utc": null,
+      "indicators": [],
+      "quality": {
+        "reason": "SYNTHETIC_EXPORT_ERROR",
+        "status": "NOT_EVALUATED"
+      },
+      "source": "TB004_SYNTHETIC_OFFLINE_FIXTURE",
+      "status": "ERROR",
+      "symbol": "BTCUSDT",
+      "timeframe": "1m"
+    },
+    "normal": {
+      "as_of_utc": "2026-11-08T10:05:00Z",
+      "indicators": [
+        {
+          "candle_close_utc": "2026-11-08T10:05:00Z",
+          "decimal_value": "100.04",
+          "input_event_ids": [
+            "tb004-synthetic-2",
+            "tb004-synthetic-3",
+            "tb004-synthetic-4"
+          ],
+          "kind": "SMA_CLOSE",
+          "period": 3
+        },
+        {
+          "candle_close_utc": "2026-11-08T10:05:00Z",
+          "decimal_value": "100.0400",
+          "input_event_ids": [
+            "tb004-synthetic-0",
+            "tb004-synthetic-1",
+            "tb004-synthetic-2",
+            "tb004-synthetic-3",
+            "tb004-synthetic-4"
+          ],
+          "kind": "EMA_CLOSE",
+          "period": 3
+        }
+      ],
+      "quality": {
+        "reason": "USABLE",
+        "status": "GOOD"
+      },
+      "source": "TB004_SYNTHETIC_OFFLINE_FIXTURE",
+      "status": "READY",
+      "symbol": "BTCUSDT",
+      "timeframe": "1m"
+    },
+    "stale": {
+      "as_of_utc": "2026-11-08T10:15:00Z",
+      "indicators": [],
+      "quality": {
+        "reason": "STALE_CANDLE",
+        "status": "BAD"
+      },
+      "source": "TB004_SYNTHETIC_OFFLINE_FIXTURE",
+      "status": "STALE",
+      "symbol": "BTCUSDT",
+      "timeframe": "1m"
+    },
+    "unavailable": {
+      "as_of_utc": null,
+      "indicators": [],
+      "quality": {
+        "reason": "SOURCE_UNAVAILABLE",
+        "status": "NOT_EVALUATED"
+      },
+      "source": "TB004_SYNTHETIC_OFFLINE_FIXTURE",
+      "status": "UNAVAILABLE",
+      "symbol": "BTCUSDT",
+      "timeframe": "1m"
+    }
+  },
+  "schema_version": "TB004_OFFLINE_INDICATORS_V1",
+  "synthetic": true
+}
