@@ -1,6 +1,6 @@
 """TB-005-G synthetic-only native ZIP and checksum demonstration, fully offline."""
 import csv
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import hashlib
 import io
 from pathlib import Path

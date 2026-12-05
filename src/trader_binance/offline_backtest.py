@@ -14,7 +14,7 @@ from datetime import datetime
 from decimal import Decimal, localcontext
 from enum import Enum
 
-from .market import Candle, _decimal, _utc
+from .market import _decimal, _utc
 from .replay import CandleReceipt, HistoricalWindow, query_historical, ReplayStatus
 
 _BPS = Decimal("10000")

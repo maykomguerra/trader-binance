@@ -2,11 +2,12 @@
 
 Plataforma própria, independente e modular para trading automatizado de criptomoedas, inicialmente orientada a **Binance Spot**, com agentes especializados, análise quantitativa, estratégias, simulação e gestão de risco independente.
 
-> **ESTADO ATUAL:** MVP de interface **offline implementado** (Dashboard, Mercados e Screener com dados sintéticos), integrado à `develop` no [PR #2](https://github.com/maykomguerra/trader-binance/pull/2). **Não é um robô de negociação operacional.** Nenhuma conta conectada, depósito, SDK de corretora, risco operacional, ordem ou negociação real está autorizada.
+> **ESTADO ATUAL:** pesquisa e backtesting **offline** (núcleo Python + UI React com dados sintéticos e históricos locais). Estado detalhado e frente atual em [docs/STATUS.md](docs/STATUS.md). **Não é um robô de negociação operacional.** Nenhuma conta conectada, depósito, SDK de corretora, risco operacional, ordem ou negociação real está autorizada.
 
 ## Continuidade
 
 - [Painel Mestre #1 — avanço e próximos passos](https://github.com/maykomguerra/trader-binance/issues/1).
+- [STATUS — estado atual e frente única](docs/STATUS.md) · [DECISIONS — decisões vigentes](docs/DECISIONS.md).
 - [AGENTS.md — instruções de continuidade](AGENTS.md).
 - [Contexto persistente do projeto](docs/PROJECT_CONTEXT.md).
 - [TB-ARCH-001 — arquitetura alvo, inicialmente proposta](docs/architecture/TB-ARCH-001-INITIAL-ARCHITECTURE-AND-REUSE.md).
@@ -51,7 +52,7 @@ A governança, decisões normativas, congelamentos e bloqueios do CODEX Trader *
 
 - `main`: branch principal, preservada.
 - `develop`: documentação e desenvolvimento incremental.
-- PRs/CI: usar verificações relevantes e proteger contra alterações inadvertidas; configurações de proteção ainda dependem de verificação específica.
+- PRs/CI: todo PR para `develop` roda CI Python (ruff + testes + demos offline) e UI; ver [D-011](docs/DECISIONS.md). Template de PR com Definition of Done em `.github/pull_request_template.md`.
 - Nunca registrar segredos ou credenciais em Git. Avaliar licenças de terceiros antes de copiar bibliotecas/ativos.
 
 **Governança:** o Architecture Owner conserva autoridade final. Documentação, fonte implementada, validação em runtime e autorização operacional são estados diferentes.

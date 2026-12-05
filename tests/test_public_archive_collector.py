@@ -3,7 +3,7 @@
 No network: a fake in-memory `fetch` serves GENERATED ZIPs/sidecars that
 mimic data.binance.vision layout. Not market data, not performance evidence.
 """
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from decimal import Decimal
 import calendar
 import csv

@@ -1,0 +1,46 @@
+# Trader Binance — estado atual
+
+Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
+
+**Atualizado em:** 2026-12-05 (após merge dos PRs #14, #15 e #17).
+
+## Frente única atual
+
+**A definir pelo Owner.** A família EMA/SMA de cruzamento foi **arquivada** (TB-005-K e TB-005-L, sem sinal útil; ver D-013). O próximo passo natural é escolher uma nova hipótese de estratégia, com critérios de aceite escritos antes do teste, reaproveitando coletor, walk-forward e custos já implementados.
+
+## Entregas
+
+| Fatia | O que é | Estado | Evidência |
+| --- | --- | --- | --- |
+| TB-002 | UI offline: Dashboard, Mercados, Screener (dados sintéticos) | IMPLEMENTED; cenários aceitos pelo Owner | [PR #2](https://github.com/maykomguerra/trader-binance/pull/2) |
+| TB-003 | Núcleo Spot `Decimal`/UTC, qualidade, EMA/SMA | IMPLEMENTED | [PR #3](https://github.com/maykomguerra/trader-binance/pull/3) |
+| TB-004 | Indicadores Python exibidos no React com proveniência | IMPLEMENTED | [PR #4](https://github.com/maykomguerra/trader-binance/pull/4) |
+| TB-005-A | Replay histórico causal 24/7 | IMPLEMENTED | [PR #5](https://github.com/maykomguerra/trader-binance/pull/5) |
+| TB-005-B | Simulação Spot com taxa/slippage hipotéticas | IMPLEMENTED | [PR #6](https://github.com/maykomguerra/trader-binance/pull/6) |
+| TB-005-C | Sinais causais EMA/SMA, benchmarks, métricas | IMPLEMENTED | [PR #7](https://github.com/maykomguerra/trader-binance/pull/7) |
+| TB-005-D | Holdout cronológico e estresse de custos | IMPLEMENTED | [PR #8](https://github.com/maykomguerra/trader-binance/pull/8) |
+| TB-005-E | Walk-forward rolling, múltiplos OOS | IMPLEMENTED | [PR #9](https://github.com/maykomguerra/trader-binance/pull/9) |
+| TB-005-F | Importação de CSV Spot local com proveniência | IMPLEMENTED | [PR #10](https://github.com/maykomguerra/trader-binance/pull/10) |
+| TB-005-G | Conversor de ZIP público Binance Spot + CHECKSUM | IMPLEMENTED | [PR #11](https://github.com/maykomguerra/trader-binance/pull/11) |
+| TB-005-H | 1 dia real BTCUSDT 1h convertido no Windows | RUNTIME_VALIDATED (offline) | [relatório](validation/TB-005-H-BTCUSDT-2025-01-02-REAL-SPOT-ARCHIVE.md) |
+| TB-005-I | Combinação multi-arquivo com custódia por fonte | IMPLEMENTED | [PR #12](https://github.com/maykomguerra/trader-binance/pull/12) |
+| TB-005-J | 3 dias reais (72 candles) combinados no Windows | RUNTIME_VALIDATED (offline) | [relatório](validation/TB-005-J-BTCUSDT-MULTI-DAY-2025-01-02-04.md) |
+| TB-005-K | Pesquisa EMA/SMA retrospectiva sobre os 72 candles | RUNTIME_VALIDATED (offline); **sem sinal útil** | [PR #13](https://github.com/maykomguerra/trader-binance/pull/13), [resultado](validation/TB-005-K-BTCUSDT-72H-RETROSPECTIVE-RESULT.md) |
+| TB-005-L | Coletor público `data.binance.vision` + pesquisa multi-fold; 2024 BTCUSDT 1h (8.784 candles, 365 folds) | RUNTIME_VALIDATED (offline); **negativo, EMA/SMA arquivada** | [PR #17](https://github.com/maykomguerra/trader-binance/pull/17), [resultado](validation/TB-005-L-BTCUSDT-1H-2024-COLLECTED-RESULT.md) |
+| TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
+
+**Testes:** 255 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+
+## Limites que continuam valendo
+
+- `UNVERIFIED_SIDECAR_ORIGIN` e `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`: origem dos arquivos e momento de recebimento não são autenticados.
+- Nenhuma estratégia é candidata a operação. EMA/SMA de cruzamento perdeu em 2024 mesmo antes dos custos.
+- Não implementado: adaptador Binance (Testnet/Demo), Risk independente, ledger/estado financeiro, paper trading.
+- **Autorização financeira: nenhuma.** Sem SDK, credenciais, ordens, paper/demo conectado ou capital.
+
+## Backlog (ordem proposta, não autorizada)
+
+1. Nova hipótese de estratégia (não EMA/SMA) testada no histórico coletado, com critérios de aceite predeclarados.
+2. Critérios objetivos de promoção de estratégia (o que precisa ser verdade para ir a paper trading).
+3. Estado financeiro auditável e Risk independente (offline).
+4. Conector Testnet/Demo conforme TB-008, somente com mandato específico do Owner.

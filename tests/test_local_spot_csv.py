@@ -20,7 +20,7 @@ from trader_binance.local_spot_csv import (
     ASSUMPTION, COLUMNS, SCHEMA, load_local_spot_csv,
 )
 from trader_binance.offline_backtest import CostAssumptions, SimulationStatus
-from trader_binance.replay import HistoricalWindow, ReplayStatus, query_historical
+from trader_binance.replay import ReplayStatus, query_historical
 from trader_binance.strategy_research import AlignmentResearchPolicy
 from trader_binance.walk_forward import RollingWalkForwardPlan, evaluate_rolling_walk_forward
 
