@@ -11,8 +11,9 @@ from decimal import Decimal
 from enum import Enum
 
 from .strategy_families import (
-    BollingerReversion, DonchianBreakout, LongTrendFilter, RsiReversion,
-    TimeSeriesMomentum, VolatilityTarget,
+    BollingerReversion, CarterBb20Slope, CarterBb50Rsi3, DidiRatioRotation,
+    DonchianBreakout, ElderRay, ElderTripleScreenDaily, LongTrendFilter,
+    RsiReversion, SinghTrendBouncer, TimeSeriesMomentum, VolatilityTarget,
 )
 from .strategy_plugin import StrategySpec, check_spec
 from .strategy_research import AlignmentResearchPolicy
@@ -33,6 +34,9 @@ class FamilyEntry:
     sources: tuple[str, ...]
     registered_variants: tuple[StrategySpec, ...]
     note: str
+    # Quote assets of the pairs this family is registered for (TB-006-E):
+    # USDT pairs for single-asset rules, BTC for the ETHBTC rotation.
+    quote_assets: tuple[str, ...] = ("USDT",)
 
     def __post_init__(self) -> None:
         if not self.registered_variants:
@@ -101,6 +105,25 @@ REGISTRY: tuple[FamilyEntry, ...] = (
         (BollingerReversion(20, Decimal("2"), 200, _UNIT),
          BollingerReversion(20, Decimal("2"), None, _UNIT)),
         "Buy close < SMA20 - 2 sd (with and without SMA200 filter); exit at SMA20.",
+    ),
+    # TB-006-E book strategies, pre-registered (commit a50ce5b) before any
+    # real-data run: docs/research/TB-006-E-BOOK-STRATEGIES-PREREGISTRATION.md
+    FamilyEntry(
+        "book_reversion", FamilyStatus.ACTIVE,
+        ("Carter, 20 Forex Trading Strategies (#4, #8)",
+         "Singh, 17 Proven Currency Trading Strategies (Strategy 8)",
+         "Elder, The New Trading for a Living (ch. 39)",
+         "Elder, Come Into My Trading Room (Elder-ray)"),
+        (CarterBb50Rsi3(_UNIT), SinghTrendBouncer(_UNIT), CarterBb20Slope(_UNIT),
+         ElderRay(_UNIT), ElderTripleScreenDaily(_UNIT)),
+        "P2b: pullback-in-trend rules from the Owner's books, daily bars.",
+    ),
+    FamilyEntry(
+        "ratio_rotation", FamilyStatus.ACTIVE,
+        ("Didi Aguiar, Indexacao (long-only one-leg rotation)",),
+        (DidiRatioRotation(Decimal("0.01")),),
+        "P3: hold ETH vs BTC on ETHBTC while SMA3 > SMA8 > SMA20.",
+        ("BTC",),
     ),
 )
 

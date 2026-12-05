@@ -160,15 +160,17 @@ class FamilyRuleTests(unittest.TestCase):
 
     def test_registry_p1_archived_and_p2a_active(self):
         active = [e for e in REGISTRY if e.status is FamilyStatus.ACTIVE]
-        self.assertEqual({e.family for e in active}, {"rsi_reversion", "bollinger_reversion"})
+        self.assertEqual({e.family for e in active},
+                         {"rsi_reversion", "bollinger_reversion", "book_reversion",
+                          "ratio_rotation"})
         for name in ("tsmom", "donchian", "trend_filter", "vol_target"):
             with self.assertRaises(ValueError):
                 candidate_variants(name)
         ids = [(v.family, v.variant_id) for e in REGISTRY for v in e.registered_variants]
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertEqual(len(ids), 16)
+        self.assertEqual(len(ids), 22)
         self.assertEqual(
-            [v.variant_id for e in active for v in e.registered_variants],
+            [v.variant_id for e in active[:2] for v in e.registered_variants],
             ["rsi2_10_sma200", "rsi2_5_sma200", "boll20_2_sma200", "boll20_2"],
         )
         for entry in active:

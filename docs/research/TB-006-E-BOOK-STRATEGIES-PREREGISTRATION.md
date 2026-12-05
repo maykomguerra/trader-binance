@@ -1,6 +1,6 @@
 # TB-006-E — Pré-registro das estratégias dos livros (P2b e P3)
 
-**Estado: PRÉ-REGISTRO (DOCUMENTED).** Escrito em 2026-12-05, **antes** de qualquer execução destas regras sobre dados reais. Nenhum dado de ETHBTC foi coletado até este commit. Aprovação de escopo: Owner, 2026-12-05 ("pode seguir" para incluir as estratégias dos livros na próxima rodada).
+**Estado: PRÉ-REGISTRO (DOCUMENTED), depois implementado sem mudança de regra ([TB-006-E](../implementation/TB-006-E-BOOK-STRATEGIES.md)).** Escrito em 2026-12-05, **antes** de qualquer execução destas regras sobre dados reais. Nenhum dado de ETHBTC foi coletado até este commit. Aprovação de escopo: Owner, 2026-12-05 ("pode seguir" para incluir as estratégias dos livros na próxima rodada).
 
 **Origem:** fichas F-01 a F-12 de `FICHAS-ESTRATEGIAS.md`, produzidas a partir da biblioteca de livros do Owner. São resumos, sem cópia de texto. As fichas são candidatas e **não** são evidência: os resultados dos autores (forex, futuros, ações) não valem para cripto.
 

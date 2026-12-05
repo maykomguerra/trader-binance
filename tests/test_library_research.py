@@ -96,18 +96,19 @@ class LibraryResearchTests(unittest.TestCase):
         study = research_strategy_library(*paths, expected_csv_sha256=sha, ledger_path=ledger)
         self.assertEqual(study["segments"], 2)
         self.assertEqual(study["context_slots"], 365)
-        self.assertEqual(study["trials_for_deflation"], 4)
+        self.assertEqual(study["trials_for_deflation"], 22)  # ledger + all pre-registered
         self.assertEqual(len(study["variants"]), len(active_variants()))
         self.assertEqual({r["family"] for r in study["variants"]},
-                         {"rsi_reversion", "bollinger_reversion"})
+                         {"rsi_reversion", "bollinger_reversion", "book_reversion"})
+        self.assertEqual(study["quote_asset"], "USDT")
         for row in study["variants"]:
             self.assertIn(row["verdict"], {"REJECTED", "PENDING_SEALED_HOLDOUT"})
             self.assertEqual(row["gates"]["10_sealed_2025_holdout"], "NOT_EVALUATED")
         records = read_trials(ledger)
-        self.assertEqual(count_variants(records), 4)
+        self.assertEqual(count_variants(records), 9)
         again = research_strategy_library(*paths, expected_csv_sha256=sha, ledger_path=ledger)
-        self.assertEqual(again["trials_for_deflation"], 4)  # same variants: N unchanged
-        self.assertEqual(len(read_trials(ledger)), 8)
+        self.assertEqual(again["trials_for_deflation"], 22)  # same variants: N unchanged
+        self.assertEqual(len(read_trials(ledger)), 18)
 
     def test_sealed_2025_is_refused(self):
         paths, sha = self.bundle("2023-12", "2025-01")
