@@ -47,6 +47,21 @@ def active_variants(quote_asset: str = "USDT") -> tuple[StrategySpec, ...]:
     )
 
 
+def registered_variants(
+    families: tuple[str, ...], quote_asset: str = "USDT",
+) -> tuple[StrategySpec, ...]:
+    """Reproduction of named families, ARCHIVED included (no new variants)."""
+    known = {e.family for e in REGISTRY}
+    unknown = [f for f in families if f not in known]
+    if unknown:
+        raise ValueError(f"unregistered families: {unknown}")
+    return tuple(
+        v for e in REGISTRY
+        if e.family in families and quote_asset in e.quote_assets
+        for v in e.registered_variants
+    )
+
+
 def _regime_gate(report_variant) -> tuple[GateStatus, dict[str, str]]:
     sums: dict[str, Decimal] = {}
     for name, years in REGIMES.items():
@@ -79,6 +94,7 @@ def research_strategy_library(
     csv_path: Path, manifest_path: Path, custody_path: Path, *,
     expected_csv_sha256: str, segment_slots: int = 90, context_slots: int = 365,
     ledger_path: Path | None = None, recorded_at: datetime | None = None,
+    reproduce_families: tuple[str, ...] = (),
 ) -> dict[str, object]:
     if not isinstance(expected_csv_sha256, str) or not _HEX.fullmatch(expected_csv_sha256):
         raise ValueError("expected CSV SHA-256 must be 64 lowercase hex characters")
@@ -99,9 +115,16 @@ def research_strategy_library(
     if quote not in CASH_BY_QUOTE:
         raise ValueError(f"no registered virtual cash for quote asset {quote}")
     cash = CASH_BY_QUOTE[quote]
-    variants = active_variants(quote)
-    if not variants:
-        raise ValueError(f"no ACTIVE family registered for {quote} pairs")
+    if reproduce_families:
+        variants = registered_variants(reproduce_families, quote)
+        if not variants:
+            raise ValueError(f"no registered variant of {list(reproduce_families)} for {quote}")
+    else:
+        variants = active_variants(quote)
+        if not variants:
+            raise ValueError(
+                f"no ACTIVE family registered for {quote} pairs; "
+                "use reproduce_families to re-run archived ones")
     segments = (full.expected_slots - context_slots) // segment_slots
     if segments < 2:
         raise ValueError("history too short for context + 2 segments")

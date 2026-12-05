@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-006 — biblioteca de estratégias** (D-014). P1 rejeitada e arquivada (TB-006-C, D-015). **P2a, P2b e P3 executadas em 2018–2024 e todas rejeitadas** ([resultado](validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md)); a rotação ETHBTC falhou só no Deflated Sharpe (0,83). N = 22. Próximo: decisão do Owner sobre arquivar P2/P3 (D-018, proposta) e a frente seguinte.
+**TB-006 — biblioteca de estratégias** (D-014). P1 rejeitada e arquivada (TB-006-C, D-015). **P2a, P2b e P3 executadas em 2018–2024 e todas rejeitadas** ([resultado](validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md)); a rotação ETHBTC falhou só no Deflated Sharpe (0,83). N = 22. P2 e P3 arquivadas (D-018); **nenhuma família ativa**, a biblioteca fica pausada até uma hipótese nova pré-registrada. Arquivadas só se reproduzem com `--reproduce FAMÍLIA`.
 
 ## Entregas
 

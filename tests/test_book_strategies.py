@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import unittest
 
-from trader_binance.library_research import active_variants
+from trader_binance.library_research import active_variants, registered_variants
 from trader_binance.market import Candle, SpotSymbol
 from trader_binance.offline_backtest import CostAssumptions, SimulationStatus
 from trader_binance.replay import CandleReceipt, HistoricalWindow
@@ -117,11 +117,15 @@ class RegistryTests(unittest.TestCase):
     def test_preregistered_counts_and_quote_routing(self):
         keys = {(v.family, v.variant_id) for e in REGISTRY for v in e.registered_variants}
         self.assertEqual(len(keys), 22)
-        usdt = [v.variant_id for v in active_variants("USDT")]
-        self.assertEqual(len(usdt), 9)
+        self.assertEqual(active_variants("USDT"), ())  # D-018: all archived
+        self.assertEqual(active_variants("BTC"), ())
+        families = tuple(e.family for e in REGISTRY)
+        usdt = [v.variant_id for v in registered_variants(families, "USDT")]
+        self.assertEqual(len(usdt), 21)
         self.assertIn("elder_triple_screen_d", usdt)
         self.assertNotIn("didi_ethbtc_3_8_20", usdt)
-        self.assertEqual([v.variant_id for v in active_variants("BTC")], ["didi_ethbtc_3_8_20"])
+        self.assertEqual([v.variant_id for v in registered_variants(families, "BTC")],
+                         ["didi_ethbtc_3_8_20"])
         self.assertEqual(active_variants("EUR"), ())
 
 

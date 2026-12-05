@@ -31,12 +31,14 @@ def main() -> int:
     p.add_argument("--ledger", type=Path, default=LEDGER,
                    help="research-trial ledger; every tested variant is appended")
     p.add_argument("--report-out", type=Path, default=None)
+    p.add_argument("--reproduce", action="append", default=[], metavar="FAMILY",
+                   help="re-run a registered family, ARCHIVED included (repeatable)")
     args = p.parse_args()
     try:
         report = research_strategy_library(
             args.bundle / "combined.csv", args.bundle / "manifest.json",
             args.bundle / "custody.json", expected_csv_sha256=args.expected_csv_sha256,
-            ledger_path=args.ledger,
+            ledger_path=args.ledger, reproduce_families=tuple(args.reproduce),
         )
         payload = json.dumps(report, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
         if args.report_out is not None:

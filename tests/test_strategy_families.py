@@ -158,12 +158,12 @@ class FamilyRuleTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             VolatilityTarget(inner, D("40"), 4)
 
-    def test_registry_p1_archived_and_p2a_active(self):
-        active = [e for e in REGISTRY if e.status is FamilyStatus.ACTIVE]
-        self.assertEqual({e.family for e in active},
-                         {"rsi_reversion", "bollinger_reversion", "book_reversion",
-                          "ratio_rotation"})
-        for name in ("tsmom", "donchian", "trend_filter", "vol_target"):
+    def test_registry_all_families_archived(self):
+        self.assertEqual([e for e in REGISTRY if e.status is FamilyStatus.ACTIVE], [])
+        active = [e for e in REGISTRY if e.family in
+                  ("rsi_reversion", "bollinger_reversion", "book_reversion", "ratio_rotation")]
+        for name in ("tsmom", "donchian", "trend_filter", "vol_target", "rsi_reversion",
+                     "bollinger_reversion", "book_reversion", "ratio_rotation"):
             with self.assertRaises(ValueError):
                 candidate_variants(name)
         ids = [(v.family, v.variant_id) for e in REGISTRY for v in e.registered_variants]
@@ -174,7 +174,7 @@ class FamilyRuleTests(unittest.TestCase):
             ["rsi2_10_sma200", "rsi2_5_sma200", "boll20_2_sma200", "boll20_2"],
         )
         for entry in active:
-            for spec in candidate_variants(entry.family):
+            for spec in entry.registered_variants:
                 check_spec(spec)
                 hash(spec)
 

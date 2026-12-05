@@ -93,14 +93,16 @@ REGISTRY: tuple[FamilyEntry, ...] = (
         "Overlay: exposure x min(1, 40% / realized 30-day vol, annualized).",
     ),
     # TB-006-D P2a mean reversion (D-016), fixed before any real-data run.
+    # P2a, P2b and P3 ARCHIVED by D-018 after the 2018-2024 daily study
+    # (all rejected; docs/validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md).
     FamilyEntry(
-        "rsi_reversion", FamilyStatus.ACTIVE,
+        "rsi_reversion", FamilyStatus.ARCHIVED,
         ("Connors & Alvarez, Short Term Trading Strategies That Work (2009)",),
         (RsiReversion(10, 70, 2, 200, _UNIT), RsiReversion(5, 70, 2, 200, _UNIT)),
         "Buy RSI(2) < 10 or < 5 above SMA200; exit RSI(2) > 70.",
     ),
     FamilyEntry(
-        "bollinger_reversion", FamilyStatus.ACTIVE,
+        "bollinger_reversion", FamilyStatus.ARCHIVED,
         ("Bollinger, Bollinger on Bollinger Bands (2001)", "Chan, Algorithmic Trading (2013)"),
         (BollingerReversion(20, Decimal("2"), 200, _UNIT),
          BollingerReversion(20, Decimal("2"), None, _UNIT)),
@@ -109,7 +111,7 @@ REGISTRY: tuple[FamilyEntry, ...] = (
     # TB-006-E book strategies, pre-registered (commit a50ce5b) before any
     # real-data run: docs/research/TB-006-E-BOOK-STRATEGIES-PREREGISTRATION.md
     FamilyEntry(
-        "book_reversion", FamilyStatus.ACTIVE,
+        "book_reversion", FamilyStatus.ARCHIVED,
         ("Carter, 20 Forex Trading Strategies (#4, #8)",
          "Singh, 17 Proven Currency Trading Strategies (Strategy 8)",
          "Elder, The New Trading for a Living (ch. 39)",
@@ -119,7 +121,7 @@ REGISTRY: tuple[FamilyEntry, ...] = (
         "P2b: pullback-in-trend rules from the Owner's books, daily bars.",
     ),
     FamilyEntry(
-        "ratio_rotation", FamilyStatus.ACTIVE,
+        "ratio_rotation", FamilyStatus.ARCHIVED,
         ("Didi Aguiar, Indexacao (long-only one-leg rotation)",),
         (DidiRatioRotation(Decimal("0.01")),),
         "P3: hold ETH vs BTC on ETHBTC while SMA3 > SMA8 > SMA20.",
