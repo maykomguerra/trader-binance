@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-05 (TB-006-A, PR #19; TB-006-B).
+**Atualizado em:** 2026-12-05 (TB-006-C, resultado P1 negativo).
 
 ## Frente única atual
 
-**TB-006 — biblioteca de estratégias** (D-014). TB-006-A (motor genérico de plugins, indicadores, ledger de tentativas) no PR #19. TB-006-B (famílias P1, dimensionamento por patrimônio, Deflated Sharpe/PBO, CLI de estudo) implementada. Próximo: TB-006-C, rodar o estudo P1 no Windows com BTCUSDT e ETHUSDT 1d 2018–2024. Equivalência com dados reais confirmada no Windows: 2024 reproduziu 365 folds e −171,738309369245 USDT, relatório idêntico ao do motor antigo.
+**TB-006 — biblioteca de estratégias** (D-014). TB-006-A (motor de plugins) e TB-006-B (famílias P1, Deflated Sharpe/PBO) estão em `develop`. **TB-006-C executada no Windows: resultado negativo.** As 18 avaliações P1 (BTC e ETH 1d, 2018–2024) foram rejeitadas, com PBO 0,629 e 0,294. Próximo proposto: TB-006-D, reversão à média P2a com 4 variantes ([proposta](research/TB-006-D-P2-PROPOSAL.md)), aguardando o Owner. Pendente: versionar o ledger atualizado pela execução no Windows.
 
 ## Entregas
 
@@ -28,7 +28,8 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-005-K | Pesquisa EMA/SMA retrospectiva sobre os 72 candles | RUNTIME_VALIDATED (offline); **sem sinal útil** | [PR #13](https://github.com/maykomguerra/trader-binance/pull/13), [resultado](validation/TB-005-K-BTCUSDT-72H-RETROSPECTIVE-RESULT.md) |
 | TB-005-L | Coletor público `data.binance.vision` + pesquisa multi-fold; 2024 BTCUSDT 1h (8.784 candles, 365 folds) | RUNTIME_VALIDATED (offline); **negativo, EMA/SMA arquivada** | [PR #17](https://github.com/maykomguerra/trader-binance/pull/17), [resultado](validation/TB-005-L-BTCUSDT-1H-2024-COLLECTED-RESULT.md) |
 | TB-006-A | Motor genérico de estratégias (`StrategySpec`), indicadores Donchian/ATR/RSI/retorno/desvio, buy-and-hold 100% investido, ledger de tentativas com cadeia SHA-256 | RUNTIME_VALIDATED (offline): reproduz 2024 exatamente (−171,74 USDT, 365 folds) | [PR #19](https://github.com/maykomguerra/trader-binance/pull/19), [doc](implementation/TB-006-A-STRATEGY-PLUGIN-CORE.md) |
-| TB-006-B | Famílias P1 (TSMOM, Donchian, filtro SMA longa, volatilidade-alvo), dimensionamento por patrimônio, PSR/Deflated Sharpe/PBO, estudo com portões D-014 e recusa de 2025 | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-006-B-P1-FAMILIES-AND-OVERFITTING.md) |
+| TB-006-B | Famílias P1 (TSMOM, Donchian, filtro SMA longa, volatilidade-alvo), dimensionamento por patrimônio, PSR/Deflated Sharpe/PBO, estudo com portões D-014 e recusa de 2025 | IMPLEMENTED | [PR #21](https://github.com/maykomguerra/trader-binance/pull/21), [doc](implementation/TB-006-B-P1-FAMILIES-AND-OVERFITTING.md) |
+| TB-006-C | Estudo P1 real: BTCUSDT e ETHUSDT 1d 2018–2024, 24 segmentos de 90 dias, N = 12 | RUNTIME_VALIDATED (offline); **negativo, 18/18 rejeitadas** | [resultado](validation/TB-006-C-P1-DAILY-2018-2024-RESULT.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 297 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
