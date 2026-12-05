@@ -13,7 +13,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
-from enum import Enum
 
 from .market import _decimal
 from .offline_backtest import CostAssumptions, SimulationStatus

@@ -1,49 +1,17 @@
 name: Python Core Offline
 
 on:
+  # Sem filtro de paths em PRs: o check precisa existir em todo PR para ser obrigatório na proteção da develop.
   pull_request:
     branches: [develop]
-    paths:
-      - "src/**"
-      - "tests/**"
-      - "examples/export_offline_dashboard.py"
-      - "frontend/src/generated/tb004-indicators.json"
-      - "pyproject.toml"
-      - "examples/offline_historical_replay.py"
-      - "examples/offline_spot_backtest.py"
-      - "examples/offline_strategy_comparison.py"
-      - "examples/offline_sealed_holdout.py"
-      - "examples/offline_walk_forward.py"
-      - "examples/offline_local_csv_demo.py"
-      - "examples/offline_binance_spot_archive_demo.py"
-      - "examples/convert_binance_spot_archive.py"
-      - "examples/offline_multi_archive_demo.py"
-      - "examples/combine_spot_archives.py"
-      - "examples/research_external_spot_72h.py"
-      - "examples/offline_external_research_demo.py"
-      - "examples/check_local_spot_csv.py"
-      - ".github/workflows/core-offline.yml"
   push:
     branches: [develop]
     paths:
       - "src/**"
       - "tests/**"
-      - "examples/export_offline_dashboard.py"
       - "frontend/src/generated/tb004-indicators.json"
       - "pyproject.toml"
-      - "examples/offline_historical_replay.py"
-      - "examples/offline_spot_backtest.py"
-      - "examples/offline_strategy_comparison.py"
-      - "examples/offline_sealed_holdout.py"
-      - "examples/offline_walk_forward.py"
-      - "examples/offline_local_csv_demo.py"
-      - "examples/offline_binance_spot_archive_demo.py"
-      - "examples/convert_binance_spot_archive.py"
-      - "examples/offline_multi_archive_demo.py"
-      - "examples/combine_spot_archives.py"
-      - "examples/research_external_spot_72h.py"
-      - "examples/offline_external_research_demo.py"
-      - "examples/check_local_spot_csv.py"
+      - "examples/**"
       - ".github/workflows/core-offline.yml"
   workflow_dispatch:
 
@@ -61,6 +29,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Lint (ruff — erros reais, ver pyproject.toml)
+        run: |
+          python -m pip install --disable-pip-version-check -q "ruff==0.16.9"
+          ruff check src tests examples
       - name: Python syntax
         run: python -m compileall -q src tests
       - name: Unit tests (stdlib; no SDK and no test broker)

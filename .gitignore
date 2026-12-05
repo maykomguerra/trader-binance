@@ -229,3 +229,7 @@ frontend/.vite/
 .env.*
 !.env.example
 !.env.sample
+
+# Trader Binance — arquivos de mercado locais (TB-005-H/J): nunca versionar ZIPs/sidecars/CSVs reais
+*.zip
+*.CHECKSUM

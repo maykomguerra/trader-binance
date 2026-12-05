@@ -11,3 +11,11 @@ dependencies = []
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+target-version = "py313"
+
+[tool.ruff.lint]
+# Conjunto mínimo: erros de sintaxe e pyflakes (imports/variáveis não usados, nomes indefinidos).
+# Ampliar somente por decisão registrada em docs/DECISIONS.md.
+select = ["E9", "F"]

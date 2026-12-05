@@ -5,7 +5,6 @@ disposable temp directory; source authenticity explicitly unverified.
 """
 import csv
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
 import hashlib
 import io
 import json

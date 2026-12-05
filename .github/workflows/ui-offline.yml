@@ -1,10 +1,8 @@
 name: UI Offline
 on:
+  # Sem filtro de paths em PRs: o check precisa existir em todo PR para ser obrigatório na proteção da develop.
   pull_request:
     branches: [develop]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/ui-offline.yml"
   push:
     branches: [develop]
     paths:
