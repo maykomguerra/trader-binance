@@ -10,7 +10,6 @@ profitability claim, a prospective preregistration or trading authority.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from decimal import Decimal
 import hashlib
 import json
 from pathlib import Path

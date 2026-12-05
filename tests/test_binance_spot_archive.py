@@ -4,7 +4,7 @@ No download, no broker, no SDK, no actual source authentication.
 Fixtures follow public Spot klines documentation; tests are NOT market evidence.
 """
 import csv
-from dataclasses import FrozenInstanceError, replace
+from dataclasses import FrozenInstanceError
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 import hashlib
@@ -21,7 +21,6 @@ from trader_binance.binance_spot_archive import (
 )
 from trader_binance.local_spot_csv import load_local_spot_csv, ASSUMPTION
 from trader_binance.offline_backtest import CostAssumptions, SimulationStatus
-from trader_binance.holdout_research import DeclaredStress, HoldoutPlan
 from trader_binance.replay import ReplayStatus, query_historical
 from trader_binance.strategy_research import AlignmentResearchPolicy, evaluate_alignment_research
 
