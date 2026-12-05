@@ -10,8 +10,14 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import Enum
 
+from .strategy_families import (
+    DonchianBreakout, LongTrendFilter, TimeSeriesMomentum, VolatilityTarget,
+)
 from .strategy_plugin import StrategySpec, check_spec
 from .strategy_research import AlignmentResearchPolicy
+
+
+_UNIT = Decimal("0.001")
 
 
 class FamilyStatus(str, Enum):
@@ -49,6 +55,36 @@ REGISTRY: tuple[FamilyEntry, ...] = (
             AlignmentResearchPolicy(3, 6, Decimal("0.001")),
         ),
         "Archived 2026-12-05 after 365 OOS folds of BTCUSDT 1h 2024 lost before costs.",
+    ),
+    # TB-006-B P1 families (D-014). Variants are fixed BEFORE any real-data
+    # run; parameters are in DAILY bars. base_quantity only matters for
+    # fixed-unit sizing; studies use EquityFractionSizing.
+    FamilyEntry(
+        "tsmom", FamilyStatus.ACTIVE,
+        ("Moskowitz, Ooi & Pedersen (2012)", "Liu & Tsyvinski (2021)"),
+        tuple(TimeSeriesMomentum(n, _UNIT) for n in (30, 90, 180)),
+        "Long if trailing N-day return > 0, else cash.",
+    ),
+    FamilyEntry(
+        "donchian", FamilyStatus.ACTIVE,
+        ("Faith, Way of the Turtle (2007)", "Covel, Trend Following"),
+        (DonchianBreakout(20, 10, _UNIT), DonchianBreakout(55, 20, _UNIT)),
+        "Turtle System 1 (20/10) and System 2 (55/20) channels; no ATR stop.",
+    ),
+    FamilyEntry(
+        "trend_filter", FamilyStatus.ACTIVE,
+        ("Brock, Lakonishok & LeBaron (1992)", "Faber (2007)", "Corbet et al. (2019)"),
+        (LongTrendFilter(100, _UNIT), LongTrendFilter(200, _UNIT)),
+        "New hypothesis vs archived crossover: one long SMA on daily bars.",
+    ),
+    FamilyEntry(
+        "vol_target", FamilyStatus.ACTIVE,
+        ("Moreira & Muir (2017)", "Harvey et al. (2018)"),
+        (
+            VolatilityTarget(TimeSeriesMomentum(90, _UNIT), Decimal("0.4"), 30),
+            VolatilityTarget(LongTrendFilter(200, _UNIT), Decimal("0.4"), 30),
+        ),
+        "Overlay: exposure x min(1, 40% / realized 30-day vol, annualized).",
     ),
 )
 
