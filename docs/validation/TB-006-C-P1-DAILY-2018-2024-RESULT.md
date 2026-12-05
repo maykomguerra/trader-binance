@@ -36,9 +36,9 @@ O plano foi o fixado na D-014 e na TB-006-B, antes dos dados: 365 barras de aque
 - O ganho de Sharpe sem ganho de retorno é compatível com a literatura de volatility management. Isso é redução de risco, não lucro adicional.
 - **Não reotimizar** as famílias P1 sobre os mesmos dados. Uma nova tentativa exige hipótese nova documentada, e toda variante nova entra no ledger e aumenta N.
 
-## Pendente
+## Ledger e pendências
 
-- **Ledger:** a CLI gravou as 18 avaliações em `docs/research/ledger/TB-RESEARCH-TRIALS.jsonl` no repositório local do Owner. Esse arquivo precisa ir para o Git. Até isso acontecer, o ledger versionado fica com N = 3 e subestima as tentativas.
+- **Ledger versionado:** as 18 avaliações (todas `REJECTED`) estão em `docs/research/ledger/TB-RESEARCH-TRIALS.jsonl`, commit `59da29c`. A cadeia SHA-256 é verificada pelo CI, e os `dataset_sha256` batem com os CSVs acima. O ledger tem 21 registros e 12 variantes distintas.
 - Decisão do Owner sobre arquivar as famílias P1 (proposta D-015).
 
 Nenhuma autorização de SDK, API autenticada, credencial, paper/demo, ordem ou capital.

@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-006 — biblioteca de estratégias** (D-014). TB-006-A (motor de plugins) e TB-006-B (famílias P1, Deflated Sharpe/PBO) estão em `develop`. **TB-006-C executada no Windows: resultado negativo.** As 18 avaliações P1 (BTC e ETH 1d, 2018–2024) foram rejeitadas, com PBO 0,629 e 0,294. Próximo proposto: TB-006-D, reversão à média P2a com 4 variantes ([proposta](research/TB-006-D-P2-PROPOSAL.md)), aguardando o Owner. Pendente: versionar o ledger atualizado pela execução no Windows.
+**TB-006 — biblioteca de estratégias** (D-014). TB-006-A (motor de plugins) e TB-006-B (famílias P1, Deflated Sharpe/PBO) estão em `develop`. **TB-006-C executada no Windows: resultado negativo.** As 18 avaliações P1 (BTC e ETH 1d, 2018–2024) foram rejeitadas, com PBO 0,629 e 0,294. Próximo proposto: TB-006-D, reversão à média P2a com 4 variantes ([proposta](research/TB-006-D-P2-PROPOSAL.md)), aguardando o Owner. Ledger versionado: 21 registros, 12 variantes distintas.
 
 ## Entregas
 
