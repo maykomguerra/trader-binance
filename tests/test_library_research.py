@@ -15,7 +15,11 @@ import unittest
 import uuid
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from trader_binance.library_research import active_variants, research_strategy_library
+from trader_binance.library_research import (
+    active_variants,
+    registered_variants,
+    research_strategy_library,
+)
 from trader_binance.multi_archive_spot import combine_long_spot_history, write_combined_spot_files
 from trader_binance.public_archive_collector import (
     BASE_URL, collect_spot_klines, plan_spot_kline_archives,
@@ -93,11 +97,19 @@ class LibraryResearchTests(unittest.TestCase):
     def test_study_report_gates_and_ledger(self):
         paths, sha = self.bundle("2023-01", "2024-06")
         ledger = self.root / "trials.jsonl"
-        study = research_strategy_library(*paths, expected_csv_sha256=sha, ledger_path=ledger)
+        p2 = ("rsi_reversion", "bollinger_reversion", "book_reversion")
+        with self.assertRaisesRegex(ValueError, "no ACTIVE family"):
+            research_strategy_library(*paths, expected_csv_sha256=sha, ledger_path=ledger)
+        with self.assertRaisesRegex(ValueError, "unregistered"):
+            research_strategy_library(*paths, expected_csv_sha256=sha,
+                                      reproduce_families=("new_idea",))
+        study = research_strategy_library(*paths, expected_csv_sha256=sha, ledger_path=ledger,
+                                          reproduce_families=p2)
         self.assertEqual(study["segments"], 2)
         self.assertEqual(study["context_slots"], 365)
         self.assertEqual(study["trials_for_deflation"], 22)  # ledger + all pre-registered
-        self.assertEqual(len(study["variants"]), len(active_variants()))
+        self.assertEqual(active_variants(), ())
+        self.assertEqual(len(study["variants"]), len(registered_variants(p2)))
         self.assertEqual({r["family"] for r in study["variants"]},
                          {"rsi_reversion", "bollinger_reversion", "book_reversion"})
         self.assertEqual(study["quote_asset"], "USDT")
@@ -106,7 +118,8 @@ class LibraryResearchTests(unittest.TestCase):
             self.assertEqual(row["gates"]["10_sealed_2025_holdout"], "NOT_EVALUATED")
         records = read_trials(ledger)
         self.assertEqual(count_variants(records), 9)
-        again = research_strategy_library(*paths, expected_csv_sha256=sha, ledger_path=ledger)
+        again = research_strategy_library(*paths, expected_csv_sha256=sha, ledger_path=ledger,
+                                          reproduce_families=p2)
         self.assertEqual(again["trials_for_deflation"], 22)  # same variants: N unchanged
         self.assertEqual(len(read_trials(ledger)), 18)
 
