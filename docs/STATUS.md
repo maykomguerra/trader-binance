@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-010 — descoberta por IA com juiz único 2025–2026** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Próximo passo:** rodar o D1b pré-registrado ([TB-010-D](research/TB-010-D-D1B-PREREGISTRATION.md), N = 60) na máquina do Owner; depois, família D2. D1 arquivada (D-028); P5 (D3) arquivada (D-026). P1–P4 arquivadas (D-015, D-019, D-022); N = 52.
+**TB-010 — descoberta por IA com juiz único 2025–2026** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Próximo passo:** escolher a próxima família do TB-010 (modelo não linear sobre os mesmos indicadores, D2 regras geradas ou D4 gestor de exposição). D1b arquivada (D-030), mais promissora até aqui. D1 e D1b arquivadas (D-028, D-030); P5 (D3) arquivada (D-026). P1–P4 arquivadas (D-015, D-019, D-022); N = 60.
 
 ## Entregas
 
@@ -48,6 +48,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-010-C | Pré-registro D1: ridge transversal, 12 variantes, N = 52 | DOCUMENTED (D-027) | [pré-registro](research/TB-010-C-D1-PREREGISTRATION.md) |
 | TB-010-A/C real | Coleta 1h (322 moedas, 3,14 mi velas) + funding; D1 em 2019–2024 | RUNTIME_VALIDATED (offline); **negativo nos portões, 12/12 rejeitadas**; vence o nulo antes dos custos | [resultado](validation/TB-010-C-D1-RIDGE-XS-2019-2024-RESULT.md) |
 | TB-010-D | Pré-registro D1b: sinal D1 em 24 h com faixa de manutenção e meta de volatilidade; 8 variantes, N = 60 | DOCUMENTED (D-029); código IMPLEMENTED só em dados sintéticos | [pré-registro](research/TB-010-D-D1B-PREREGISTRATION.md) |
+| TB-010-D real | D1b em 2019–2024: faixa de manutenção e meta de volatilidade | RUNTIME_VALIDATED (offline); **negativo, 8/8 rejeitadas**; Sharpe líquido até 1,22 × 1,05 do BTC, DSR ≤ 0,86, PBO 0,40 | [resultado](validation/TB-010-D-D1B-LOW-TURNOVER-2019-2024-RESULT.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 397 testes Python do núcleo (stdlib `unittest`) + 11 da pesquisa TB-010 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
