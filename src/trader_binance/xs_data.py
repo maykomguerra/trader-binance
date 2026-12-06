@@ -174,16 +174,28 @@ def parse_daily_archive(zip_path: Path, checksum_path: Path) -> tuple[DailyBar, 
     return parse_daily_archive_detailed(zip_path, checksum_path)[0]
 
 
+# Data-quality rules (TB-006-F, fixed before any result was seen). A dropped
+# candle is treated exactly like a MISSING day: the symbol is not eligible
+# while it lies inside the 30-day window, 7+ missing days start a new
+# listing epoch, and a held position without a candle is sold by the
+# pre-registered forced exit (last complete close, +200 bps).
+ANOMALIES = (
+    "TRUNCATED_CANDLE",      # closes before the end of its UTC day (halt, delisting)
+    "ZERO_VOLUME_CANDLE",    # quote volume 0: nothing traded, price not tradable
+    "NON_POSITIVE_PRICE",    # an OHLC field <= 0
+    "INCONSISTENT_OHLC",     # low above open/close or high below them
+)
+
+
 def parse_daily_archive_detailed(
     zip_path: Path, checksum_path: Path,
-) -> tuple[tuple[DailyBar, ...], int]:
-    """(complete daily bars, partial final candles dropped).
+) -> tuple[tuple[DailyBar, ...], dict[str, int]]:
+    """(usable daily bars, {anomaly: dropped candles}).
 
-    At a delisting the archive may end with ONE truncated daily candle: open
-    on the day grid but closing before the end of the day (e.g. AGIXUSDT
-    2024-07-01, 3 hours). Only the LAST row may be truncated; it is dropped,
-    so the series ends at the last complete day (the pre-registered forced
-    exit then uses that close). A truncated row anywhere else is refused.
+    Integrity problems still REFUSE the archive: checksum, ZIP layout, column
+    count, unparsable numbers, timestamps off the UTC day grid or not in
+    milliseconds, duplicates/out of order, candles outside the month. Data
+    problems in a single candle (see ANOMALIES) drop that candle only.
     """
     match = re.fullmatch(r"([A-Z0-9]+)-1d-([0-9]{4}-[0-9]{2})\.zip", zip_path.name, re.ASCII)
     if match is None:
@@ -198,42 +210,47 @@ def parse_daily_archive_detailed(
     first = date(year, mon, 1)
     last = date(year, mon, calendar.monthrange(year, mon)[1])
     bars: list[DailyBar] = []
+    dropped = {name: 0 for name in ANOMALIES}
     previous = -1
-    truncated_seen = False
+    rows = 0
     try:
         for values in csv.reader(io.StringIO(_decode(member), newline=""), strict=True):
             if len(values) != 12:
                 raise ValueError("native Spot kline must have exactly 12 headerless columns")
-            if truncated_seen:
-                raise ValueError("truncated daily candle is not the last row")
+            rows += 1
             opening = _uint(values[0], "open time")
             closing = _uint(values[6], "close time")
             if opening % _DAY_MS or not opening < closing <= opening + _DAY_MS - 1:
                 raise ValueError("timestamps not on the UTC day grid or not in milliseconds")
-            if closing != opening + _DAY_MS - 1:
-                truncated_seen = True  # validated, then dropped below
-                previous = opening
-                continue
             if opening <= previous:
                 raise ValueError("timestamps not strictly increasing")
             previous = opening
             day = (_EPOCH + timedelta(milliseconds=opening)).date()
             if not first <= day <= last:
                 raise ValueError("candle outside the archive month")
-            o, h, low, c = (_number(values[i], "OHLC", positive=True) for i in (1, 2, 3, 4))
-            if not (low <= min(o, c) and h >= max(o, c)):
-                raise ValueError("inconsistent OHLC")
+            ohlc = [_number(values[i], "OHLC", positive=False) for i in (1, 2, 3, 4)]
             volume = _number(values[7], "quote_volume", positive=False)
-            bars.append(DailyBar(day, o, h, low, c, volume))
+            o, h, low, c = ohlc
+            if closing != opening + _DAY_MS - 1:
+                dropped["TRUNCATED_CANDLE"] += 1
+            elif min(ohlc) <= 0:
+                dropped["NON_POSITIVE_PRICE"] += 1
+            elif not (low <= min(o, c) and h >= max(o, c)):
+                dropped["INCONSISTENT_OHLC"] += 1
+            elif volume == 0:
+                dropped["ZERO_VOLUME_CANDLE"] += 1
+            else:
+                bars.append(DailyBar(day, o, h, low, c, volume))
     except csv.Error as exc:
         raise ValueError("malformed native CSV") from exc
-    if not bars and not truncated_seen:
+    if rows == 0:
         raise ValueError("archive has no candles")
-    return tuple(bars), int(truncated_seen)
+    return tuple(bars), {k: v for k, v in dropped.items() if v}
 
 
 def load_universe(
     data_dir: Path, symbol_months: dict[str, tuple[str, ...]],
+    anomalies: dict[str, dict[str, int]] | None = None,
 ) -> tuple[dict[str, tuple[DailyBar, ...]], str]:
     """Read data_dir/SYMBOL/SYMBOL-1d-YYYY-MM.zip(+.CHECKSUM) for every listed month.
 
@@ -250,7 +267,10 @@ def load_universe(
             sidecar = data_dir / symbol / (name + ".CHECKSUM")
             if not zip_path.is_file() or not sidecar.is_file():
                 raise ValueError(f"missing collected archive {symbol}/{name}; run the collector")
-            bars.extend(parse_daily_archive(zip_path, sidecar))
+            got, dropped = parse_daily_archive_detailed(zip_path, sidecar)
+            bars.extend(got)
+            if dropped and anomalies is not None:
+                anomalies[name] = dropped
             digest_lines.append(f"{name} {hashlib.sha256(zip_path.read_bytes()).hexdigest()}")
         for a, b in zip(bars, bars[1:]):
             if b.day <= a.day:

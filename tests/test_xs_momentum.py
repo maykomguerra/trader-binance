@@ -134,35 +134,44 @@ class PartialArchiveTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 parse_daily_archive(z, s)
 
+    def _parse(self, name: str, rows: list[str]):
+        raw, sidecar = _native_zip(rows, name)
+        with tempfile.TemporaryDirectory() as d:
+            z, s = Path(d) / name, Path(d) / (name + ".CHECKSUM")
+            z.write_bytes(raw)
+            s.write_bytes(sidecar)
+            return parse_daily_archive_detailed(z, s)
+
     def test_truncated_final_candle_at_delisting_is_dropped(self):
-        name = "AGIXUSDT-1d-2024-07.zip"
         ms = int(datetime(2024, 7, 1, tzinfo=timezone.utc).timestamp() * 1000)
-        cut = f"{ms},10,11,9,10,5,{ms + 10_799_999},50,3,1,10,0"  # 3-hour candle
-        raw, sidecar = _native_zip([cut], name)
-        with tempfile.TemporaryDirectory() as d:
-            z, s = Path(d) / name, Path(d) / (name + ".CHECKSUM")
-            z.write_bytes(raw)
-            s.write_bytes(sidecar)
-            self.assertEqual(parse_daily_archive_detailed(z, s), ((), 1))
-        name = "OLDUSDT-1d-2021-03.zip"
-        ms2 = int(datetime(2021, 3, 2, tzinfo=timezone.utc).timestamp() * 1000)
-        raw, sidecar = _native_zip([_row(date(2021, 3, 1)),
-                                    f"{ms2},10,11,9,10,5,{ms2 + 3_600_000},50,3,1,10,0"], name)
-        with tempfile.TemporaryDirectory() as d:
-            z, s = Path(d) / name, Path(d) / (name + ".CHECKSUM")
-            z.write_bytes(raw)
-            s.write_bytes(sidecar)
-            bars, dropped = parse_daily_archive_detailed(z, s)
-            self.assertEqual((len(bars), dropped), (1, 1))
-        name = "MIDUSDT-1d-2021-03.zip"  # truncated row followed by more rows: refused
-        raw, sidecar = _native_zip([f"{ms2},10,11,9,10,5,{ms2 + 3_600_000},50,3,1,10,0",
-                                    _row(date(2021, 3, 3))], name)
-        with tempfile.TemporaryDirectory() as d:
-            z, s = Path(d) / name, Path(d) / (name + ".CHECKSUM")
-            z.write_bytes(raw)
-            s.write_bytes(sidecar)
-            with self.assertRaises(ValueError):
-                parse_daily_archive_detailed(z, s)
+        cut = f"{ms},10,11,9,10,5,{ms + 10_799_999},50,3,1,10,0"  # AGIX: 3-hour candle
+        self.assertEqual(self._parse("AGIXUSDT-1d-2024-07.zip", [cut]),
+                         ((), {"TRUNCATED_CANDLE": 1}))
+
+    def test_halt_then_zero_volume_candle_bccusdt_pattern(self):
+        def ms(d: int) -> int:
+            return int(datetime(2018, 11, d, tzinfo=timezone.utc).timestamp() * 1000)
+        rows = [_row(date(2018, 11, d)) for d in range(1, 15)]
+        rows.append(f"{ms(15)},10,11,9,10,5,{ms(15) + 59_999_999},50,3,1,10,0")  # halt
+        rows.append(f"{ms(20)},10,10,10,10,0,{ms(20) + 10_799_152},0,0,0,0,0")  # flat, 0 vol
+        bars, dropped = self._parse("BCCUSDT-1d-2018-11.zip", rows)
+        self.assertEqual(bars[-1].day, date(2018, 11, 14))
+        self.assertEqual(dropped, {"TRUNCATED_CANDLE": 2})
+
+    def test_zero_volume_and_bad_ohlc_dropped_integrity_refused(self):
+        rows = [_row(date(2021, 3, 1)),
+                _row(date(2021, 3, 2)).replace(",50,3,", ",0,0,"),        # zero volume
+                _row(date(2021, 3, 3)).replace("10,11,9,10", "10,9,9,10"),  # high < open
+                _row(date(2021, 3, 4)).replace("10,11,9,10", "0,11,9,10"),  # zero open
+                _row(date(2021, 3, 5))]
+        bars, dropped = self._parse("MIXUSDT-1d-2021-03.zip", rows)
+        self.assertEqual([b.day.day for b in bars], [1, 5])
+        self.assertEqual(dropped, {"ZERO_VOLUME_CANDLE": 1, "INCONSISTENT_OHLC": 1,
+                                   "NON_POSITIVE_PRICE": 1})
+        with self.assertRaises(ValueError):  # duplicate day is integrity, not data
+            self._parse("DUPUSDT-1d-2021-03.zip", [_row(date(2021, 3, 1))] * 2)
+        with self.assertRaises(ValueError):  # off the UTC day grid
+            self._parse("OFFUSDT-1d-2021-03.zip", [_row(date(2021, 3, 1)).replace("000,", "001,", 1)])
 
     def test_collector_partial_flag_and_loader(self):
         name = "NEWUSDT-1d-2021-03.zip"

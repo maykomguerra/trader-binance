@@ -32,7 +32,11 @@ Estas escolhas foram feitas antes de qualquer dado real e ficam fixas:
 4. "Início do mês" da trava de 6% = patrimônio no último fechamento do mês anterior (no 1º segmento, o caixa inicial).
 5. Compra sem candle na abertura de segunda é recusada e o caixa fica em USDT.
 6. **Benchmark em pesos iguais:** 1/n exato toda semana, alvo já descontado do custo de ida, **sem mínimo de ordem** (é um controle estatístico; com 200 USDT e 20 moedas cada fatia fica abaixo de 10 USDT). A regra de saída forçada vale também para ele.
-8. **Candle final truncado na deslistagem** (correção após a 1ª coleta, sem olhar resultados): o arquivo de um par deslistado pode terminar com um candle diário parcial (ex.: `AGIXUSDT` 2024-07-01, 3 horas, na fusão AGIX→FET). Só a **última** linha pode ser truncada; ela é descartada, a série termina no último dia completo e o recibo da coleta registra `partial_final_candles_dropped`. A saída forçada pré-registrada usa então esse último fechamento completo, com os 200 bps extras. Truncamento em qualquer outra linha é recusado.
+8. **Qualidade dos dados (regra geral, fixada antes de ver qualquer resultado).** Depois de duas paradas da coleta (`AGIXUSDT` 2024-07 terminando com candle de 3 h; `BCCUSDT` 2018-11 com candle truncado no halt do hard fork BCH e um candle final de volume zero), o leitor separa:
+   - **integridade → recusa o arquivo:** checksum, layout do ZIP, nº de colunas, número ilegível, horário fora da grade diária UTC ou fora de milissegundos, duplicata ou fora de ordem, candle fora do mês;
+   - **dado de um candle → descarta só o candle:** `TRUNCATED_CANDLE` (fecha antes do fim do dia), `ZERO_VOLUME_CANDLE` (nada negociado), `NON_POSITIVE_PRICE`, `INCONSISTENT_OHLC`.
+
+   Candle descartado vale como **dia ausente**: a moeda fica inelegível enquanto o dia estiver na janela de 30, 7+ dias ausentes abrem época nova, e uma posição sem candle sai pela saída forçada pré-registrada (último fechamento completo, +200 bps). No BCC isso encerra a série em 2018-11-14. Os descartes vão para o recibo (`dropped_candles`), para o `collection-report.json` e para o relatório do estudo (`dropped_candles`). A coleta ganhou `--keep-going`, que não para no primeiro erro e lista todas as falhas no fim.
 7. **BTC comprar-e-manter:** compra na primeira abertura com quantidade calculada pelo fechamento de domingo, descontando custos.
 
 ## Medição em escala (dados sintéticos)
@@ -53,7 +57,7 @@ $env:PYTHONPATH = "src"
 # 1) Coleta (só 1d, até 2024-12; retomável)
 python examples/collect_xs_momentum_universe.py --allow-public-download `
   --universe-manifest docs/research/data/TB-006-F-UNIVERSE-LISTING.json `
-  --data-dir C:\TraderBinanceData\xs_universe_1d
+  --data-dir C:\TraderBinanceData\xs_universe_1d --keep-going
 # 2) Estudo (offline)
 python examples/research_xs_momentum.py `
   --universe-manifest docs/research/data/TB-006-F-UNIVERSE-LISTING.json `
