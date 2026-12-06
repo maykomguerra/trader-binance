@@ -64,6 +64,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-RES-002 | Pesquisa: de onde vem a consistência no mercado e o que isso muda no projeto | DOCUMENTED (pesquisa; não é decisão) | [doc](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) |
 | TB-RES-003 | Pré-registro C1: carry de funding Spot + perpétuo, offline, 12 variantes, N = 85, 8 portões | DOCUMENTED (D-039); não executado; não amplia a D-001 | [pré-registro](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) |
 | TB-RES-004 | Estudo de evidências para carteira multiestratégia: fontes verificadas, catálogo por hipótese, correlação esperada, rascunho de pré-registro H1 (tendência temporal multi-moeda em conjunto, vol-alvo, caixa) | DOCUMENTED (proposta; nada rodado) | [estudo](research/TB-RES-004-MULTI-STRATEGY-EVIDENCE-STUDY.md) |
+| TB-012-H1 | Pré-registro: tendência temporal em 20 moedas, 9 horizontes Donchian combinados, vol-alvo 50%, caixa USDT; 1 principal + 1 controle; N = 87; 8 portões | DOCUMENTED (D-041); não executado; roda só depois da TB-011-C | [pré-registro](research/TB-012-H1-MULTI-COIN-TREND-PREREGISTRATION.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 409 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
@@ -82,4 +83,5 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 3. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
 4. ~~TB-011-A~~ (D-038) e ~~TB-011-B~~ (ledger) concluídas.
 5. Pesquisa paralela, fora da frente: TB-RES-003 C1-0 a C1-4 (inventário de funding, coleta pública de velas/mark price do perpétuo, avaliador, rodada única).
-6. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
+6. TB-012-H1: implementar e rodar uma vez o pré-registro (D-041), só depois da TB-011-C.
+7. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
