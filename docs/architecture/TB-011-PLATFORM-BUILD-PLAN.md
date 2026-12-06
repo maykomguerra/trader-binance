@@ -57,7 +57,7 @@ Cada seta é um contrato explícito, e nenhum caminho chega à corretora simulad
 ### TB-011-D — Loop de paper trading offline com kill switch
 - **Objetivo:** juntar tudo num processo que roda vela a vela e pode ser parado e retomado.
 - **Mudanças:** orquestrador `paper_loop.py` + CLI `examples/run_offline_paper.py`: replay ≤ 2024 → estratégia → `RiskEngine` (obrigatório) → corretora simulada → ledger → diário. Kill switch em três formas: manual (arquivo de parada lido a cada vela), automático por dado velho ou buraco, automático por invariante quebrada no ledger ou na cadeia de auditoria. Após o kill switch, só saídas são permitidas. Estratégias de exercício: `CASH` (padrão: nunca opera e registra NO_TRADE com motivo), `BUY_HOLD_BTC` e `D4_MA50` (rótulo "REJEITADA, só para exercitar").
-- **Aceite:** parar no meio e retomar gera arquivos byte a byte iguais aos de uma execução contínua; nenhum caminho chama a corretora sem decisão de risco (teste que tenta contornar e falha); 1 ano de 2024 em BTC/ETH 1h roda na máquina do Owner (RUNTIME_VALIDATED offline).
+- **Aceite:** parar no meio e retomar gera arquivos byte a byte iguais aos de uma execução contínua; nenhum caminho chama a corretora sem decisão de risco (teste que tenta contornar e falha); 1 ano de 2024 em BTC/ETH 1h roda na máquina do Owner (RUNTIME_VALIDATED offline). A mesma execução em 200 USDT virtuais informa quantas ordens seriam recusadas por mínimo de ordem.
 
 ### TB-011-E — Monitoramento
 - **Objetivo:** ver a conta simulada como um operador veria.
@@ -80,11 +80,25 @@ Recomendação da auditoria (C5) aplicada à plataforma, e não só à pesquisa:
 
 | Tema | Proposta | Quem decide |
 | --- | --- | --- |
-| Capital virtual do paper trading | **200 USDT** (o capital real planejado), para que mínimos de ordem e taxas pesem como pesariam de verdade; relatório também em 10.000 USDT | Agente (D-024 cobre simulação offline); Owner pode mudar |
+| Capital virtual do paper trading | **10.000 USDT virtuais** (decisão do Owner, 2026-12-06, D-037), com execução de verificação também em 200 USDT para ver mínimos de ordem e taxas como pesariam no capital real. Só simulação: o capital real planejado continua ~US$ 200 e não há depósito. Ver §5.1 | Owner (decidido) |
 | Trava mensal de 6% e limite BTC+ETH ≤ 50% (D-018 ainda provisórios) | Mantidos como estão no paper trading; revisão só com os dados do próprio paper trading | Owner |
 | Filtros de símbolo | Valores **declarados** num arquivo versionado, copiados da documentação pública; nunca buscados da API nesta frente | Agente |
 | Persistência | JSONL append-only com cadeia SHA-256 e escrita com fsync, como os ledgers atuais; SQLite (stdlib) só se o volume exigir | Agente |
 | Dependências | `src/` continua só stdlib (D-004); sem rede no pacote (D-002) | Já decidido |
+
+### 5.1 Efeito do capital virtual de 10.000 USDT
+
+O depósito virtual é um parâmetro do ledger (`VIRTUAL_DEPOSIT`), não muda código nem regra. O que muda em relação a 200 USDT:
+
+| Item | Em 10.000 USDT virtuais | Consequência |
+| --- | --- | --- |
+| Mínimo de ordem (`NOTIONAL`/`LOT_SIZE`, ~5 USDT nos pares `*USDT`, valor declarado) | Quase nunca impede uma ordem | Em 200 USDT, 2% de risco são 4 USDT e várias ordens ficariam abaixo do mínimo e seriam recusadas. Por isso a fatia D roda também uma vez em 200 USDT e o relatório mostra quantas ordens seriam recusadas no capital real. |
+| Taxas (percentuais, 0,1% declarado) | Mesmo peso em %; valores absolutos 50× maiores | Não há taxa fixa por ordem, então o retorno percentual não muda com o capital. |
+| Limites da D-018 (2% por operação, trava mensal 6%, BTC+ETH ≤ 50%, −20% a cada −10% de queda) | Sem mudança: são percentuais e escalam sozinhos | 2% de 10.000 = 200 USDT de risco virtual por operação, igual a todo o capital real planejado. Isso só vale na simulação; nenhum limite muda sem decisão do Owner. |
+| Arredondamento de quantidade (`LOT_SIZE`, sempre para baixo) | Erro de arredondamento desprezível | Em 200 USDT o arredondamento pesa mais; também aparece na execução de verificação. |
+| Slippage e impacto de mercado | Ordens de até ~5.000 USDT em BTC/ETH: impacto ainda desprezível | O modelo de slippage fixo continua adequado para BTC/ETH; em moedas pequenas seria otimista. |
+
+Resultado: 10.000 USDT deixa os testes mais legíveis e sem recusas por mínimo, mas esconde o atrito do capital real. A execução de verificação em 200 USDT fica no aceite da fatia D.
 
 ## 6. Ordem e esforço
 
@@ -101,6 +115,7 @@ Recomendação da auditoria (C5) aplicada à plataforma, e não só à pesquisa:
 ## 7. Limites
 
 - Paper trading offline sobre histórico não é validação runtime em corretora nem autorização para operar.
+- O capital virtual de 10.000 USDT é só da simulação. O capital real planejado continua ~US$ 200, sem depósito durante o desenvolvimento, e os limites da D-018 não mudam sem decisão do Owner.
 - Nenhuma estratégia de exercício é candidata; os resultados delas não são evidência de lucro.
 - Filtros e taxas declarados podem divergir dos atuais da Binance; a verificação oficial é da fase TB-008.
 - Os avisos `UNVERIFIED_SIDECAR_ORIGIN` e `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED` continuam valendo sobre os dados.
