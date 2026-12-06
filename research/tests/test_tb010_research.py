@@ -207,6 +207,73 @@ class GeneticRulesTest(unittest.TestCase):
         self.assertTrue((t[v] + 2 * 24 * HOUR_MS <= CONFIRM_FROM).all())
 
 
+def two_asset_panel(days=800, seed=3, drift=None) -> Panel:
+    """BTCUSDT and ETHUSDT hourly closes; optional per-hour drift path (T,)."""
+    rng = np.random.default_rng(seed)
+    hours = days * 24
+    r = rng.normal(0, 0.004, (hours, 2))
+    if drift is not None:
+        r += drift[:, None]
+    close = 100 * np.exp(np.cumsum(r, axis=0))
+    nan = np.full((hours, 2), 1.0)
+    data = {f: nan.copy() for f in FIELDS}
+    data["close"] = close
+    grid = START + HOUR_MS * np.arange(hours, dtype=np.int64)
+    empty = tuple(np.zeros(0, np.int64) for _ in range(2))
+    return Panel(("BTCUSDT", "ETHUSDT"), grid, data, empty,
+                 tuple(np.zeros(0) for _ in range(2)), "0" * 64)
+
+
+class ExposureManagerTest(unittest.TestCase):
+    def test_weights_at_day_d_ignore_later_prices(self):
+        from research.tb010.exposure import ExposureConfig, target_weights
+        rng = np.random.default_rng(0)
+        prices = 100 * np.exp(np.cumsum(rng.normal(0, 0.03, (400, 2)), axis=0))
+        cfg = ExposureConfig(sma_days=50, vol_target=0.5, assets=("BTCUSDT", "ETHUSDT"))
+        w = target_weights(prices, cfg)
+        changed = prices.copy()
+        changed[300:] *= 3.0
+        self.assertTrue(np.array_equal(w[:300], target_weights(changed, cfg)[:300]))
+        self.assertTrue((w <= 0.5 + 1e-12).all() and (w[:49] == 0).all())
+
+    def test_trend_filter_exits_after_fall_and_vol_target_scales(self):
+        from research.tb010.exposure import ExposureConfig, target_weights
+        up = np.linspace(100, 200, 150)
+        prices = np.concatenate([up, np.linspace(200, 120, 60)])[:, None]
+        w = target_weights(prices, ExposureConfig(sma_days=20))
+        self.assertEqual(w[100, 0], 1.0)
+        self.assertEqual(w[-1, 0], 0.0)
+        rng = np.random.default_rng(1)
+        wild = 100 * np.exp(np.cumsum(0.01 + rng.normal(0, 0.08, 300)))[:, None]
+        v = target_weights(wild, ExposureConfig(sma_days=20, vol_target=0.5))
+        self.assertTrue((v[v > 0] < 1.0).all())
+        self.assertLess(v[v > 0].mean(), 0.5)
+
+    def test_small_rebalances_skipped_full_exit_always(self):
+        from research.tb010.exposure import simulate
+        target = np.array([[0.5], [0.52], [0.6], [0.0]])
+        rets = np.zeros((4, 1))
+        _, turnover, trades, held = simulate(target, rets, 0.001, 0.05)
+        self.assertEqual(held[:, 0].tolist(), [0.5, 0.5, 0.6, 0.0])
+        self.assertEqual(trades, 3)
+        self.assertAlmostEqual(turnover.sum(), 1.2)
+
+    def test_regime_drift_cuts_drawdown_and_test_starts_after_warmup(self):
+        from research.tb010.evaluate import summary
+        from research.tb010.exposure import ExposureConfig, evaluate_exposure
+        days = 800
+        drift = np.repeat(np.tile([0.0015, -0.0015], days // 200), 100 * 24)
+        panel = two_asset_panel(days, drift=drift)
+        test_from = START + 300 * 24 * HOUR_MS
+        res, trades = evaluate_exposure(panel, ExposureConfig(sma_days=30, null_draws=50),
+                                        test_from)
+        self.assertTrue((panel.grid_ms[res.times] >= test_from).all())
+        out = summary(res, panel.grid_ms)
+        self.assertLess(out["strategy"]["max_drawdown"], out["btc_hold"]["max_drawdown"])
+        self.assertGreater(trades, 0)
+        self.assertEqual(res.null_sharpes.size, 50)
+
+
 class PanelLoaderTest(unittest.TestCase):
     def test_loads_collected_layout_and_caches(self):
         root = Path.cwd() / f".tb010b-test-{uuid.uuid4().hex}"
