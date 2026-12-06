@@ -123,7 +123,7 @@ Passar na C1-3 **não** autoriza operar. O máximo que permite é propor ao Owne
 ## 11. Relação com o D4 e com outros estudos
 
 - **D4 não é estratégia aprovada:** as 12 configurações continuam reprovadas pelos portões (D-034). Aqui o D4 `sma50` entra só como série de comparação para correlação. O uso do D4 como camada de proteção (gestor de exposição) fica registrado como **proposta** na D-040, pendente de decisão do Owner.
-- O estudo geral de evidências para carteira multiestratégia, em andamento em outro tópico do projeto, cobre a estrutura da carteira; este pré-registro cobre só a família C1. Se aquele estudo propuser outra fonte de retorno, ela tem pré-registro próprio e entra no mesmo N.
+- O estudo de evidências para carteira multiestratégia ([TB-RES-004](TB-RES-004-MULTI-STRATEGY-EVIDENCE-STUDY.md)) cobre a estrutura da carteira; este pré-registro cobre só a família C1. Se aquele estudo propuser outra fonte de retorno, ela tem pré-registro próprio e entra no mesmo N.
 
 ## 12. Limites
 

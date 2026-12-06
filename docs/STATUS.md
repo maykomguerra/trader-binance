@@ -63,6 +63,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-011 | Plano de construção da plataforma: ledger, corretora simulada, loop de paper trading offline com kill switch, monitoramento | DOCUMENTED (proposta) | [plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), [PR #55](https://github.com/maykomguerra/trader-binance/pull/55) |
 | TB-RES-002 | Pesquisa: de onde vem a consistência no mercado e o que isso muda no projeto | DOCUMENTED (pesquisa; não é decisão) | [doc](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) |
 | TB-RES-003 | Pré-registro C1: carry de funding Spot + perpétuo, offline, 12 variantes, N = 85, 8 portões | DOCUMENTED (D-039); não executado; não amplia a D-001 | [pré-registro](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) |
+| TB-RES-004 | Estudo de evidências para carteira multiestratégia: fontes verificadas, catálogo por hipótese, correlação esperada, rascunho de pré-registro H1 (tendência temporal multi-moeda em conjunto, vol-alvo, caixa) | DOCUMENTED (proposta; nada rodado) | [estudo](research/TB-RES-004-MULTI-STRATEGY-EVIDENCE-STUDY.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 409 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
