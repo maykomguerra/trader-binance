@@ -171,6 +171,33 @@ class ReaderTest(Base):
         with self.assertRaisesRegex(ValueError, "grid"):
             parse_hourly(item, *self.write(item, "\n".join(rows + [traded]) + "\n"))
 
+    def test_hourly_close_one_ms_past_hour_accepted(self):
+        # Format of BTCUSDT-1h-2017-09 line 136.
+        item = PublicFile("spot_1h", "BTCUSDT", "2017-09")
+        o = ms(2017, 9, 1, 2)
+        rows = hourly_csv(2017, 9, 2).splitlines()
+        late = f"{o},4503.0,4619.47,4488.33,4619.43,43.8,{o + H},199660.7,441,29.5,134755.0,0"
+        bars, dropped = parse_hourly(item, *self.write(item, "\n".join(rows + [late]) + "\n"))
+        self.assertEqual((len(bars), dropped), (3, {}))
+        self.assertEqual(bars[-1].available_ms, o + H)
+
+    def test_hourly_off_grid_block_dropped_then_grid_resumes(self):
+        # Format of BTCUSDT-1h-2018-02 lines 170-212 (after the exchange halt).
+        item = PublicFile("spot_1h", "BTCUSDT", "2018-02")
+        rows = hourly_csv(2018, 2, 2).splitlines()
+        shift = 494789
+        off = [f"{ms(2018, 2, 1, 3) + shift + i * H},7789.9,8390.0,7789.9,8180.5,1451.8,"
+               f"{ms(2018, 2, 1, 3) + shift + (i + 1) * H - 1},12007146.5,10103,634.9,5240333.2,0"
+               for i in range(2)]
+        t = ms(2018, 2, 1, 5) + shift
+        off.append(f"{t},8030.81,8101.21,7956.0,7976.74,1737.4,{t + 1906210},13914936.5,16506,844.9,6768566.4,0")
+        back = ms(2018, 2, 1, 6)
+        tail = f"{back},100,102,99,101,10.5,{back + H - 1},1050.0,42,6.0,600.0,0"
+        bars, dropped = parse_hourly(item, *self.write(
+            item, "\n".join(rows + off + [tail]) + "\n"))
+        self.assertEqual((len(bars), dropped), (3, {"OFF_GRID_CANDLE": 3}))
+        self.assertEqual(bars[-1].open_ms, back)
+
     def test_hourly_integrity_failures_refused(self):
         item = PublicFile("spot_1h", "BTCUSDT", "2024-03")
         rows = hourly_csv(2024, 3, 3).splitlines()
