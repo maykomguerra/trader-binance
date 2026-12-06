@@ -58,6 +58,7 @@ Cada seta é um contrato explícito, e nenhum caminho chega à corretora simulad
 - **Aceite:** nenhuma quantidade é arredondada para cima; ordem abaixo do mínimo é recusada com motivo; ordem repetida com o mesmo `client_order_id` não executa duas vezes; o fill vira evento no ledger.
 
 ### TB-011-D — Loop de paper trading offline com kill switch
+- **Estado:** IMPLEMENTED ([doc](../implementation/TB-011-D-OFFLINE-PAPER-LOOP.md)), só dados sintéticos; falta a execução de 2024 na máquina do Owner.
 - **Objetivo:** juntar tudo num processo que roda vela a vela e pode ser parado e retomado.
 - **Mudanças:** orquestrador `paper_loop.py` + CLI `examples/run_offline_paper.py`: replay ≤ 2024 → estratégia → `RiskEngine` (obrigatório) → corretora simulada → ledger → diário. Kill switch em três formas: manual (arquivo de parada lido a cada vela), automático por dado velho ou buraco, automático por invariante quebrada no ledger ou na cadeia de auditoria. Após o kill switch, só saídas são permitidas. Estratégias de exercício: `CASH` (padrão: nunca opera e registra NO_TRADE com motivo), `BUY_HOLD_BTC` e `D4_MA50` (rótulo "REJEITADA, só para exercitar").
 - **Aceite:** parar no meio e retomar gera arquivos byte a byte iguais aos de uma execução contínua; nenhum caminho chama a corretora sem decisão de risco (teste que tenta contornar e falha); 1 ano de 2024 em BTC/ETH 1h roda na máquina do Owner (RUNTIME_VALIDATED offline). A mesma execução em 200 USDT virtuais informa quantas ordens seriam recusadas por mínimo de ordem.
