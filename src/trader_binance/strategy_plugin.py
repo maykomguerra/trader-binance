@@ -40,7 +40,7 @@ from .risk_engine import (
 from .replay import CandleReceipt, HistoricalWindow, ReplayStatus, query_historical
 from .strategy_research import OfflineMetrics, _metrics
 
-_MAX_EVALUATION_SLOTS = 512
+_MAX_EVALUATION_SLOTS = 10_000  # TB-009-E: 90 days of 15m (8,640); was 512
 _MAX_CONTEXT_SLOTS = 512
 _PRECISION = 34
 _BPS = Decimal(10_000)
@@ -346,6 +346,29 @@ def evaluate_strategy(
             return blocked()
 
     bars = complete.bars
+    # TB-009-E fast path, exactly equivalent to re-querying the replay: a
+    # prefix query at a bar's close is SATISFIED iff every accepted candle of
+    # the prefix (context + window) was available by that close, because the
+    # full query already proved each slot has exactly one closed receipt.
+    # Otherwise the original query runs and decides (e.g. NOT_ADMITTED).
+    context_bars: tuple[Candle, ...] = ()
+    if context_slots:
+        context_bars = query_historical(evidence, HistoricalWindow(
+            window.pair, window.timeframe, context_start, window.start,
+            window.start, context_slots,
+        )).bars
+    all_bars = context_bars + bars
+    ready_at: dict[Candle, datetime] = {}
+    for receipt in evidence:
+        at = receipt.available_at
+        if at is not None and (receipt.candle not in ready_at or at < ready_at[receipt.candle]):
+            ready_at[receipt.candle] = at
+    prefix_ready: list[datetime] = []
+    latest: datetime | None = None
+    for candle in all_bars:
+        at = ready_at[candle]
+        latest = at if latest is None or at > latest else latest
+        prefix_ready.append(latest)
     observations: list[StrategyObservation] = []
     generated: list[OfflineIntent] = []
     previous: Decimal | None = None
@@ -402,8 +425,11 @@ def evaluate_strategy(
             window.pair, window.timeframe, context_start,
             bar.close_time, bar.close_time, available,
         )
-        admitted = query_historical(evidence, prefix)
-        if admitted.status is not ReplayStatus.SATISFIED:
+        if prefix_ready[available - 1] <= bar.close_time:
+            admitted_bars = all_bars[:available]
+        else:
+            admitted_bars = query_historical(evidence, prefix).bars
+        if not admitted_bars:
             observations.append(StrategyObservation(
                 bar.source_event_id, bar.close_time, DecisionState.NOT_ADMITTED,
                 None, None,
@@ -438,13 +464,13 @@ def evaluate_strategy(
                 # see that, or a "keep previous" rule would re-buy at once.
                 previous = _ZERO
                 continue
-        target = _check_target(spec.target_exposure(admitted.bars, previous), previous)
+        target = _check_target(spec.target_exposure(admitted_bars, previous), previous)
         side: IntentSide | None = None
         if target is not None and sizing is not None:
             intent = _equity_intent(bar, target, cash, held, costs, sizing)
             if intent is not None and risk is not None:
                 intent = _risk_gate(
-                    risk, intent, admitted.bars, bar, held, stop_price, entry_price,
+                    risk, intent, admitted_bars, bar, held, stop_price, entry_price,
                     equity, peak, month_start, decisions,
                     (day_start, day_realized, day_entries) if daily else None,
                 )

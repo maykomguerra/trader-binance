@@ -15,7 +15,7 @@ from enum import Enum
 from .market import Candle, SpotSymbol, _utc
 
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
-_MAX_SLOTS = 10_000
+_MAX_SLOTS = 300_000  # TB-009-E: 15m over 2018-2024 (~245k); was 10,000
 
 
 class SlotStatus(str, Enum):

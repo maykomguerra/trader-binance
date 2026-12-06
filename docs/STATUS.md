@@ -40,9 +40,10 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-009-A | Meta e stop do dia no motor de risco (pausa e trava de novas entradas, limite de entradas/dia) + diário encadeado de cada dia, inclusive sem operação, com motivo | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-A-DAILY-LIMITS-AND-JOURNAL.md) |
 | TB-009-B/C | Motor de confluência: pivôs confirmados, Dow, Fibonacci, regime Tharp G1 + DMI G3 (calibração recusa 2025), votos (Dow, SMA, Impulse, DMI), setups (pullback Fibonacci, rompimento, placebo), calendário de eventos, `DecisionRecord` encadeado, estudo de evento contra nulo aleatório | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-BC-CONFLUENCE-ENGINE.md) |
 | TB-009-D | Pré-registro P5: 12 variantes × 4 tempos gráficos, controles e 11 portões | DOCUMENTED (D-023 aprovada pelo Owner) | [pré-registro](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) |
+| TB-009-E (engenharia) | Avaliador rápido e exato, limites para 15m/1h/4h, leitor tolerante a falhas da corretora, CLI dos portões 1–3 (setup sozinho, Fibonacci × placebo, regime) | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-E-DATA-AND-SETUP-GATES.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 374 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 380 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 

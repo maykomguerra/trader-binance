@@ -78,6 +78,15 @@ Só depois dos 11 portões a variante vira candidata a **paper trading**, que de
 2. CLI de estudo de evento e de calibração de regime sobre os arquivos coletados.
 3. Coleta 15m/1h/4h pela CLI existente.
 
+## 7.1 Adendo operacional (fixado antes de qualquer dado, TB-009-E)
+
+Detalhes que o texto acima não fixava, decididos no código (`tb009_research.py`) antes de ler preços reais:
+
+- **Estudo de evento (portão 1):** sinais só a partir de 2020-01-01; barras anteriores servem só de aquecimento. Saída na primeira de: invalidação, alvo ou **10 dias corridos** (960 barras de 15m, 240 de 1h, 60 de 4h, 10 de 1d). Stop antes do alvo quando a mesma barra toca os dois. Eventos sem sobreposição. BTC e ETH somados.
+- **Falhas da corretora:** meses com velas faltando são aceitos e as faltas são contadas, nunca preenchidas; o histórico é dividido em trechos contínuos e nenhum sinal ou operação atravessa uma falha.
+- **Portão 3 (regime):** retorno dos 20 dias seguintes, média em UP maior que em DOWN em pelo menos 2 de 3 subperíodos (2020–21, 2022, 2023–24), duração mediana do regime ≥ 5 barras, por símbolo.
+- Cada setup × tempo gráfico entra no ledger (12 registros, placebo incluído como controle).
+
 ## 8. Avisos que acompanham todo resultado
 
 `UNVERIFIED_SIDECAR_ORIGIN`, `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`, `IDEALIZED_NEXT_OPEN_FILLS`, `SEGMENTS_RESET_CASH_NOT_COMPOUNDED`, `NOT_A_PROFITABILITY_CLAIM`, `NO_TRADING_AUTHORIZATION`.
