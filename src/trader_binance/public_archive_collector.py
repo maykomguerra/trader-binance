@@ -28,6 +28,7 @@ from .binance_spot_archive import (
     _INTERVALS, _MAX_ZIP_BYTES, _period_bounds, convert_binance_spot_zip,
 )
 from .multi_archive_spot import LocalArchivePair
+from .kline_archive import parse_kline_archive
 from .xs_data import parse_daily_archive_detailed
 
 ARCHIVE_HOST = "data.binance.vision"
@@ -200,11 +201,16 @@ def _write_new(path: Path, data: bytes) -> None:
 
 def _validated_candles(
     zip_path: Path, checksum_path: Path, *, base_asset: str, quote_asset: str,
-    obtained_at_utc: str, partial_daily_ok: bool,
+    obtained_at_utc: str, partial_daily_ok: bool, gap_tolerant: bool = False,
 ) -> tuple[str, int]:
     """(zip SHA-256, candles) after the TB-005-G gate, or the TB-006-F gate
     for daily archives that may cover only part of the month (listing,
     delisting or exchange gaps)."""
+    if gap_tolerant:
+        # TB-009-E: missing slots allowed and counted, anomalies dropped.
+        parsed = parse_kline_archive(zip_path, checksum_path,
+                                     base_asset=base_asset, quote_asset=quote_asset)
+        return parsed.zip_sha256, len(parsed.candles)
     if partial_daily_ok:
         # Anomalous candles (truncated, zero volume, bad OHLC) are dropped by the reader
         # (counted in `dropped_candles` of the receipt).
@@ -219,7 +225,7 @@ def _validated_candles(
 
 def _reverify_existing(
     item: PlannedArchive, root: Path, *, base_asset: str, quote_asset: str,
-    partial_daily_ok: bool = False,
+    partial_daily_ok: bool = False, gap_tolerant: bool = False,
 ) -> CollectedArchive:
     zip_path, checksum_path = root / item.zip_name, root / item.checksum_name
     receipt_path = root / item.receipt_name
@@ -231,6 +237,7 @@ def _reverify_existing(
     digest, candles = _validated_candles(
         zip_path, checksum_path, base_asset=base_asset, quote_asset=quote_asset,
         obtained_at_utc=receipt["downloaded_at_utc"], partial_daily_ok=partial_daily_ok,
+        gap_tolerant=gap_tolerant,
     )
     if (receipt.get("schema") != RECEIPT_SCHEMA
         or receipt.get("zip_sha256") != digest
@@ -252,6 +259,7 @@ def collect_spot_klines(
     clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
     progress: Callable[[CollectedArchive], None] | None = None,
     partial_daily_ok: bool = False,
+    gap_tolerant: bool = False,
 ) -> tuple[CollectedArchive, ...]:
     """Download (or resume) each planned archive; stop at the first failure.
 
@@ -263,6 +271,8 @@ def collect_spot_klines(
     if partial_daily_ok and any(x.interval != "1d" or x.granularity != "monthly"
                                 for x in planned):
         raise ValueError("partial_daily_ok applies only to 1d monthly archives")
+    if gap_tolerant and (partial_daily_ok or any(x.granularity != "monthly" for x in planned)):
+        raise ValueError("gap_tolerant applies only to monthly archives, alone")
     if not isinstance(planned, tuple) or not planned:
         raise ValueError("planned archives required")
     if not all(isinstance(x, PlannedArchive) for x in planned):
@@ -281,7 +291,7 @@ def collect_spot_klines(
         if final_zip.exists() or final_sum.exists() or final_receipt.exists():
             result = _reverify_existing(
                 item, root, base_asset=base_asset, quote_asset=quote_asset,
-                partial_daily_ok=partial_daily_ok,
+                partial_daily_ok=partial_daily_ok, gap_tolerant=gap_tolerant,
             )
         else:
             sidecar = _checked_fetch(fetch, item.checksum_url, _CHECKSUM_LIMIT)
@@ -302,7 +312,7 @@ def collect_spot_klines(
                 _, candles = _validated_candles(
                     stage_zip, stage_sum, base_asset=base_asset,
                     quote_asset=quote_asset, obtained_at_utc=stamp,
-                    partial_daily_ok=partial_daily_ok,
+                    partial_daily_ok=partial_daily_ok, gap_tolerant=gap_tolerant,
                 )
                 receipt = {
                     "schema": RECEIPT_SCHEMA,
@@ -319,6 +329,11 @@ def collect_spot_klines(
                     "origin_authenticity": "UNSIGNED_SAME_HOST_SIDECAR",
                     "availability_model": "ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED",
                 }
+                if gap_tolerant:
+                    parsed = parse_kline_archive(stage_zip, stage_sum, base_asset=base_asset,
+                                                 quote_asset=quote_asset)
+                    receipt["dropped_candles"] = parsed.dropped
+                    receipt["missing_slots"] = parsed.missing_slots
                 if partial_daily_ok:
                     receipt["dropped_candles"] = (
                         parse_daily_archive_detailed(stage_zip, stage_sum)[1])

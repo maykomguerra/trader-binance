@@ -30,7 +30,7 @@ from .strategy_plugin import (
 )
 
 _MAX_SEGMENTS = 120
-_MAX_TOTAL_SLOTS = 10_000
+_MAX_TOTAL_SLOTS = 300_000  # TB-009-E; was 10,000
 _MAX_VARIANTS = 24
 _PRECISION = 34
 _SECONDS_PER_YEAR = 31_557_600
@@ -54,10 +54,10 @@ class SegmentPlan:
                 raise ValueError(f"{name} must be integer >= {low}")
         if self.segments > _MAX_SEGMENTS:
             raise ValueError("too many segments for the offline budget")
-        if self.segment_slots > 512 or self.context_slots > 512:
-            raise ValueError("segment and context are capped at 512 slots each")
+        if self.segment_slots > 10_000 or self.context_slots > 512:
+            raise ValueError("segment is capped at 10,000 slots and context at 512")
         if self.expected_slots > _MAX_TOTAL_SLOTS:
-            raise ValueError("study exceeds the 10,000-slot replay budget")
+            raise ValueError("study exceeds the 300,000-slot replay budget")
         if not isinstance(self.costs, CostAssumptions):
             raise ValueError("costs must be CostAssumptions")
         if (not isinstance(self.stress_cases, tuple)
