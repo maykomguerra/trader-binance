@@ -33,6 +33,9 @@ class Panel:
     funding_ms: tuple[np.ndarray, ...]  # per symbol, int64 available times
     funding_rate: tuple[np.ndarray, ...]
     dataset_sha256: str
+    # bool (T, S): the hour's close stamp is after the hour (available_ms >
+    # open + 1 h), so a decision at the end of that hour cannot use it.
+    late: np.ndarray | None = None
 
     def col(self, symbol: str) -> int:
         return self.symbols.index(symbol)
@@ -57,28 +60,32 @@ def _digest(paths: list[Path]) -> str:
     return h.hexdigest()
 
 
-def _load_symbol_hours(data_dir: Path, symbol: str) -> tuple[np.ndarray, np.ndarray, str]:
+def _load_symbol_hours(data_dir: Path, symbol: str
+                       ) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
     folder = data_dir / "spot_1h" / symbol
     items = _zip_items(folder, "spot_1h", symbol)
     digest = _digest([z for _, z, _ in items])
-    cache = folder / f".tb010b-{digest[:16]}.npz"
+    cache = folder / f".tb011a-{digest[:16]}.npz"
     if cache.is_file():
         stored = np.load(cache)
-        return stored["open_ms"], stored["values"], digest
+        return stored["open_ms"], stored["values"], stored["late"], digest
     open_ms: list[int] = []
+    late: list[bool] = []
     rows: list[tuple[float, ...]] = []
     for item, z, s in items:
         bars, _ = parse_hourly(item, z, s)
         for b in bars:
             open_ms.append(b.open_ms)
+            late.append(b.available_ms > b.open_ms + HOUR_MS)
             rows.append((float(b.open), float(b.high), float(b.low), float(b.close),
                          float(b.quote_volume), float(b.taker_buy_quote), float(b.trades)))
     ms = np.asarray(open_ms, dtype=np.int64)
     values = np.asarray(rows, dtype=np.float64).reshape(-1, len(FIELDS))
     if ms.size and np.any(np.diff(ms) <= 0):
         raise ValueError(f"{symbol}: hours overlap or out of order across files")
-    np.savez(cache, open_ms=ms, values=values)
-    return ms, values, digest
+    flags = np.asarray(late, dtype=bool)
+    np.savez(cache, open_ms=ms, values=values, late=flags)
+    return ms, values, flags, digest
 
 
 def _load_funding(data_dir: Path, symbol: str) -> tuple[np.ndarray, np.ndarray, str]:
@@ -104,30 +111,32 @@ def load_panel(data_dir: Path, symbols: list[str] | None = None,
     loaded = {}
     digests = []
     for s in names:
-        ms, values, d = _load_symbol_hours(data_dir, s)
+        ms, values, late, d = _load_symbol_hours(data_dir, s)
         if ms.size:
-            loaded[s] = (ms, values)
+            loaded[s] = (ms, values, late)
             digests.append(f"spot_1h {s} {d}")
     if not loaded:
         raise ValueError("no hourly data found")
-    first = min(int(ms[0]) for ms, _ in loaded.values())
-    last = max(int(ms[-1]) for ms, _ in loaded.values())
+    first = min(int(v[0][0]) for v in loaded.values())
+    last = max(int(v[0][-1]) for v in loaded.values())
     if start_ms is not None:
         first = max(first, start_ms - start_ms % HOUR_MS)
     grid = np.arange(first, last + HOUR_MS, HOUR_MS, dtype=np.int64)
     syms = tuple(sorted(loaded))
     data = {f: np.full((grid.size, len(syms)), np.nan) for f in FIELDS}
+    late_grid = np.zeros((grid.size, len(syms)), dtype=bool)
     f_ms, f_rate = [], []
     for j, s in enumerate(syms):
-        ms, values = loaded[s]
+        ms, values, late = loaded[s]
         keep = ms >= first
         idx = (ms[keep] - first) // HOUR_MS
         for k, f in enumerate(FIELDS):
             data[f][idx, j] = values[keep, k]
+        late_grid[idx, j] = late[keep]
         fm, fr, fd = _load_funding(data_dir, s)
         f_ms.append(fm)
         f_rate.append(fr)
         if fd:
             digests.append(f"um_funding {s} {fd}")
     dataset = hashlib.sha256("\n".join(sorted(digests)).encode()).hexdigest()
-    return Panel(syms, grid, data, tuple(f_ms), tuple(f_rate), dataset)
+    return Panel(syms, grid, data, tuple(f_ms), tuple(f_rate), dataset, late_grid)

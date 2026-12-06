@@ -5,6 +5,16 @@ uses only rows ``<= t`` of the panel and funding records whose
 ``available_ms <= grid_ms[t] + 1 h``. Entry is at the OPEN of hour t+1 and
 exit at the OPEN of hour t+1+h. The leakage test changes every value after
 t and checks that the features at t do not move.
+
+TB-010-F fixes (D-035), no parameter changed:
+- a 1 h return exists only between two OBSERVED consecutive closes; a hole
+  is missing data, not zero returns followed by a multi-hour jump counted as
+  one hour; ``ret_k`` needs an observed close at t-k;
+- the decision set (``eligible``) uses only information known at t; whether
+  the next hour has a price (``executable``) is an execution fact: a pick
+  without an entry price stays in cash and never enters the training target;
+- a candle whose close stamp is after the hour (``Panel.late``, from
+  ``available_ms``) is not known at the decision taken at that hour's end.
 """
 from __future__ import annotations
 
@@ -29,12 +39,13 @@ MARKET_FEATURES = ("btc_ret_24h", "btc_ret_168h", "btc_vol_168h", "hour_sin", "h
 @dataclass(frozen=True)
 class Dataset:
     times: np.ndarray        # decision hour indexes t (into panel.grid_ms)
-    eligible: np.ndarray     # bool (D, S)
+    eligible: np.ndarray     # bool (D, S): decision set, known at t
     X: np.ndarray            # float (D, S, F): ranked symbol features + raw market features
     entry: np.ndarray        # float (D, S): open of t+1
     gross: np.ndarray        # float (D, S): simple return entry -> exit (NaN if not eligible)
     feature_names: tuple[str, ...]
     horizon: int
+    executable: np.ndarray | None = None  # bool (D, S): entry price exists at t+1
 
 
 def _ffill(a: np.ndarray) -> np.ndarray:
@@ -42,6 +53,12 @@ def _ffill(a: np.ndarray) -> np.ndarray:
     idx = np.where(~np.isnan(a), np.arange(a.shape[0])[:, None], 0)
     np.maximum.accumulate(idx, axis=0, out=idx)
     return a[idx, np.arange(a.shape[1])[None, :]]
+
+
+def hourly_log_returns(close: np.ndarray) -> np.ndarray:
+    """1 h log returns; NaN unless both closes t-1 and t were observed."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        return np.diff(np.log(close), axis=0, prepend=np.nan)
 
 
 def _rolling_sum(a: np.ndarray, w: int) -> np.ndarray:
@@ -112,15 +129,16 @@ def build_dataset(panel: Panel, horizon: int, *, step: int | None = None,
     """Decision hours every ``step`` (default = horizon) hours, UTC-aligned.
 
     Eligible at t: >= 90% of the last 720 hours present, among the top-N by
-    trailing 720 h quote volume, and an entry price at t+1.
+    trailing 720 h quote volume, and a close at t. Executable: an entry price
+    at t+1 (checked at execution, never used for the decision).
     """
     step = step or horizon
     d = panel.data
     close = d["close"]
     T, S = close.shape
     logc = np.log(_ffill(close))
-    r1 = np.diff(logc, axis=0, prepend=np.nan)
     present = ~np.isnan(close)
+    r1 = hourly_log_returns(close)  # NaN across holes
     cover = _rolling_sum(present.astype(float), ELIGIBILITY_WINDOW) / ELIGIBILITY_WINDOW
     qv = np.nan_to_num(d["quote_volume"])
     qv720 = _rolling_sum(qv, ELIGIBILITY_WINDOW)
@@ -140,7 +158,7 @@ def build_dataset(panel: Panel, horizon: int, *, step: int | None = None,
     def lag(a, k):
         out = np.full((t.size, S), np.nan)
         ok = t - k >= 0
-        out[ok] = a[t[ok]] - a[t[ok] - k]
+        out[ok] = np.where(present[t[ok] - k], a[t[ok]] - a[t[ok] - k], np.nan)
         return out
 
     with np.errstate(invalid="ignore", divide="ignore"):
@@ -158,8 +176,10 @@ def build_dataset(panel: Panel, horizon: int, *, step: int | None = None,
     entry = d["open"][t + 1]
     liquid_rank = np.argsort(np.argsort(-np.where(cover[t] >= MIN_COVERAGE, qv720[t], -1.0),
                                         axis=1, kind="stable"), axis=1, kind="stable")
-    eligible = (cover[t] >= MIN_COVERAGE) & (liquid_rank < top_n) & ~np.isnan(entry) \
-        & ~np.isnan(close[t])
+    eligible = (cover[t] >= MIN_COVERAGE) & (liquid_rank < top_n) & ~np.isnan(close[t])
+    if panel.late is not None:  # close stamped after the decision instant
+        eligible &= ~panel.late[t]
+    executable = eligible & ~np.isnan(entry)
 
     X = np.zeros((t.size, S, len(SYMBOL_FEATURES) + len(MARKET_FEATURES)))
     for k, name in enumerate(SYMBOL_FEATURES):
@@ -188,5 +208,6 @@ def build_dataset(panel: Panel, horizon: int, *, step: int | None = None,
         at_close = close[t + horizon] / entry - 1.0
     gross = np.where(~np.isnan(exit_open), normal,
                      np.where(~np.isnan(at_close), at_close, forced))
-    gross[~eligible] = np.nan
-    return Dataset(t, eligible, X, entry, gross, SYMBOL_FEATURES + MARKET_FEATURES, horizon)
+    gross[~executable] = np.nan
+    return Dataset(t, eligible, X, entry, gross, SYMBOL_FEATURES + MARKET_FEATURES, horizon,
+                   executable)
