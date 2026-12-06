@@ -71,6 +71,24 @@ class KlineArchiveTests(unittest.TestCase):
         self.assertTrue(all(a.close_time == b.open_time for r in runs for a, b in zip(r, r[1:])))
         self.assertEqual(len(as_receipts(m.candles)), len(m.candles))
 
+    def test_zero_trade_row_with_close_before_open_is_dropped(self):
+        # BTCUSDT-15m-2020-12 pattern: 2020-12-21 14:00, O=H=L=C, volume 0,
+        # trades 0, close_time 1608558440521 < open_time 1608559200000.
+        step = 900_000
+        rows, start = month_rows(2020, 12, step=step)
+        i = (1608559200000 - start) // step
+        rows[i] = "1608559200000,22646.53,22646.53,22646.53,22646.53,0,1608558440521,0,0,0,0,0"
+        with tempfile.TemporaryDirectory() as d:
+            z, s = write(d, "BTCUSDT-15m-2020-12.zip", rows)
+            m = parse_kline_archive(z, s, base_asset="BTC", quote_asset="USDT")
+            self.assertEqual(m.dropped, {"ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN": 1})
+            self.assertEqual(m.missing_slots, 1)
+            # same timestamps WITH trades remain an integrity failure
+            rows[i] = "1608559200000,10,11,9,10,5,1608558440521,50,3,1,10,0"
+            z, s = write(d, "BTCUSDT-15m-2020-12.zip", rows)
+            with self.assertRaises(ValueError):
+                parse_kline_archive(z, s, base_asset="BTC", quote_asset="USDT")
+
     def test_integrity_and_seal_refused(self):
         rows, start = month_rows(2019, 2)
         with tempfile.TemporaryDirectory() as d:

@@ -47,6 +47,31 @@ def _uint(value: str, label: str) -> int:
     return int(value)
 
 
+# TB-009-E data-quality rule, added after BTCUSDT-15m-2020-12 (row of
+# 2020-12-21 14:00 UTC, exchange maintenance): a row on the interval grid,
+# strictly after the previous row and inside the month, with close time
+# BEFORE its open time, zero base and quote volume and zero trades, carries
+# no traded price. It is dropped and counted, like a missing slot. Decided
+# from the row's format only (no return was looked at). Any other timestamp
+# defect still refuses the archive.
+MAINTENANCE_GHOST = "ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN"
+
+
+def _maintenance_ghost(values: list[str], opening: int, closing: int, step_ms: int,
+                       previous: int, first: datetime, end: datetime) -> bool:
+    if opening % step_ms or closing >= opening or opening <= previous:
+        return False
+    if not first <= _EPOCH + timedelta(milliseconds=opening) < end:
+        return False
+    try:
+        zero = (_number(values[5], "base_volume", positive=False) == 0
+                and _number(values[7], "quote_volume", positive=False) == 0
+                and _uint(values[8], "trades") == 0)
+    except (ValueError, OverflowError):
+        return False
+    return zero
+
+
 @dataclass(frozen=True, slots=True)
 class MonthlyKlines:
     symbol: str
@@ -80,7 +105,7 @@ def parse_kline_archive(
     end = first + timedelta(days=calendar.monthrange(year, mon)[1])
     expected = int((end - first) / step)
     candles: list[Candle] = []
-    dropped = {name: 0 for name in ANOMALIES}
+    dropped = {name: 0 for name in ANOMALIES + (MAINTENANCE_GHOST,)}
     previous, rows, truncated_seen = -1, 0, False
     try:
         for values in csv.reader(io.StringIO(_decode(member), newline=""), strict=True):
@@ -90,6 +115,9 @@ def parse_kline_archive(
             try:
                 opening = _uint(values[0], "open time")
                 closing = _uint(values[6], "close time")
+                if _maintenance_ghost(values, opening, closing, step_ms, previous, first, end):
+                    dropped[MAINTENANCE_GHOST] += 1
+                    continue
                 if opening % step_ms or not opening < closing <= opening + step_ms - 1:
                     raise ValueError("timestamps not on the interval grid or not in milliseconds")
                 if opening <= previous:
