@@ -1,0 +1,210 @@
+{
+  "config": {
+    "buffer": 10,
+    "top_k": 5,
+    "vol_target": 0.6
+  },
+  "dataset_sha256": "af34de6fc2c41f7d9f63081e27913816bac6c9a5793d12251bc4ba23f76f59e3",
+  "family": "tb010_d2_gp_rules",
+  "gp": {
+    "generations": 30,
+    "max_depth": 4,
+    "penalty": 0.02,
+    "population": 200,
+    "seed": 20261206,
+    "tournament": 5
+  },
+  "n_total": 61,
+  "pbo": 0.18492618492618493,
+  "rules_evaluated_in_search": 3394,
+  "shortlist": [
+    {
+      "nodes": 9,
+      "rule": "((ret_72h - ret_4h) - (min(vol_ratio, funding_last) - dist_high_168h))",
+      "search_sharpe_penalized": 2.5744026385202647,
+      "select_sharpe": -0.33848477715249825
+    },
+    {
+      "nodes": 7,
+      "rule": "min(dist_high_168h, min((dist_high_168h - funding_7d), ret_168h))",
+      "search_sharpe_penalized": 2.428139287356722,
+      "select_sharpe": -0.46048502631667976
+    },
+    {
+      "nodes": 9,
+      "rule": "(((ret_168h - funding_7d) - ret_4h) - (funding_last - ret_168h))",
+      "search_sharpe_penalized": 2.342497749726633,
+      "select_sharpe": -0.4661934464141076
+    },
+    {
+      "nodes": 11,
+      "rule": "((min(ret_72h, ret_168h) - funding_7d) + ((0.5 - ret_1h) + ret_72h))",
+      "search_sharpe_penalized": 2.3299039283823455,
+      "select_sharpe": -0.47926056678873746
+    },
+    {
+      "nodes": 11,
+      "rule": "((min(dist_high_168h, ret_168h) - ret_4h) - (funding_last - min(taker_24h, ret_168h)))",
+      "search_sharpe_penalized": 2.288238127834627,
+      "select_sharpe": -0.4905528397283574
+    },
+    {
+      "nodes": 11,
+      "rule": "((min(ret_72h, ret_168h) - funding_7d) + ((dist_high_168h - ret_1h) + taker_168h))",
+      "search_sharpe_penalized": 2.2261538291799563,
+      "select_sharpe": -0.16086577543202912
+    },
+    {
+      "nodes": 5,
+      "rule": "((dist_high_168h - ret_4h) - funding_7d)",
+      "search_sharpe_penalized": 2.1965232889035207,
+      "select_sharpe": -0.7333474770316522
+    },
+    {
+      "nodes": 8,
+      "rule": "-(((ret_4h - ret_168h) - min(dist_high_168h, ret_72h)))",
+      "search_sharpe_penalized": 2.172564477586687,
+      "select_sharpe": -0.507155381086083
+    },
+    {
+      "nodes": 9,
+      "rule": "((ret_72h - ret_4h) - (min(dist_high_168h, vol_24h) - dist_high_168h))",
+      "search_sharpe_penalized": 2.16511005133331,
+      "select_sharpe": -0.24074721403663674
+    },
+    {
+      "nodes": 7,
+      "rule": "((dist_high_168h - (funding_last * qv_z)) - funding_7d)",
+      "search_sharpe_penalized": 2.1597347879762765,
+      "select_sharpe": -0.5559043065171664
+    },
+    {
+      "nodes": 6,
+      "rule": "-((funding_last - min(dist_high_168h, qv_z)))",
+      "search_sharpe_penalized": 2.1530775474820802,
+      "select_sharpe": -1.1936195350631003
+    },
+    {
+      "nodes": 5,
+      "rule": "((ret_168h - ret_1h) - funding_7d)",
+      "search_sharpe_penalized": 2.1415474612424785,
+      "select_sharpe": -0.7577572416038626
+    },
+    {
+      "nodes": 9,
+      "rule": "((ret_72h - ret_4h) - (min(ret_1h, vol_ratio) - dist_high_168h))",
+      "search_sharpe_penalized": 2.0942677750141967,
+      "select_sharpe": -0.048758743456125554
+    },
+    {
+      "nodes": 6,
+      "rule": "((dist_high_168h - ret_4h) - -(taker_24h))",
+      "search_sharpe_penalized": 2.0617027023780103,
+      "select_sharpe": -0.911052262846416
+    },
+    {
+      "nodes": 11,
+      "rule": "((ret_72h - max(dist_high_168h, hour_sin)) - (min(funding_7d, vol_ratio) - dist_high_168h))",
+      "search_sharpe_penalized": 2.0568852379215503,
+      "select_sharpe": -0.459579146754961
+    },
+    {
+      "nodes": 13,
+      "rule": "(max((ret_168h + 1), funding_7d) * ((ret_168h * 1) + (ret_72h - vol_168h)))",
+      "search_sharpe_penalized": 2.0256420571297813,
+      "select_sharpe": 0.14376321684310553
+    },
+    {
+      "nodes": 9,
+      "rule": "(dist_high_168h + ((taker_24h + taker_24h) * max(taker_24h, 0.5)))",
+      "search_sharpe_penalized": 2.0049251199443714,
+      "select_sharpe": -0.5230846150205554
+    },
+    {
+      "nodes": 9,
+      "rule": "min(dist_high_168h, min((ret_72h + vol_ratio), (1 * vol_168h)))",
+      "search_sharpe_penalized": 2.00134758141545,
+      "select_sharpe": -1.6023237167908355
+    },
+    {
+      "nodes": 7,
+      "rule": "(ret_168h - (funding_last - min(ret_24h, ret_168h)))",
+      "search_sharpe_penalized": 1.992801659317021,
+      "select_sharpe": -0.7053953895447822
+    },
+    {
+      "nodes": 11,
+      "rule": "((ret_72h - ret_4h) - (max(-0.5, vol_24h) - min(dist_high_168h, ret_168h)))",
+      "search_sharpe_penalized": 1.986526227230452,
+      "select_sharpe": -0.3082359173174512
+    }
+  ],
+  "study": "TB-010-E",
+  "variants": [
+    {
+      "adverse": {
+        "sharpe": 0.36502475733870265,
+        "total_return": 0.08222908920523486
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.26151364947641076,
+          "sharpe": 2.005541270074073,
+          "total_return": 4.575758457646278
+        },
+        "by_year": {
+          "2023": {
+            "btc": 1.7008037173180925,
+            "strategy": 0.4098976789097375
+          },
+          "2024": {
+            "btc": 1.0644811845797646,
+            "strategy": 0.36444405918656964
+          }
+        },
+        "gross_sharpe": 1.1438589115255064,
+        "mean_exposure": 0.8725777865073457,
+        "mean_turnover": 0.39425341914416945,
+        "null_p_value": 0.07492507492507493,
+        "null_sharpe_p95": 1.202355453666161,
+        "periods": 729,
+        "strategy": {
+          "max_drawdown": 0.5321962195957598,
+          "sharpe": 0.8404938253077453,
+          "total_return": 0.923726512049319
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.6114125373875312,
+          "sharpe": 0.7623057547878984,
+          "total_return": 0.7845603306723341
+        }
+      },
+      "deflated_sharpe": 0.7803161919064747,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": true,
+        "5_beats_random_null": false,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "nodes": 13,
+      "rule": "(max((ret_168h + 1), funding_7d) * ((ret_168h * 1) + (ret_72h - vol_168h)))",
+      "search_sharpe_penalized": 2.0256420571297813,
+      "select_sharpe": 0.14376321684310553,
+      "severe": {
+        "sharpe": -0.5838565332085125,
+        "total_return": -0.6582862365417461
+      },
+      "trades": 729,
+      "variant_id": "gp_93dda6d726",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "PEPEUSDT",
+        "total_return": 0.5712984834943091
+      }
+    }
+  ]
+}
