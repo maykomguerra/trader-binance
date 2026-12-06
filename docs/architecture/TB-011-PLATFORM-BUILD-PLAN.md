@@ -45,6 +45,7 @@ Cada seta é um contrato explícito, e nenhum caminho chega à corretora simulad
 - **Tamanho:** pequeno, só `research/`. Pode ser adiada sem bloquear B–E, porque a plataforma (`src/`) não usa `research/tb010/`.
 
 ### TB-011-B — Estado financeiro (ledger contábil)
+- **Estado:** IMPLEMENTED ([doc](../implementation/TB-011-B-FINANCIAL-LEDGER.md)); P4 reproduzido exatamente em dados sintéticos e nos dados reais.
 - **Objetivo:** uma única fonte de verdade de caixa, posições e resultado, em `Decimal`.
 - **Mudanças:** módulo `src/trader_binance/ledger.py` com eventos append-only encadeados por SHA-256: `VIRTUAL_DEPOSIT` (só no início), `FILL`, `FEE`, `MARK`. Saldo por ativo (USDT + moedas), preço médio, PnL realizado e não realizado, pico e patrimônio no início do dia e do mês. `to_account_snapshot()` produz o `AccountSnapshot` do motor de risco. Estado reconstruído só pela releitura do arquivo.
 - **Invariantes testados:** nenhum saldo negativo; conservação (caixa + valor das posições + taxas pagas = depósito + PnL); reconstrução idêntica após reabrir; cadeia adulterada é recusada; nenhum evento de saque ou depósito depois do início.
