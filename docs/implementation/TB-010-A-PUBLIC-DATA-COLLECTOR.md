@@ -21,3 +21,8 @@ Reuso: verificação de ZIP/CHECKSUM, gravação atômica e bloqueio de pasta te
 - `ASSUMED_AT_TIMESTAMP_NOT_OBSERVED`: o momento em que cada dado ficou público é presumido pelo carimbo de tempo.
 - Funding e métricas são só informação para decisões Spot. Nada é negociado em futuros (D-001).
 - Ainda não existe a base de features nem o avaliador (TB-010-B).
+
+## Correção após a primeira coleta real (2026-12-06)
+
+- `AAVEUSDT-1h-2020-12` foi recusado pela linha de manutenção da corretora de 2020-12-21 (zero negócios, `close_time` antes do `open_time`). O leitor 1h passa a descartar e contar essa linha como `ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN`, a mesma regra do TB-009-E. A regra foi decidida só pelo formato da linha, sem olhar retorno. Qualquer outro defeito de horário continua recusando o arquivo.
+- A CLI passa a tratar queda de conexão (`WinError 10054`) como erro que pode ser repetido, com até 5 tentativas.
