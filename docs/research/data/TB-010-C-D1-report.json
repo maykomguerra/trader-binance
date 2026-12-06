@@ -1,0 +1,922 @@
+{
+  "dataset_sha256": "af34de6fc2c41f7d9f63081e27913816bac6c9a5793d12251bc4ba23f76f59e3",
+  "family": "tb010_d1_ridge_xs",
+  "n_total": 52,
+  "pbo": 0.541958041958042,
+  "study": "TB-010-C",
+  "symbols": 322,
+  "variants": [
+    {
+      "adverse": {
+        "sharpe": -10.032612411405555,
+        "total_return": -1.0
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7726061924914973,
+          "sharpe": 0.9968698359762405,
+          "total_return": 7.350713644674636
+        },
+        "by_year": {
+          "2020": {
+            "btc": 1.84070964197686,
+            "strategy": -0.7862058872798736
+          },
+          "2021": {
+            "btc": 0.45816823822911434,
+            "strategy": -0.8696196877045309
+          },
+          "2022": {
+            "btc": -0.6468296021571678,
+            "strategy": -0.9994548996795691
+          },
+          "2023": {
+            "btc": 1.752233363727108,
+            "strategy": -0.9821232125973497
+          },
+          "2024": {
+            "btc": 1.0740516246064598,
+            "strategy": -0.9963841873077296
+          }
+        },
+        "gross_sharpe": 1.7529929246582752,
+        "mean_exposure": 1.0,
+        "mean_turnover": 1.6803702994197325,
+        "null_p_value": 0.000999000999000999,
+        "null_sharpe_p95": 0.8124369156518393,
+        "periods": 10768,
+        "strategy": {
+          "max_drawdown": 0.9999999993130517,
+          "sharpe": -3.306087537675617,
+          "total_return": -0.999999999017846
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9412813327793779,
+          "sharpe": 0.4483382556246843,
+          "total_return": -0.11083007801752731
+        }
+      },
+      "btc_filter": false,
+      "deflated_sharpe": 2.4735387766540053e-127,
+      "gates": {
+        "1_positive_base_and_adverse": false,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": false
+      },
+      "horizon_h": 4,
+      "severe": {
+        "sharpe": -23.329971390202292,
+        "total_return": -1.0
+      },
+      "top_k": 3,
+      "trades": 10768,
+      "variant_id": "h4_k3_nofilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BANDUSDT",
+        "total_return": -0.9999999994459825
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": -8.738824877240154,
+        "total_return": -0.9999999999999936
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7726061924914973,
+          "sharpe": 0.9968698359762405,
+          "total_return": 7.350713644674636
+        },
+        "by_year": {
+          "2020": {
+            "btc": 1.84070964197686,
+            "strategy": -0.6621502435051854
+          },
+          "2021": {
+            "btc": 0.45816823822911434,
+            "strategy": -0.9125394054068258
+          },
+          "2022": {
+            "btc": -0.6468296021571678,
+            "strategy": -0.9552558716285786
+          },
+          "2023": {
+            "btc": 1.752233363727108,
+            "strategy": -0.9140703024106825
+          },
+          "2024": {
+            "btc": 1.0740516246064598,
+            "strategy": -0.9649196859566238
+          }
+        },
+        "gross_sharpe": 1.1270862741949492,
+        "mean_exposure": 0.5468982169390788,
+        "mean_turnover": 0.935902445935149,
+        "null_p_value": 0.000999000999000999,
+        "null_sharpe_p95": 0.7259086429254857,
+        "periods": 10768,
+        "strategy": {
+          "max_drawdown": 0.9999971598061722,
+          "sharpe": -3.1536951096528134,
+          "total_return": -0.999996014536427
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9412813327793779,
+          "sharpe": 0.4483382556246843,
+          "total_return": -0.11083007801752731
+        }
+      },
+      "btc_filter": true,
+      "deflated_sharpe": 1.5306505117799946e-117,
+      "gates": {
+        "1_positive_base_and_adverse": false,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": false
+      },
+      "horizon_h": 4,
+      "severe": {
+        "sharpe": -18.83525754017498,
+        "total_return": -1.0
+      },
+      "top_k": 3,
+      "trades": 6259,
+      "variant_id": "h4_k3_btcfilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BANDUSDT",
+        "total_return": -0.9999970227808573
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": -10.169434708671215,
+        "total_return": -1.0
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7726061924914973,
+          "sharpe": 0.9968698359762405,
+          "total_return": 7.350713644674636
+        },
+        "by_year": {
+          "2020": {
+            "btc": 1.84070964197686,
+            "strategy": -0.8460447786964798
+          },
+          "2021": {
+            "btc": 0.45816823822911434,
+            "strategy": -0.8601955543183322
+          },
+          "2022": {
+            "btc": -0.6468296021571678,
+            "strategy": -0.9988528436168669
+          },
+          "2023": {
+            "btc": 1.752233363727108,
+            "strategy": -0.9753994320483141
+          },
+          "2024": {
+            "btc": 1.0740516246064598,
+            "strategy": -0.9930719763179584
+          }
+        },
+        "gross_sharpe": 1.685782330904133,
+        "mean_exposure": 1.0,
+        "mean_turnover": 1.5520906949032225,
+        "null_p_value": 0.000999000999000999,
+        "null_sharpe_p95": 0.7726495474012351,
+        "periods": 10768,
+        "strategy": {
+          "max_drawdown": 0.9999999968028618,
+          "sharpe": -3.4023758861337714,
+          "total_return": -0.9999999957918373
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9412813327793779,
+          "sharpe": 0.4483382556246843,
+          "total_return": -0.11083007801752731
+        }
+      },
+      "btc_filter": false,
+      "deflated_sharpe": 6.443778265267398e-127,
+      "gates": {
+        "1_positive_base_and_adverse": false,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": false
+      },
+      "horizon_h": 4,
+      "severe": {
+        "sharpe": -23.560276134590094,
+        "total_return": -1.0
+      },
+      "top_k": 5,
+      "trades": 10768,
+      "variant_id": "h4_k5_nofilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BNBUSDT",
+        "total_return": -0.9999999961077168
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": -8.919541525652546,
+        "total_return": -0.9999999999999362
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7726061924914973,
+          "sharpe": 0.9968698359762405,
+          "total_return": 7.350713644674636
+        },
+        "by_year": {
+          "2020": {
+            "btc": 1.84070964197686,
+            "strategy": -0.7158896316335355
+          },
+          "2021": {
+            "btc": 0.45816823822911434,
+            "strategy": -0.8731918346705141
+          },
+          "2022": {
+            "btc": -0.6468296021571678,
+            "strategy": -0.9480444549142533
+          },
+          "2023": {
+            "btc": 1.752233363727108,
+            "strategy": -0.8887080075080278
+          },
+          "2024": {
+            "btc": 1.0740516246064598,
+            "strategy": -0.9533887173544431
+          }
+        },
+        "gross_sharpe": 1.1210773583212663,
+        "mean_exposure": 0.5468982169390788,
+        "mean_turnover": 0.8714888376884724,
+        "null_p_value": 0.000999000999000999,
+        "null_sharpe_p95": 0.6769665832822249,
+        "periods": 10768,
+        "strategy": {
+          "max_drawdown": 0.9999923488886222,
+          "sharpe": -3.238525740160451,
+          "total_return": -0.9999902899564063
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9412813327793779,
+          "sharpe": 0.4483382556246843,
+          "total_return": -0.11083007801752731
+        }
+      },
+      "btc_filter": true,
+      "deflated_sharpe": 5.792476620875089e-120,
+      "gates": {
+        "1_positive_base_and_adverse": false,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": false
+      },
+      "horizon_h": 4,
+      "severe": {
+        "sharpe": -19.158085819075986,
+        "total_return": -1.0
+      },
+      "top_k": 5,
+      "trades": 6259,
+      "variant_id": "h4_k5_btcfilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BNBUSDT",
+        "total_return": -0.9999913324583994
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": -0.26277460243893425,
+        "total_return": -0.9575520448668411
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925085545049,
+          "sharpe": 1.0495376953477484,
+          "total_return": 8.907636884184193
+        },
+        "by_year": {
+          "2020": {
+            "btc": 2.1318182192959942,
+            "strategy": 2.619065894535404
+          },
+          "2021": {
+            "btc": 0.6269994579243598,
+            "strategy": 3.2414069071925216
+          },
+          "2022": {
+            "btc": -0.6517970708254732,
+            "strategy": -0.7779371858504749
+          },
+          "2023": {
+            "btc": 1.7048474559747584,
+            "strategy": 1.8694525719965114
+          },
+          "2024": {
+            "btc": 1.0644811845797646,
+            "strategy": -0.585231646111879
+          }
+        },
+        "gross_sharpe": 1.5485540953531531,
+        "mean_exposure": 1.0,
+        "mean_turnover": 1.2670615057863552,
+        "null_p_value": 0.000999000999000999,
+        "null_sharpe_p95": 0.8797693613630717,
+        "periods": 1795,
+        "strategy": {
+          "max_drawdown": 0.8760652633876068,
+          "sharpe": 0.7718901664216886,
+          "total_return": 3.056831157971444
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9301658665595542,
+          "sharpe": 0.5577901879536256,
+          "total_return": 0.44601122134991433
+        }
+      },
+      "btc_filter": false,
+      "deflated_sharpe": 9.164265957220936e-08,
+      "gates": {
+        "1_positive_base_and_adverse": false,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": true
+      },
+      "horizon_h": 24,
+      "severe": {
+        "sharpe": -2.323455511335198,
+        "total_return": -0.9999955387992846
+      },
+      "top_k": 3,
+      "trades": 1795,
+      "variant_id": "h24_k3_nofilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BTCUSDT",
+        "total_return": 2.8140076780196694
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": -0.47966913514923015,
+        "total_return": -0.8970725106616662
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925085545049,
+          "sharpe": 1.0495376953477484,
+          "total_return": 8.907636884184193
+        },
+        "by_year": {
+          "2020": {
+            "btc": 2.1318182192959942,
+            "strategy": 0.9552155368334425
+          },
+          "2021": {
+            "btc": 0.6269994579243598,
+            "strategy": 0.8115961781634549
+          },
+          "2022": {
+            "btc": -0.6517970708254732,
+            "strategy": -0.561207979071271
+          },
+          "2023": {
+            "btc": 1.7048474559747584,
+            "strategy": 0.6242764360489161
+          },
+          "2024": {
+            "btc": 1.0644811845797646,
+            "strategy": -0.34270437384718544
+          }
+        },
+        "gross_sharpe": 1.1729832571378473,
+        "mean_exposure": 0.5420612813370473,
+        "mean_turnover": 0.7731522893140723,
+        "null_p_value": 0.000999000999000999,
+        "null_sharpe_p95": 0.7677059438891269,
+        "periods": 1795,
+        "strategy": {
+          "max_drawdown": 0.8165994201180318,
+          "sharpe": 0.46558036431981364,
+          "total_return": 0.6593402329546971
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9301658665595542,
+          "sharpe": 0.5577901879536256,
+          "total_return": 0.44601122134991433
+        }
+      },
+      "btc_filter": true,
+      "deflated_sharpe": 1.1500023075196767e-08,
+      "gates": {
+        "1_positive_base_and_adverse": false,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "horizon_h": 24,
+      "severe": {
+        "sharpe": -2.3562455932140516,
+        "total_return": -0.9996131859420508
+      },
+      "top_k": 3,
+      "trades": 1136,
+      "variant_id": "h24_k3_btcfilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BTCUSDT",
+        "total_return": 0.8274238629040291
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": -0.024845964557837465,
+        "total_return": -0.8528517654090894
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925085545049,
+          "sharpe": 1.0495376953477484,
+          "total_return": 8.907636884184193
+        },
+        "by_year": {
+          "2020": {
+            "btc": 2.1318182192959942,
+            "strategy": 1.6877525186999058
+          },
+          "2021": {
+            "btc": 0.6269994579243598,
+            "strategy": 7.252095827664482
+          },
+          "2022": {
+            "btc": -0.6517970708254732,
+            "strategy": -0.8068945745890197
+          },
+          "2023": {
+            "btc": 1.7048474559747584,
+            "strategy": 1.713379693314518
+          },
+          "2024": {
+            "btc": 1.0644811845797646,
+            "strategy": -0.3585124204951988
+          }
+        },
+        "gross_sharpe": 1.62507457991211,
+        "mean_exposure": 1.0,
+        "mean_turnover": 1.0925608553828665,
+        "null_p_value": 0.000999000999000999,
+        "null_sharpe_p95": 0.8325940278074863,
+        "periods": 1795,
+        "strategy": {
+          "max_drawdown": 0.8542118627436717,
+          "sharpe": 0.9184685572469826,
+          "total_return": 6.4549861034294
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9301658665595542,
+          "sharpe": 0.5577901879536256,
+          "total_return": 0.44601122134991433
+        }
+      },
+      "btc_filter": false,
+      "deflated_sharpe": 7.497490668009124e-07,
+      "gates": {
+        "1_positive_base_and_adverse": false,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": true
+      },
+      "horizon_h": 24,
+      "severe": {
+        "sharpe": -1.9115482801582477,
+        "total_return": -0.9999443577659466
+      },
+      "top_k": 5,
+      "trades": 1795,
+      "variant_id": "h24_k5_nofilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BNBUSDT",
+        "total_return": 3.7026583975669567
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": -0.2784340157868554,
+        "total_return": -0.7802718918810848
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925085545049,
+          "sharpe": 1.0495376953477484,
+          "total_return": 8.907636884184193
+        },
+        "by_year": {
+          "2020": {
+            "btc": 2.1318182192959942,
+            "strategy": 0.769056798912843
+          },
+          "2021": {
+            "btc": 0.6269994579243598,
+            "strategy": 2.0439685416532405
+          },
+          "2022": {
+            "btc": -0.6517970708254732,
+            "strategy": -0.6193199627701129
+          },
+          "2023": {
+            "btc": 1.7048474559747584,
+            "strategy": 0.7971482258363709
+          },
+          "2024": {
+            "btc": 1.0644811845797646,
+            "strategy": -0.2826925795446835
+          }
+        },
+        "gross_sharpe": 1.3122368781757952,
+        "mean_exposure": 0.5420612813370473,
+        "mean_turnover": 0.6925742245110291,
+        "null_p_value": 0.000999000999000999,
+        "null_sharpe_p95": 0.7250828642853991,
+        "periods": 1795,
+        "strategy": {
+          "max_drawdown": 0.7844597566213365,
+          "sharpe": 0.6322735709191998,
+          "total_return": 1.6425989737462037
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9301658665595542,
+          "sharpe": 0.5577901879536256,
+          "total_return": 0.44601122134991433
+        }
+      },
+      "btc_filter": true,
+      "deflated_sharpe": 1.1835618805073202e-07,
+      "gates": {
+        "1_positive_base_and_adverse": false,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "horizon_h": 24,
+      "severe": {
+        "sharpe": -2.096281606764707,
+        "total_return": -0.9985083537507456
+      },
+      "top_k": 5,
+      "trades": 1136,
+      "variant_id": "h24_k5_btcfilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BNBUSDT",
+        "total_return": 1.119983221875843
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 0.7964990370134394,
+        "total_return": 5.621969891101671
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7587523901008162,
+          "sharpe": 1.0380952134637513,
+          "total_return": 8.614134124618555
+        },
+        "by_year": {
+          "2020": {
+            "btc": 2.5553348616813936,
+            "strategy": 1.3288725188517003
+          },
+          "2021": {
+            "btc": 0.18172141152307253,
+            "strategy": 10.241155828133092
+          },
+          "2022": {
+            "btc": -0.6121998180024735,
+            "strategy": -0.7831621412259582
+          },
+          "2023": {
+            "btc": 1.5426892956589646,
+            "strategy": 0.6822243585796879
+          },
+          "2024": {
+            "btc": 1.3206693020436577,
+            "strategy": 0.41225280942089526
+          }
+        },
+        "gross_sharpe": 1.03074646628989,
+        "mean_exposure": 1.0,
+        "mean_turnover": 1.3995276083708756,
+        "null_p_value": 0.003996003996003996,
+        "null_sharpe_p95": 0.7945139335619107,
+        "periods": 254,
+        "strategy": {
+          "max_drawdown": 0.8525470878796829,
+          "sharpe": 0.9303891709123518,
+          "total_return": 12.486155378239173
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9186910161924835,
+          "sharpe": 0.5138575450045203,
+          "total_return": 0.3547995842224665
+        }
+      },
+      "btc_filter": false,
+      "deflated_sharpe": 0.15330065983825533,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": true
+      },
+      "horizon_h": 168,
+      "severe": {
+        "sharpe": 0.5285092416855143,
+        "total_return": 0.5855699913681953
+      },
+      "top_k": 3,
+      "trades": 254,
+      "variant_id": "h168_k3_nofilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "DOGEUSDT",
+        "total_return": 7.870725201772011
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 0.5176022416876266,
+        "total_return": 0.92683942805371
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7587523901008162,
+          "sharpe": 1.0380952134637513,
+          "total_return": 8.614134124618555
+        },
+        "by_year": {
+          "2020": {
+            "btc": 2.5553348616813936,
+            "strategy": 1.1177346854024317
+          },
+          "2021": {
+            "btc": 0.18172141152307253,
+            "strategy": 1.2173538409184212
+          },
+          "2022": {
+            "btc": -0.6121998180024735,
+            "strategy": -0.7429667783841453
+          },
+          "2023": {
+            "btc": 1.5426892956589646,
+            "strategy": 0.7047143408364773
+          },
+          "2024": {
+            "btc": 1.3206693020436577,
+            "strategy": 0.4707925296739355
+          }
+        },
+        "gross_sharpe": 0.7613936869935096,
+        "mean_exposure": 0.5196850393700787,
+        "mean_turnover": 0.8903039205020885,
+        "null_p_value": 0.02197802197802198,
+        "null_sharpe_p95": 0.6749218476273884,
+        "periods": 254,
+        "strategy": {
+          "max_drawdown": 0.841010656385762,
+          "sharpe": 0.6570833970622585,
+          "total_return": 2.026208466297586
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9186910161924835,
+          "sharpe": 0.5138575450045203,
+          "total_return": 0.3547995842224665
+        }
+      },
+      "btc_filter": true,
+      "deflated_sharpe": 0.0739451410619828,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": true
+      },
+      "horizon_h": 168,
+      "severe": {
+        "sharpe": 0.2374856425086778,
+        "total_return": -0.22146198394957484
+      },
+      "top_k": 3,
+      "trades": 201,
+      "variant_id": "h168_k3_btcfilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "DOGEUSDT",
+        "total_return": 2.3547429859997497
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 0.7340252693171564,
+        "total_return": 3.242088473190033
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7587523901008162,
+          "sharpe": 1.0380952134637513,
+          "total_return": 8.614134124618555
+        },
+        "by_year": {
+          "2020": {
+            "btc": 2.5553348616813936,
+            "strategy": 0.9253956187318781
+          },
+          "2021": {
+            "btc": 0.18172141152307253,
+            "strategy": 7.815379119638436
+          },
+          "2022": {
+            "btc": -0.6121998180024735,
+            "strategy": -0.7863947848839621
+          },
+          "2023": {
+            "btc": 1.5426892956589646,
+            "strategy": 0.5760259731957356
+          },
+          "2024": {
+            "btc": 1.3206693020436577,
+            "strategy": 0.40896997303406524
+          }
+        },
+        "gross_sharpe": 0.973305672191918,
+        "mean_exposure": 1.0,
+        "mean_turnover": 1.2633234013275607,
+        "null_p_value": 0.001998001998001998,
+        "null_sharpe_p95": 0.7710696646070159,
+        "periods": 254,
+        "strategy": {
+          "max_drawdown": 0.872560461974691,
+          "sharpe": 0.8708088409417726,
+          "total_return": 7.05077953181741
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9186910161924835,
+          "sharpe": 0.5138575450045203,
+          "total_return": 0.3547995842224665
+        }
+      },
+      "btc_filter": false,
+      "deflated_sharpe": 0.1177056277796421,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": true
+      },
+      "horizon_h": 168,
+      "severe": {
+        "sharpe": 0.46009831717069316,
+        "total_return": 0.1713857238503691
+      },
+      "top_k": 5,
+      "trades": 254,
+      "variant_id": "h168_k5_nofilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "DOGEUSDT",
+        "total_return": 5.313685418011536
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 0.4979848142081454,
+        "total_return": 0.8099944703004811
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7587523901008162,
+          "sharpe": 1.0380952134637513,
+          "total_return": 8.614134124618555
+        },
+        "by_year": {
+          "2020": {
+            "btc": 2.5553348616813936,
+            "strategy": 0.8176923243692418
+          },
+          "2021": {
+            "btc": 0.18172141152307253,
+            "strategy": 1.3308717519729196
+          },
+          "2022": {
+            "btc": -0.6121998180024735,
+            "strategy": -0.7532299209941886
+          },
+          "2023": {
+            "btc": 1.5426892956589646,
+            "strategy": 0.9034166679498241
+          },
+          "2024": {
+            "btc": 1.3206693020436577,
+            "strategy": 0.4022288631478619
+          }
+        },
+        "gross_sharpe": 0.7564541046040273,
+        "mean_exposure": 0.5196850393700787,
+        "mean_turnover": 0.8559678281363643,
+        "null_p_value": 0.004995004995004995,
+        "null_sharpe_p95": 0.6254783867150342,
+        "periods": 254,
+        "strategy": {
+          "max_drawdown": 0.8382873931122926,
+          "sharpe": 0.6459111547526848,
+          "total_return": 1.7905128222953581
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.9186910161924835,
+          "sharpe": 0.5138575450045203,
+          "total_return": 0.3547995842224665
+        }
+      },
+      "btc_filter": true,
+      "deflated_sharpe": 0.07536120077495721,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_sharpe_above_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": false,
+        "7_without_top_symbol_positive": true
+      },
+      "horizon_h": 168,
+      "severe": {
+        "sharpe": 0.20052074257180624,
+        "total_return": -0.24077356788146753
+      },
+      "top_k": 5,
+      "trades": 201,
+      "variant_id": "h168_k5_btcfilter",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "DOGEUSDT",
+        "total_return": 1.9399818069514962
+      }
+    }
+  ]
+}
