@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-06 (motor de confluência TB-009-B/C implementado em dados sintéticos; pré-registro P5 aguardando o Owner).
+**Atualizado em:** 2026-12-06 (motor de confluência TB-009-B/C implementado em dados sintéticos; pré-registro P5 aprovado pelo Owner).
 
 ## Frente única atual
 
-**TB-009 — funil de decisão por confluência** (TB-ARCH-002, D-021). O motor está implementado e testado **só com dados sintéticos** ([TB-009-B/C](implementation/TB-009-BC-CONFLUENCE-ENGINE.md)): pivôs e Fibonacci ponto-no-tempo, regime Tharp/DMI, votos de confluência, veto por calendário de eventos, motor de risco com meta/stop do dia e registro de toda decisão, inclusive NO_TRADE, com motivo. **Próximo passo:** o Owner aprovar o [pré-registro P5](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) (D-023) **antes de qualquer dado**; depois TB-009-E (coleta 15m/1h/4h, calibração do regime 2018–2019, estudos de evento). P1–P4 arquivadas (D-015, D-019, D-022); N = 28.
+**TB-009 — funil de decisão por confluência** (TB-ARCH-002, D-021). O motor está implementado e testado **só com dados sintéticos** ([TB-009-B/C](implementation/TB-009-BC-CONFLUENCE-ENGINE.md)): pivôs e Fibonacci ponto-no-tempo, regime Tharp/DMI, votos de confluência, veto por calendário de eventos, motor de risco com meta/stop do dia e registro de toda decisão, inclusive NO_TRADE, com motivo. **Próximo passo:** [pré-registro P5](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) aprovado pelo Owner (D-023, stop e meta do dia de 3%); segue TB-009-E (coleta 15m/1h/4h, calibração do regime 2018–2019, estudos de evento). P1–P4 arquivadas (D-015, D-019, D-022); N = 28.
 
 ## Entregas
 
@@ -39,7 +39,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-ARCH-002 | Arquitetura do funil de decisão por confluência (regime, setups, Fibonacci/topos e fundos objetivos, notícias ponto-no-tempo, meta/stop diário) e roadmap TB-009 | DOCUMENTED (D-021 aprovada com o merge do PR #30) | [doc](architecture/TB-ARCH-002-CONFLUENCE-DECISION-FUNNEL.md) |
 | TB-009-A | Meta e stop do dia no motor de risco (pausa e trava de novas entradas, limite de entradas/dia) + diário encadeado de cada dia, inclusive sem operação, com motivo | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-A-DAILY-LIMITS-AND-JOURNAL.md) |
 | TB-009-B/C | Motor de confluência: pivôs confirmados, Dow, Fibonacci, regime Tharp G1 + DMI G3 (calibração recusa 2025), votos (Dow, SMA, Impulse, DMI), setups (pullback Fibonacci, rompimento, placebo), calendário de eventos, `DecisionRecord` encadeado, estudo de evento contra nulo aleatório | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-BC-CONFLUENCE-ENGINE.md) |
-| TB-009-D | Pré-registro P5: 12 variantes × 4 tempos gráficos, controles e 11 portões | DOCUMENTED (proposta, D-023) | [pré-registro](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) |
+| TB-009-D | Pré-registro P5: 12 variantes × 4 tempos gráficos, controles e 11 portões | DOCUMENTED (D-023 aprovada pelo Owner) | [pré-registro](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 374 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
@@ -53,7 +53,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Backlog (ordem proposta, não autorizada)
 
-1. TB-009-E: ampliar o limite do estudo para 4h/1h/15m, coletar os dados (D-012), calibrar o regime em 2018–2019 e rodar os estudos de evento — só depois da aprovação do pré-registro P5.
+1. TB-009-E: ampliar o limite do estudo para 4h/1h/15m, coletar os dados (D-012), calibrar o regime em 2018–2019 e rodar os estudos de evento conforme o pré-registro P5 aprovado.
 2. TB-009-F: estudo da confluência em walk-forward com ledger, DSR/PBO, componentes isolados e nulo aleatório.
 3. TB-009-G: calendário macro (FOMC/CPI) como veto; outras fontes só com a Q5 confirmada.
 4. Critérios de promoção para paper trading; conector Testnet/Demo conforme TB-008, somente com mandato específico do Owner.

@@ -1,6 +1,6 @@
 # TB-009-D — Pré-registro P5: funil de decisão por confluência
 
-**Estado: DOCUMENTED (proposta). Vale só depois de aprovado pelo Owner e ANTES de qualquer dado.** Nenhum preço real foi lido para escrever este documento. Não autoriza conexão, credenciais, ordens nem capital. 2025 continua selado.
+**Estado: DOCUMENTED, aprovado pelo Owner em 2026-12-06 (comentário no PR #36: "aprovo o pré-registro P5 com stop e meta de 3%"), ANTES de qualquer dado.** Vale com o merge. Nenhum preço real foi lido para escrever este documento. Não autoriza conexão, credenciais, ordens nem capital. 2025 continua selado.
 
 **Base:** `develop` @ `90ae5a5` + código da TB-009-B/C ([doc](../implementation/TB-009-BC-CONFLUENCE-ENGINE.md)). Arquitetura: [TB-ARCH-002](../architecture/TB-ARCH-002-CONFLUENCE-DECISION-FUNNEL.md) (D-021).
 
@@ -44,7 +44,15 @@ Tempos gráficos do gatilho: **15m, 1h, 4h, 1d** (TB-ARCH-002 4.3). Total **48 v
 
 ## 5. Meta e stop do dia
 
-O estudo principal roda **sem** meta e **sem** stop do dia (o Owner ainda não informou x% e y%; Q3 adiada). Depois, a melhor variante roda **uma vez** com os valores x% e y% que o Owner informar (TB-ARCH-002 seção 7). Não se testa uma série de valores.
+O Owner delegou em 2026-12-06 a escolha provisória ("você pode escolher os valores da meta por enquanto"). Valores fixados **antes dos dados**, sem otimização, e trocáveis pelo Owner a qualquer momento:
+
+| Entrada | Valor provisório | Por quê |
+| --- | --- | --- |
+| Stop do dia (y) | **3%** do patrimônio do início do dia UTC | acima do risco de uma operação (2%) e metade da trava mensal (6%): respeita a hierarquia exigida pelo motor; na prática, uma perda cheia por dia |
+| Meta do dia (x) | **3%** de lucro realizado no dia → pausa novas entradas | simétrica ao stop; com R:R ≥ 1 e risco de 2%, equivale a ~1,5 operação vencedora; só pausa, nunca força operação |
+| Entradas por dia | 2 | já fixado na seção 2 |
+
+O estudo principal roda **sem** meta e stop do dia. Depois, a melhor variante roda **uma vez** com y = 3% e x = 3% (e uma vez só com y = 3%), para medir o efeito de cada trava. Não se testa uma série de valores. Se o Owner informar outros valores, eles substituem estes antes da execução, com registro.
 
 ## 6. Portões (todos precisam passar)
 

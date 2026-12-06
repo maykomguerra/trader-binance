@@ -71,4 +71,4 @@ PYTHONPATH=src python examples/offline_confluence_funnel_demo.py
 
 ## Próximo passo único
 
-Owner aprovar o [pré-registro P5 (TB-009-D)](../research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) antes de qualquer dado; depois, TB-009-E (coleta 15m/1h/4h, calibração do regime e estudos de evento).
+[Pré-registro P5 (TB-009-D)](../research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) aprovado pelo Owner antes de qualquer dado; segue TB-009-E (coleta 15m/1h/4h, calibração do regime e estudos de evento).
