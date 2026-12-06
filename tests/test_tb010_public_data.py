@@ -1,0 +1,214 @@
+"""TB-010-A: public data collector and readers (1h Spot, funding, metrics).
+
+No network: a fake in-memory host serves GENERATED files in the public layout.
+Not market data, not performance evidence.
+"""
+from datetime import datetime, timezone
+from decimal import Decimal
+import hashlib
+import io
+from pathlib import Path
+import shutil
+import unittest
+import uuid
+from zipfile import ZIP_DEFLATED, ZipFile
+
+from trader_binance.tb010_public_data import (
+    ARCHIVE_ROOT, ArchiveNotFound, PublicFile, collect_public_files, parse_funding,
+    parse_hourly, parse_metrics, plan_public_files, select_liquid_symbol_months,
+)
+
+UTC = timezone.utc
+EPOCH = datetime(1970, 1, 1, tzinfo=UTC)
+CLOCK = lambda: datetime(2026, 12, 6, 12, tzinfo=UTC)  # noqa: E731
+H = 3_600_000
+
+
+def ms(*args) -> int:
+    return int((datetime(*args, tzinfo=UTC) - EPOCH).total_seconds() * 1000)
+
+
+def zipped(name: str, text: str) -> bytes:
+    out = io.BytesIO()
+    with ZipFile(out, "w", compression=ZIP_DEFLATED) as archive:
+        archive.writestr(name[:-4] + ".csv", text)
+    return out.getvalue()
+
+
+def hourly_csv(year: int, month: int, hours: int, *, start_hour: int = 0, truncate_last=False) -> str:
+    base = ms(year, month, 1) + start_hour * H
+    lines = []
+    for i in range(hours):
+        o = base + i * H
+        close = o + H - 1 if not (truncate_last and i == hours - 1) else o + H // 2
+        p = 100 + i % 7
+        lines.append(f"{o},{p},{p + 2},{p - 1},{p + 1},10.5,{close},1050.0,42,6.0,600.0,0")
+    return "\n".join(lines) + "\n"
+
+
+class FakeHost:
+    def __init__(self):
+        self.files: dict[str, bytes] = {}
+        self.calls: list[str] = []
+
+    def add(self, item: PublicFile, text: str, *, bad_sum=False):
+        raw = zipped(item.zip_name, text)
+        digest = hashlib.sha256(raw if not bad_sum else b"x").hexdigest()
+        self.files[item.zip_url] = raw
+        self.files[item.checksum_url] = f"{digest}  {item.zip_name}\n".encode()
+
+    def __call__(self, url: str, limit: int) -> bytes:
+        self.calls.append(url)
+        if url not in self.files:
+            raise ArchiveNotFound(f"HTTP 404 for {url}")
+        return self.files[url]
+
+
+class Base(unittest.TestCase):
+    def setUp(self):
+        self.root = Path.cwd() / f".tb010-test-{uuid.uuid4().hex}"
+        self.addCleanup(shutil.rmtree, self.root, ignore_errors=True)
+
+
+class PlanningTest(unittest.TestCase):
+    def test_urls_follow_public_layout(self):
+        h = plan_public_files("spot_1h", "BTCUSDT", "2024-11", "2024-12")
+        self.assertEqual(len(h), 2)
+        self.assertEqual(h[0].zip_url, ARCHIVE_ROOT
+                         + "spot/monthly/klines/BTCUSDT/1h/BTCUSDT-1h-2024-11.zip")
+        f = plan_public_files("um_funding", "ETHUSDT", "2024-01", "2024-01")[0]
+        self.assertEqual(f.zip_url, ARCHIVE_ROOT
+                         + "futures/um/monthly/fundingRate/ETHUSDT/ETHUSDT-fundingRate-2024-01.zip")
+        m = plan_public_files("um_metrics", "BTCUSDT", "2024-02", "2024-02")
+        self.assertEqual(len(m), 29)
+        self.assertTrue(m[0].zip_url.endswith("futures/um/daily/metrics/BTCUSDT/"
+                                              "BTCUSDT-metrics-2024-02-01.zip"))
+
+    def test_sealed_judge_period_is_refused(self):
+        for kind in ("spot_1h", "um_funding", "um_metrics"):
+            with self.assertRaisesRegex(ValueError, "SEALED"):
+                plan_public_files(kind, "BTCUSDT", "2024-12", "2025-01")
+
+    def test_bad_input_refused(self):
+        with self.assertRaises(ValueError):
+            plan_public_files("um_klines", "BTCUSDT", "2024-01", "2024-01")
+        with self.assertRaises(ValueError):
+            plan_public_files("spot_1h", "btcusdt", "2024-01", "2024-01")
+
+
+class CollectorTest(Base):
+    def test_downloads_verifies_resumes_and_records_missing(self):
+        host = FakeHost()
+        hourly = plan_public_files("spot_1h", "NEWUSDT", "2024-02", "2024-02")[0]
+        host.add(hourly, hourly_csv(2024, 2, 30, start_hour=100))  # listed mid-month
+        funding = plan_public_files("um_funding", "NEWUSDT", "2024-02", "2024-02")[0]
+        host.add(funding, "calc_time,funding_interval_hours,last_funding_rate\n"
+                          f"{ms(2024, 2, 5)},8,-0.00012000\n{ms(2024, 2, 5, 8)},8,0.0001\n")
+        missing = plan_public_files("um_funding", "NEWUSDT", "2024-01", "2024-01")[0]
+        got = collect_public_files((missing, hourly, funding), self.root, host, clock=CLOCK)
+        self.assertEqual([r.status for r in got],
+                         ["MISSING_UPSTREAM", "DOWNLOADED_VERIFIED", "DOWNLOADED_VERIFIED"])
+        self.assertEqual((got[1].records, got[2].records), (30, 2))
+        calls = len(host.calls)
+        again = collect_public_files((hourly, funding), self.root, host, clock=CLOCK)
+        self.assertEqual({r.status for r in again}, {"ALREADY_PRESENT_REVERIFIED"})
+        self.assertEqual(len(host.calls), calls)
+        receipt = (self.root / "um_funding" / "NEWUSDT" / (funding.zip_name + ".receipt.json"))
+        self.assertIn("INFORMATION_ONLY_NO_FUTURES_TRADING", receipt.read_text())
+
+    def test_checksum_mismatch_stops_and_leaves_nothing(self):
+        host = FakeHost()
+        item = plan_public_files("spot_1h", "BTCUSDT", "2024-03", "2024-03")[0]
+        host.add(item, hourly_csv(2024, 3, 5), bad_sum=True)
+        with self.assertRaisesRegex(ValueError, "mismatch"):
+            collect_public_files((item,), self.root, host, clock=CLOCK)
+        self.assertFalse((self.root / "spot_1h" / "BTCUSDT" / item.zip_name).exists())
+
+    def test_tampered_local_file_is_refused_on_resume(self):
+        host = FakeHost()
+        item = plan_public_files("spot_1h", "BTCUSDT", "2024-03", "2024-03")[0]
+        host.add(item, hourly_csv(2024, 3, 5))
+        collect_public_files((item,), self.root, host, clock=CLOCK)
+        path = self.root / "spot_1h" / "BTCUSDT" / item.zip_name
+        path.write_bytes(zipped(item.zip_name, hourly_csv(2024, 3, 6)))
+        with self.assertRaisesRegex(ValueError, "receipt"):
+            collect_public_files((item,), self.root, host, clock=CLOCK)
+
+
+class ReaderTest(Base):
+    def write(self, item: PublicFile, text: str) -> tuple[Path, Path]:
+        self.root.mkdir(exist_ok=True)
+        raw = zipped(item.zip_name, text)
+        z = self.root / item.zip_name
+        z.write_bytes(raw)
+        s = self.root / (item.zip_name + ".CHECKSUM")
+        s.write_text(f"{hashlib.sha256(raw).hexdigest()}  {item.zip_name}\n")
+        return z, s
+
+    def test_hourly_keeps_taker_flow_and_point_in_time_availability(self):
+        item = PublicFile("spot_1h", "BTCUSDT", "2024-03")
+        bars, dropped = parse_hourly(item, *self.write(item, hourly_csv(2024, 3, 3)))
+        self.assertEqual(dropped, {})
+        self.assertEqual(bars[0].available_ms, bars[0].open_ms + H)
+        self.assertEqual(bars[0].taker_buy_quote, Decimal("600.0"))
+        self.assertEqual(bars[0].trades, 42)
+
+    def test_hourly_truncated_last_candle_dropped(self):
+        item = PublicFile("spot_1h", "OLDUSDT", "2024-03")
+        bars, dropped = parse_hourly(item, *self.write(
+            item, hourly_csv(2024, 3, 4, truncate_last=True)))
+        self.assertEqual((len(bars), dropped), (3, {"TRUNCATED_CANDLE": 1}))
+
+    def test_hourly_integrity_failures_refused(self):
+        item = PublicFile("spot_1h", "BTCUSDT", "2024-03")
+        rows = hourly_csv(2024, 3, 3).splitlines()
+        for text in ("\n".join([rows[1], rows[0]]) + "\n",          # out of order
+                     hourly_csv(2024, 4, 2),                         # outside month
+                     rows[0].replace(",0", ",0,9") + "\n"):          # 13 columns
+            with self.subTest(text=text[:30]):
+                with self.assertRaises(ValueError):
+                    parse_hourly(item, *self.write(item, text))
+
+    def test_funding_signed_rate_with_or_without_header(self):
+        item = PublicFile("um_funding", "BTCUSDT", "2024-03")
+        body = f"{ms(2024, 3, 1)},8,-0.0003\n{ms(2024, 3, 1, 8)},8,0.0001\n"
+        for text in (body, "calc_time,funding_interval_hours,last_funding_rate\n" + body):
+            got = parse_funding(item, *self.write(item, text))
+            self.assertEqual(got[0].rate, Decimal("-0.0003"))
+            self.assertEqual(got[1].available_ms, ms(2024, 3, 1, 8))
+        with self.assertRaisesRegex(ValueError, "header"):
+            parse_funding(item, *self.write(item, "time,rate,x\n" + body))
+
+    def test_metrics_header_checked_and_blank_fields_allowed(self):
+        item = PublicFile("um_metrics", "BTCUSDT", "2024-03-02")
+        header = ("create_time,symbol,sum_open_interest,sum_open_interest_value,"
+                  "count_toptrader_long_short_ratio,sum_toptrader_long_short_ratio,"
+                  "count_long_short_ratio,sum_taker_long_short_vol_ratio\n")
+        rows = ("2024-03-02 00:05:00,BTCUSDT,80000.1,5000000000.5,1.6,1.4,1.7,0.95\n"
+                "2024-03-02 00:10:00,BTCUSDT,80001.0,5000100000.0,,,1.7,\n")
+        got = parse_metrics(item, *self.write(item, header + rows))
+        self.assertEqual(got[0].available_ms, ms(2024, 3, 2, 0, 5))
+        self.assertIsNone(got[1].top_trader_account_ratio)
+        with self.assertRaisesRegex(ValueError, "header"):
+            parse_metrics(item, *self.write(item, rows))
+        with self.assertRaisesRegex(ValueError, "another symbol"):
+            parse_metrics(item, *self.write(item, header + rows.replace("BTCUSDT", "ETHUSDT")))
+
+
+class SelectionTest(unittest.TestCase):
+    def test_union_of_previous_and_current_month_top_n(self):
+        vol = {
+            "AAAUSDT": {"2024-01": Decimal(100), "2024-02": Decimal(1)},
+            "BBBUSDT": {"2024-01": Decimal(50), "2024-02": Decimal(60)},
+            "CCCUSDT": {"2024-02": Decimal(90)},
+        }
+        got = select_liquid_symbol_months(vol, 1)
+        self.assertEqual(got, {"AAAUSDT": ("2024-01", "2024-02"), "CCCUSDT": ("2024-02",)})
+
+    def test_sealed_months_refused(self):
+        with self.assertRaisesRegex(ValueError, "SEALED"):
+            select_liquid_symbol_months({"AUSDT": {"2025-01": Decimal(1)}}, 5)
+
+
+if __name__ == "__main__":
+    unittest.main()
