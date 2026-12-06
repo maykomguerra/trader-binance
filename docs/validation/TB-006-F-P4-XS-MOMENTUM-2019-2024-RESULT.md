@@ -40,7 +40,7 @@
 
 ## Decisão proposta
 
-**D-021 (Proposta):** arquivar a família `xs_momentum` (P4) como candidata em diário, sem reotimizar sobre 2019–2024 sem hipótese nova documentada. O holdout 2025 **não** é aberto, porque nenhuma variante passou dos critérios 1 a 9.
+**D-022 (aprovada com o merge do PR #34; numerada D-021 no PR original, duplicada):** arquivar a família `xs_momentum` (P4) como candidata em diário, sem reotimizar sobre 2019–2024 sem hipótese nova documentada. O holdout 2025 **não** é aberto, porque nenhuma variante passou dos critérios 1 a 9.
 
 ## Limites
 

@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-06 (P4 executada e rejeitada; P1–P3 arquivadas; TB-007-A implementado).
+**Atualizado em:** 2026-12-06 (motor de confluência TB-009-B/C implementado em dados sintéticos; pré-registro P5 aguardando o Owner).
 
 ## Frente única atual
 
-**TB-006 — biblioteca de estratégias, pausada.** A P4 (momentum transversal multi-moeda, D-020) foi executada em 470 pares USDT com deslistados, de 2019-07 a 2024-12, e **as 6 variantes foram rejeitadas** ([resultado](validation/TB-006-F-P4-XS-MOMENTUM-2019-2024-RESULT.md)): Sharpe máximo 0,52 contra 0,91 do BTC, PBO 0,72. N = 28. Arquivamento proposto (D-021). P1, P2 e P3 seguem arquivadas (D-015, D-019). O avaliador de carteira multi-moeda com motor de risco ([TB-006-F](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md)) fica disponível para a próxima hipótese pré-registrada.
+**TB-009 — funil de decisão por confluência** (TB-ARCH-002, D-021). O motor está implementado e testado **só com dados sintéticos** ([TB-009-B/C](implementation/TB-009-BC-CONFLUENCE-ENGINE.md)): pivôs e Fibonacci ponto-no-tempo, regime Tharp/DMI, votos de confluência, veto por calendário de eventos, motor de risco com meta/stop do dia e registro de toda decisão, inclusive NO_TRADE, com motivo. **Próximo passo:** o Owner aprovar o [pré-registro P5](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) (D-023) **antes de qualquer dado**; depois TB-009-E (coleta 15m/1h/4h, calibração do regime 2018–2019, estudos de evento). P1–P4 arquivadas (D-015, D-019, D-022); N = 28.
 
 ## Entregas
 
@@ -36,11 +36,13 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-007-A | Motor de risco independente: 2% por operação via stop 2×ATR, trava mensal 6%, −20% a cada −10% de drawdown, BTC+ETH ≤ 50%, recusa abaixo do mínimo, auditoria SHA-256 | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-007-A-OFFLINE-RISK-ENGINE.md) |
 | TB-006-F | Pré-registro P4 (momentum transversal semanal das 20 USDT mais líquidas, N = 6) + avaliador de carteira multi-moeda com motor de risco, benchmarks BTC e pesos iguais, universo com deslistados | IMPLEMENTED (só dados sintéticos) | [pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md), [doc](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md) |
 | TB-006-F real | P4 em 470 pares USDT (deslistados incluídos), 1d 2019-07 a 2024-12, 22 segmentos, N = 28 | RUNTIME_VALIDATED (offline); **negativo, 6/6 rejeitadas** | [resultado](validation/TB-006-F-P4-XS-MOMENTUM-2019-2024-RESULT.md) |
-| TB-ARCH-002 | Arquitetura do funil de decisão por confluência (regime, setups, Fibonacci/topos e fundos objetivos, notícias ponto-no-tempo, meta/stop diário) e roadmap TB-009 | DOCUMENTED (proposta, D-021) | [doc](architecture/TB-ARCH-002-CONFLUENCE-DECISION-FUNNEL.md) |
+| TB-ARCH-002 | Arquitetura do funil de decisão por confluência (regime, setups, Fibonacci/topos e fundos objetivos, notícias ponto-no-tempo, meta/stop diário) e roadmap TB-009 | DOCUMENTED (D-021 aprovada com o merge do PR #30) | [doc](architecture/TB-ARCH-002-CONFLUENCE-DECISION-FUNNEL.md) |
 | TB-009-A | Meta e stop do dia no motor de risco (pausa e trava de novas entradas, limite de entradas/dia) + diário encadeado de cada dia, inclusive sem operação, com motivo | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-A-DAILY-LIMITS-AND-JOURNAL.md) |
+| TB-009-B/C | Motor de confluência: pivôs confirmados, Dow, Fibonacci, regime Tharp G1 + DMI G3 (calibração recusa 2025), votos (Dow, SMA, Impulse, DMI), setups (pullback Fibonacci, rompimento, placebo), calendário de eventos, `DecisionRecord` encadeado, estudo de evento contra nulo aleatório | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-BC-CONFLUENCE-ENGINE.md) |
+| TB-009-D | Pré-registro P5: 12 variantes × 4 tempos gráficos, controles e 11 portões | DOCUMENTED (proposta, D-023) | [pré-registro](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 355 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 374 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
@@ -51,7 +53,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Backlog (ordem proposta, não autorizada)
 
-1. Nova hipótese de estratégia (não EMA/SMA) testada no histórico coletado, com critérios de aceite predeclarados.
-2. Critérios objetivos de promoção de estratégia (o que precisa ser verdade para ir a paper trading).
-3. Estado financeiro auditável (ledger persistente) e carteira multi-par usando o motor TB-007-A.
-4. Conector Testnet/Demo conforme TB-008, somente com mandato específico do Owner.
+1. TB-009-E: ampliar o limite do estudo para 4h/1h/15m, coletar os dados (D-012), calibrar o regime em 2018–2019 e rodar os estudos de evento — só depois da aprovação do pré-registro P5.
+2. TB-009-F: estudo da confluência em walk-forward com ledger, DSR/PBO, componentes isolados e nulo aleatório.
+3. TB-009-G: calendário macro (FOMC/CPI) como veto; outras fontes só com a Q5 confirmada.
+4. Critérios de promoção para paper trading; conector Testnet/Demo conforme TB-008, somente com mandato específico do Owner.
