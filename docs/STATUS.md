@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-05 (P4 momentum transversal pré-registrada; P1–P3 arquivadas; TB-007-A implementado).
+**Atualizado em:** 2026-12-06 (P4 executada e rejeitada; P1–P3 arquivadas; TB-007-A implementado).
 
 ## Frente única atual
 
-**TB-006-F — P4 momentum transversal multi-moeda** (D-020). Regras pré-registradas antes dos dados ([pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md)), N = 28, 2025 selado. Avaliador de carteira multi-moeda com o motor de risco TB-007-A **implementado** ([doc](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md)); universo congelado com 470 pares USDT (deslistados incluídos, 17.573 arquivos mensais até 2024-12). Próximo: coleta e estudo 2018–2024 no Windows. P1, P2 e P3 seguem arquivadas (D-015, D-019); arquivadas só se reproduzem com `--reproduce FAMÍLIA`.
+**TB-006 — biblioteca de estratégias, pausada.** A P4 (momentum transversal multi-moeda, D-020) foi executada em 470 pares USDT com deslistados, de 2019-07 a 2024-12, e **as 6 variantes foram rejeitadas** ([resultado](validation/TB-006-F-P4-XS-MOMENTUM-2019-2024-RESULT.md)): Sharpe máximo 0,52 contra 0,91 do BTC, PBO 0,72. N = 28. Arquivamento proposto (D-021). P1, P2 e P3 seguem arquivadas (D-015, D-019). O avaliador de carteira multi-moeda com motor de risco ([TB-006-F](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md)) fica disponível para a próxima hipótese pré-registrada.
 
 ## Entregas
 
@@ -35,11 +35,12 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-006-D/E real | P2a+P2b em BTCUSDT/ETHUSDT e P3 em ETHBTC, 1d 2018–2024, N = 22 | RUNTIME_VALIDATED (offline); **negativo, todas rejeitadas** | [resultado](validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md) |
 | TB-007-A | Motor de risco independente: 2% por operação via stop 2×ATR, trava mensal 6%, −20% a cada −10% de drawdown, BTC+ETH ≤ 50%, recusa abaixo do mínimo, auditoria SHA-256 | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-007-A-OFFLINE-RISK-ENGINE.md) |
 | TB-006-F | Pré-registro P4 (momentum transversal semanal das 20 USDT mais líquidas, N = 6) + avaliador de carteira multi-moeda com motor de risco, benchmarks BTC e pesos iguais, universo com deslistados | IMPLEMENTED (só dados sintéticos) | [pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md), [doc](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md) |
+| TB-006-F real | P4 em 470 pares USDT (deslistados incluídos), 1d 2019-07 a 2024-12, 22 segmentos, N = 28 | RUNTIME_VALIDATED (offline); **negativo, 6/6 rejeitadas** | [resultado](validation/TB-006-F-P4-XS-MOMENTUM-2019-2024-RESULT.md) |
 | TB-ARCH-002 | Arquitetura do funil de decisão por confluência (regime, setups, Fibonacci/topos e fundos objetivos, notícias ponto-no-tempo, meta/stop diário) e roadmap TB-009 | DOCUMENTED (proposta, D-021) | [doc](architecture/TB-ARCH-002-CONFLUENCE-DECISION-FUNNEL.md) |
 | TB-009-A | Meta e stop do dia no motor de risco (pausa e trava de novas entradas, limite de entradas/dia) + diário encadeado de cada dia, inclusive sem operação, com motivo | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-A-DAILY-LIMITS-AND-JOURNAL.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 352 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 355 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
