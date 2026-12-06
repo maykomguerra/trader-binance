@@ -72,6 +72,11 @@ HOURLY_ANOMALIES = (
     # after the previous row, inside the month, close time BEFORE open time,
     # zero volume and zero trades (exchange maintenance, e.g. 2020-12-21).
     "ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN",
+    # After the 2018-02-08/09 exchange halt, BTCUSDT 1h opened 43 candles at
+    # xx:08:14.789 (off the hour grid). Such a candle (milliseconds, inside
+    # the month, after the previous row, close after open and at most 1 h
+    # later) is dropped and counted like a missing hour.
+    "OFF_GRID_CANDLE",
 )
 
 Fetch = Callable[[str, int], bytes]
@@ -269,7 +274,14 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
                     and _dec(values[5], "volume") == 0 and _dec(values[7], "quote volume") == 0):
                 dropped["ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN"] += 1
                 continue
-            if opening % _HOUR_MS or not opening < closing <= opening + _HOUR_MS - 1:
+            if (opening % _HOUR_MS and opening > previous and lo <= opening < hi
+                    and opening < closing <= opening + _HOUR_MS):
+                previous = opening
+                dropped["OFF_GRID_CANDLE"] += 1
+                continue
+            # close == open + 1 h (1 ms past the hour, BTCUSDT 2017-09) is a
+            # complete candle with an off-by-one close stamp; accepted.
+            if opening % _HOUR_MS or not opening < closing <= opening + _HOUR_MS:
                 raise ValueError("timestamps not on the UTC hour grid or not in milliseconds")
             if opening <= previous:
                 raise ValueError("timestamps not strictly increasing")
@@ -285,7 +297,7 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
             dropped["GHOST_ROW_AFTER_TRUNCATION"] += 1
             continue
         previous = opening
-        if closing != opening + _HOUR_MS - 1:
+        if closing < opening + _HOUR_MS - 1:
             dropped["TRUNCATED_CANDLE"] += 1
             truncated = True
         elif min(o, h, low, c) <= 0:
@@ -295,7 +307,7 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
         elif quote == 0:
             dropped["ZERO_VOLUME_CANDLE"] += 1
         else:
-            bars.append(HourBar(opening, closing + 1, o, h, low, c, base, quote, trades,
+            bars.append(HourBar(opening, opening + _HOUR_MS, o, h, low, c, base, quote, trades,
                                 tb_base, tb_quote))
     return tuple(bars), {k: v for k, v in dropped.items() if v}
 

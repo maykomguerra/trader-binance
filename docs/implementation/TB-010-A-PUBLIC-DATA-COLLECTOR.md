@@ -26,3 +26,5 @@ Reuso: verificação de ZIP/CHECKSUM, gravação atômica e bloqueio de pasta te
 
 - `AAVEUSDT-1h-2020-12` foi recusado pela linha de manutenção da corretora de 2020-12-21 (zero negócios, `close_time` antes do `open_time`). O leitor 1h passa a descartar e contar essa linha como `ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN`, a mesma regra do TB-009-E. A regra foi decidida só pelo formato da linha, sem olhar retorno. Qualquer outro defeito de horário continua recusando o arquivo.
 - A CLI passa a tratar queda de conexão (`WinError 10054`) como erro que pode ser repetido, com até 5 tentativas.
+- `BTCUSDT-1h-2017-09`, linha 136: uma vela normal (441 negócios) com `close_time` 1 ms além do fim da hora. Passa a ser aceita como vela completa, com `available_ms` igual a abertura + 1 h.
+- `BTCUSDT-1h-2018-02`, linhas 170–212: depois da parada da corretora de 08 e 09/02/2018, 43 velas abrem fora da grade horária (xx:08:14.789). Passam a ser descartadas e contadas como `OFF_GRID_CANDLE`, e a hora fica ausente. Arquivo fora de ordem, fora do mês ou em microssegundos continua sendo recusado.
