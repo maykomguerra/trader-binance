@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-010 — descoberta por IA com juiz único 2025–2026** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Próximo passo:** rodar a coleta TB-010-A na máquina do Owner; em paralelo, TB-010-B (base de features ponto-no-tempo e avaliador de pesquisa). A família D3 (confluência P5) foi **rejeitada** nos portões 1–3 com dados reais 2020–2024 e arquivada (D-026, [resultado](validation/TB-009-E-P5-SETUP-AND-REGIME-GATES-RESULT.md)). P1–P4 arquivadas (D-015, D-019, D-022); N = 40.
+**TB-010 — descoberta por IA com juiz único 2025–2026** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Próximo passo:** terminar a coleta 1h (TB-010-A) e rodar o estudo D1 pré-registrado ([TB-010-C](research/TB-010-C-D1-PREREGISTRATION.md), N = 52) na máquina do Owner. P5 (D3) arquivada (D-026). P1–P4 arquivadas (D-015, D-019, D-022); N = 40.
 
 ## Entregas
 
@@ -44,9 +44,11 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-009-E real | P5 portões 1–3: BTC+ETH 15m/1h/4h/1d 2020–2024, 600 arquivos; 12 setups × tempo gráfico | RUNTIME_VALIDATED (offline); **negativo, D3 arquivada (D-026)** | [resultado](validation/TB-009-E-P5-SETUP-AND-REGIME-GATES-RESULT.md) |
 | TB-010 | Programa de descoberta por IA: famílias D1–D4, portões de finalista, juiz único 2025–2026 | DOCUMENTED (D-024, D-025) | [plano](research/TB-010-AI-DISCOVERY-PROGRAM.md) |
 | TB-010-A | Coletor público 1h (com fluxo comprador agressor), funding e métricas dos futuros só como informação; 2025+ recusado; seleção de coleta top-N por volume | IMPLEMENTED (só dados gerados); coleta real pendente na máquina do Owner | [doc](implementation/TB-010-A-PUBLIC-DATA-COLLECTOR.md) |
+| TB-010-B | Painel 1h, indicadores causais (fluxo comprador, funding), walk-forward com purga, carteira top-K com custos, nulo aleatório, portões e ledger (`research/`, numpy) | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-010-B-PANEL-FEATURES-EVALUATOR.md) |
+| TB-010-C | Pré-registro D1: ridge transversal, 12 variantes, N = 52 | DOCUMENTED (D-027) | [pré-registro](research/TB-010-C-D1-PREREGISTRATION.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 394 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 397 testes Python do núcleo (stdlib `unittest`) + 8 da pesquisa TB-010 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
