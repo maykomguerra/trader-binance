@@ -8,6 +8,8 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 **TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Feito:** TB-011-B, ledger financeiro único ([doc](implementation/TB-011-B-FINANCIAL-LEDGER.md)); o P4 refeito sobre ele reproduz exatamente o resultado arquivado, nos dados sintéticos e nos dados reais 2019–2024. **Próximo passo:** TB-011-C, corretora simulada. Sem Binance, credenciais, ordens ou dados de 2025–2026.
 
+**Pesquisa independente (não muda a frente):** [TB-RES-002](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) versionado como pesquisa documentada; [pré-registro TB-RES-003](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) do estudo offline de carry de funding (D-039), ainda **não executado**: faltam velas e mark price do perpétuo (arquivos públicos) e o avaliador. D4 como camada de proteção é só proposta (D-040).
+
 **TB-010 encerrado** (D-036): quatro famílias sem finalista; juiz 2025–2026 selado e intocado; melhor evidência é o filtro de tendência D4 (D-034); correções da auditoria D-035 aplicadas no laboratório pela [TB-011-A](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) (D-038), com avaliador de carteira com caixa explícito e RiskEngine, sem estratégia ligada; corrigir o laboratório não aprova estratégia. N = 73.
 
 ## Entregas
@@ -59,6 +61,8 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-011-A | Correções do laboratório (D-035: buracos de velas, elegibilidade causal, DSR por frequência, portão 7, `available_ms` no painel) + avaliador de carteira com caixa explícito e RiskEngine (`research/tb010/book.py`), sem estratégia ligada | IMPLEMENTED (só dados sintéticos); resultados arquivados não rodados de novo | [doc](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) |
 | TB-011-B | Ledger financeiro único (`ledger.py`: `Decimal`, eventos encadeados por SHA-256, `AccountSnapshot` para o RiskEngine); carteira do P4 passa a usá-lo | IMPLEMENTED; P4 idêntico em dados sintéticos e reais (reprodução offline) | [doc](implementation/TB-011-B-FINANCIAL-LEDGER.md) |
 | TB-011 | Plano de construção da plataforma: ledger, corretora simulada, loop de paper trading offline com kill switch, monitoramento | DOCUMENTED (proposta) | [plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), [PR #55](https://github.com/maykomguerra/trader-binance/pull/55) |
+| TB-RES-002 | Pesquisa: de onde vem a consistência no mercado e o que isso muda no projeto | DOCUMENTED (pesquisa; não é decisão) | [doc](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) |
+| TB-RES-003 | Pré-registro C1: carry de funding Spot + perpétuo, offline, 12 variantes, N = 85, 8 portões | DOCUMENTED (D-039); não executado; não amplia a D-001 | [pré-registro](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 409 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
@@ -76,4 +80,5 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 2. TB-011-D: loop de paper trading offline com kill switch e retomada.
 3. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
 4. ~~TB-011-A~~ (D-038) e ~~TB-011-B~~ (ledger) concluídas.
-5. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
+5. Pesquisa paralela, fora da frente: TB-RES-003 C1-0 a C1-4 (inventário de funding, coleta pública de velas/mark price do perpétuo, avaliador, rodada única).
+6. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
