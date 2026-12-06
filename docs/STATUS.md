@@ -2,11 +2,13 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-06 (programa TB-010 de descoberta por IA escolhido pelo Owner; governança enxuta D-024).
+**Atualizado em:** 2026-12-06 (TB-010 encerrado sem finalista, D-036; plano TB-011 de construção da plataforma, PR #55).
 
 ## Frente única atual
 
-**TB-010 — descoberta por IA com juiz único 2025–2026 (ENCERRADO)** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Encerrado pelo Owner sem finalista (D-036); juiz 2025–2026 selado e intocado.** As quatro famílias terminaram sem finalista pelos portões; a melhor evidência é o filtro de tendência D4 (D-034). **Próxima frente:** construir a plataforma sem estratégia aprovada (estado financeiro, paper trading offline, risco e monitoramento); plano a definir. Auditoria metodológica de D1/D1b ([TB-010-F auditoria](validation/TB-010-F-AUDIT-METHODOLOGY-RESULT.md), D-035): os negativos refletem falta de vantagem após custos e carteira sempre investida, não distorção; correções aplicadas no laboratório pela [TB-011-A](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) (D-038), junto com o avaliador de carteira com caixa explícito e RiskEngine, sem estratégia ligada. D2 arquivada (D-032): finalista rejeitada, sobreajuste da busca. D1b continua a mais promissora até aqui. D1 e D1b arquivadas (D-028, D-030); P5 (D3) arquivada (D-026). P1–P4 arquivadas (D-015, D-019, D-022); N = 73.
+**TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Próximo passo:** fatia TB-011-B, ledger financeiro único (extraído da carteira do P4, com reprodução exata do resultado arquivado). Sem Binance, credenciais, ordens ou dados de 2025–2026.
+
+**TB-010 encerrado** (D-036): quatro famílias sem finalista; juiz 2025–2026 selado e intocado; melhor evidência é o filtro de tendência D4 (D-034); correções da auditoria D-035 aplicadas no laboratório pela [TB-011-A](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) (D-038), com avaliador de carteira com caixa explícito e RiskEngine, sem estratégia ligada; corrigir o laboratório não aprova estratégia. N = 73.
 
 ## Entregas
 
@@ -42,7 +44,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-009-D | Pré-registro P5: 12 variantes × 4 tempos gráficos, controles e 11 portões | DOCUMENTED (D-023 aprovada pelo Owner) | [pré-registro](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) |
 | TB-009-E (engenharia) | Avaliador rápido e exato, limites para 15m/1h/4h, leitor tolerante a falhas da corretora, CLI dos portões 1–3 (setup sozinho, Fibonacci × placebo, regime) | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-E-DATA-AND-SETUP-GATES.md) |
 | TB-009-E real | P5 portões 1–3: BTC+ETH 15m/1h/4h/1d 2020–2024, 600 arquivos; 12 setups × tempo gráfico | RUNTIME_VALIDATED (offline); **negativo, D3 arquivada (D-026)** | [resultado](validation/TB-009-E-P5-SETUP-AND-REGIME-GATES-RESULT.md) |
-| TB-010 | Programa de descoberta por IA: famílias D1–D4, portões de finalista, juiz único 2025–2026 | DOCUMENTED (D-024, D-025) | [plano](research/TB-010-AI-DISCOVERY-PROGRAM.md) |
+| TB-010 | Programa de descoberta por IA: famílias D1–D4, portões de finalista, juiz único 2025–2026 | DOCUMENTED (D-024, D-025); **encerrado sem finalista (D-036)** | [plano](research/TB-010-AI-DISCOVERY-PROGRAM.md) |
 | TB-010-A | Coletor público 1h (com fluxo comprador agressor), funding e métricas dos futuros só como informação; 2025+ recusado; seleção de coleta top-N por volume | IMPLEMENTED (só dados gerados); coleta real pendente na máquina do Owner | [doc](implementation/TB-010-A-PUBLIC-DATA-COLLECTOR.md) |
 | TB-010-B | Painel 1h, indicadores causais (fluxo comprador, funding), walk-forward com purga, carteira top-K com custos, nulo aleatório, portões e ledger (`research/`, numpy) | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-010-B-PANEL-FEATURES-EVALUATOR.md) |
 | TB-010-C | Pré-registro D1: ridge transversal, 12 variantes, N = 52 | DOCUMENTED (D-027) | [pré-registro](research/TB-010-C-D1-PREREGISTRATION.md) |
@@ -55,6 +57,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-010-F real | D4 em 2020–2024: filtro de média móvel em BTC/ETH/caixa | RUNTIME_VALIDATED (offline); **negativo, 12/12 rejeitadas**; todas positivas com custo severo e queda menor que a do BTC; média 50 dias com DSR 0,97 e nulo p ≤ 0,027; falham no portão 2 e no PBO 0,49 | [resultado](validation/TB-010-F-D4-EXPOSURE-MANAGER-2020-2024-RESULT.md) |
 | TB-010-F (auditoria) | Auditoria metodológica independente de D1/D1b: buracos de velas, causalidade da elegibilidade, disponibilidade, avaliador, carteira; 9 testes sintéticos (4 `expectedFailure` documentam defeitos) | RUNTIME_VALIDATED (offline, diagnóstico); D1/D1b reproduzidos exatamente; vereditos não mudam | [relatório](validation/TB-010-F-AUDIT-METHODOLOGY-RESULT.md) |
 | TB-011-A | Correções do laboratório (D-035: buracos de velas, elegibilidade causal, DSR por frequência, portão 7, `available_ms` no painel) + avaliador de carteira com caixa explícito e RiskEngine (`research/tb010/book.py`), sem estratégia ligada | IMPLEMENTED (só dados sintéticos); resultados arquivados não rodados de novo | [doc](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) |
+| TB-011 | Plano de construção da plataforma: ledger, corretora simulada, loop de paper trading offline com kill switch, monitoramento | DOCUMENTED (proposta) | [plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), [PR #55](https://github.com/maykomguerra/trader-binance/pull/55) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 398 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
@@ -66,10 +69,11 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 - Não implementado: adaptador Binance (Testnet/Demo), ledger/estado financeiro persistente, paper trading. Carteira multi-par existe só como simulação offline (TB-006-F). Risk independente existe só offline (TB-007-A).
 - **Autorização financeira: nenhuma.** Sem SDK, credenciais, ordens, paper/demo conectado ou capital.
 
-## Backlog (ordem do TB-010)
+## Backlog (ordem do TB-011)
 
-1. TB-010-A: coleta 1h (~50 pares líquidos ponto-no-tempo) e funding/métricas públicas dos futuros até 2024-12-31; feature store com testes de vazamento.
-2. TB-010-B: avaliador vetorizado de pesquisa com walk-forward purgado, DSR/PBO, nulo aleatório e ledger.
-3. TB-010-C/D: famílias D1 (ML), D2 (regras geradas), D3 (P5), D4 (gestor de exposição).
-4. TB-010-E: congelar até 3 finalistas e abrir o juiz 2025–2026 uma vez.
-5. Paper trading Testnet/Demo (TB-008) só com mandato específico do Owner.
+1. TB-011-B: ledger financeiro único (`Decimal`, SHA-256, `AccountSnapshot` para o motor de risco).
+2. TB-011-C: corretora simulada com filtros declarados da Binance e `ExecutionPort`.
+3. TB-011-D: loop de paper trading offline com kill switch e retomada.
+4. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
+5. ~~TB-011-A~~ concluída (D-038): correções da auditoria D-035 em `research/` e avaliador com caixa e RiskEngine.
+6. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
