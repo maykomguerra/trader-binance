@@ -54,6 +54,7 @@ _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z", re.ASCII)
 _UINT = re.compile(r"(?:0|[1-9][0-9]{0,19})\Z", re.ASCII)
 _SIGNED = re.compile(r"-?[0-9]{1,30}(?:\.[0-9]{1,30})?(?:[eE]-?[0-9]{1,3})?\Z", re.ASCII)
 _HOUR_MS = 3_600_000
+_CLOSE_OVERRUN_MS = 5_000
 _EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 _MAX_ZIP = 2_200_000
 _CHECKSUM_LIMIT = 256
@@ -275,13 +276,15 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
                 dropped["ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN"] += 1
                 continue
             if (opening % _HOUR_MS and opening > previous and lo <= opening < hi
-                    and opening < closing <= opening + _HOUR_MS):
+                    and opening < closing <= opening + _HOUR_MS + _CLOSE_OVERRUN_MS):
                 previous = opening
                 dropped["OFF_GRID_CANDLE"] += 1
                 continue
-            # close == open + 1 h (1 ms past the hour, BTCUSDT 2017-09) is a
-            # complete candle with an off-by-one close stamp; accepted.
-            if opening % _HOUR_MS or not opening < closing <= opening + _HOUR_MS:
+            # A complete candle may carry a close stamp up to 5 s past the hour
+            # (BTCUSDT 2017-09 +1 ms; VENUSDT 2018-07 +1 s; nine symbols on
+            # 2021-12-24 04:00 UTC +0.1 to +2.4 s). Accepted as complete; its
+            # availability is still counted from the end of the hour.
+            if opening % _HOUR_MS or not opening < closing <= opening + _HOUR_MS + _CLOSE_OVERRUN_MS:
                 raise ValueError("timestamps not on the UTC hour grid or not in milliseconds")
             if opening <= previous:
                 raise ValueError("timestamps not strictly increasing")

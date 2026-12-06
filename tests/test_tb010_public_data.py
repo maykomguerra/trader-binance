@@ -181,6 +181,23 @@ class ReaderTest(Base):
         self.assertEqual((len(bars), dropped), (3, {}))
         self.assertEqual(bars[-1].available_ms, o + H)
 
+    def test_hourly_close_overrun_up_to_5s_accepted_beyond_refused(self):
+        # Format of SANDUSDT-1h-2021-12 line 557 (+110 ms) and ZEC (+2,397 ms).
+        item = PublicFile("spot_1h", "SANDUSDT", "2021-12")
+        rows = hourly_csv(2021, 12, 2).splitlines()
+        o = ms(2021, 12, 1, 2)
+        for extra, ok in ((110, True), (2397, True), (5000, True), (5001, False)):
+            late = f"{o},6.2486,6.3048,6.1732,6.2124,1604680.0,{o + H + extra},10020328.21,18632,769690.0,4804339.4,0"
+            with self.subTest(extra=extra):
+                files = self.write(item, "\n".join(rows + [late]) + "\n")
+                if ok:
+                    bars, dropped = parse_hourly(item, *files)
+                    self.assertEqual((len(bars), dropped), (3, {}))
+                    self.assertEqual(bars[-1].available_ms, o + H)
+                else:
+                    with self.assertRaisesRegex(ValueError, "grid"):
+                        parse_hourly(item, *files)
+
     def test_hourly_off_grid_block_dropped_then_grid_resumes(self):
         # Format of BTCUSDT-1h-2018-02 lines 170-212 (after the exchange halt).
         item = PublicFile("spot_1h", "BTCUSDT", "2018-02")
