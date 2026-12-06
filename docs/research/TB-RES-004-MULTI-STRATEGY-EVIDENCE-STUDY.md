@@ -1,4 +1,4 @@
-# TB-RES-003 — Estudo de evidências para uma carteira multiestratégia
+# TB-RES-004 — Estudo de evidências para uma carteira multiestratégia
 
 **Data:** 2026-12-06 · **Estado:** DOCUMENTED (pesquisa). Não é decisão, não muda a frente única (TB-011), não autoriza rodar estratégia nem abrir o juiz 2025–2026 (D-036). A recomendação final é **proposta** para o Architecture Owner.
 **Base interna:** `trader-binance/develop@b19678b`; resultados TB-005-L, TB-006-C/E/F, TB-009-E, TB-010-C/D/E/F e auditoria D-035; relatório de fundo TB-RES-002 (pasta do projeto `pesquisa-consistencia/`), que **não é repetido aqui**.
@@ -55,7 +55,7 @@ Legenda de evidência externa: **A** = periódico revisado, amostra larga, com f
 | H4 | Reversão à média de curto prazo em BTC/ETH (RSI, Bollinger) | Provisão de liquidez | C (livros) | Diário / intradiário | Sim: P2a/P2b (todas rejeitadas) | — | Não |
 | H5 | Rompimento de volatilidade / confluência | Expansão após compressão | — independente | Intradiário | Sim: P5 15m–1d (nenhum gatilho passou; Fibonacci perdeu para o placebo) | — | Não |
 | H6 | Regime explícito (Tharp, DMI, HMM) escolhendo família | Mudança de regime | C | — | Parcial: regime P5 falhou no portão 3 (duração mediana 3 barras) | HMM/volatilidade, mas sem evidência externa forte | Não |
-| H7 | Carry de funding (Spot comprado + perpétuo vendido) | Prêmio pago por alavancados | A (BIS WP 1087, em TB-RES-002) | Dias a meses | Não (dados de funding coletados no TB-010-A) | Sim | **Sim** (perpétuo) |
+| H7 | Carry de funding (Spot comprado + perpétuo vendido) | Prêmio pago por alavancados | A (BIS WP 1087, em TB-RES-002) | Dias a meses | Não; pré-registro C1 em andamento (PR #61, D-039) | Sim, regras no C1 | **Sim** (perpétuo) |
 | H8 | Momentum intradiário (15 min–3 h) | Provisão de liquidez | C [11] | Meia hora (BTC) | Sim: EMA 1h, P5 15m/1h/4h, D1 h = 4 (todos negativos) | Variante de Shen et al. | Não |
 | H9 | Sinais de terceiros (MQL5, Telegram, vitrines) | — | — (sem auditoria) [9] | — | Não | Não recomendado | — |
 
@@ -104,9 +104,9 @@ Valores são **expectativas qualitativas** a partir da literatura e dos nossos r
 | **Custos** | Base 10 + 5 bps; estresses 20 + 15 e 40 + 35 bps (como D-014); arredondamento e mínimos de ordem com 10.000 USDT e verificação em 200 USDT (D-037) |
 | **Janela** | Aquecimento de 365 dias; medida de 2020-07 a 2024-12 (todos os dados já usados em famílias anteriores, por isso o N cresce); **2025–2026 selados** |
 | **Configurações** | **1 principal** (acima) + **1 controle** (o mesmo só em BTC). Nada mais é escolhido; análises de sensibilidade (15 e 30 moedas, vol-alvo 20% e 30%) são reportadas mas **não podem virar a escolhida** |
-| **N** | 73 → 75 |
+| **N** | +2 sobre o N vigente na data do pré-registro (73 → 75 se nada mais rodar antes; 85 → 87 se o C1 de carry, PR #61, rodar primeiro) |
 | **Benchmarks** | BTC comprar-e-manter; pesos iguais das 20 comprar-e-manter; D4 BTC+ETH média 50 com vol 50% (melhor resultado interno); controle só-BTC |
-| **Critérios de aprovação (todos)** | 1) Sharpe líquido > 0 e retorno líquido > 0 no estresse severo; 2) **mesmo portão 2 do D4**: queda máx. ≤ 60% da do BTC e retorno ≥ 50% do retorno do BTC no período; 3) DSR ≥ 0,95 com N = 75; 4) nulo de entradas aleatórias com a mesma exposição média: p ≤ 0,05; 5) positivo em ≥ 60% dos semestres; 6) nenhuma moeda responde por > 30% do lucro; 7) queda máx. **e** Sharpe melhores que os do D4 de referência (senão é a mesma fonte, sem ganho) |
+| **Critérios de aprovação (todos)** | 1) Sharpe líquido > 0 e retorno líquido > 0 no estresse severo; 2) **mesmo portão 2 do D4**: queda máx. ≤ 60% da do BTC e retorno ≥ 50% do retorno do BTC no período; 3) DSR ≥ 0,95 com o N acumulado; 4) nulo de entradas aleatórias com a mesma exposição média: p ≤ 0,05; 5) positivo em ≥ 60% dos semestres; 6) nenhuma moeda responde por > 30% do lucro; 7) queda máx. **e** Sharpe melhores que os do D4 de referência (senão é a mesma fonte, sem ganho) |
 | **Reprovação** | Falhar em qualquer critério. Sem reajuste de horizontes, vol-alvo, universo ou janela sobre 2020–2024 |
 | **Controle de múltiplas tentativas** | Ledger `docs/research/ledger/`; PBO não se aplica a uma configuração única, por isso não há "melhor de N"; DSR com o N acumulado |
 | **Correlação a medir** | Contra BTC, D4 e (se houver mandato) carry de funding, inteira e nos 10% piores dias do BTC |
@@ -127,13 +127,13 @@ Valores são **expectativas qualitativas** a partir da literatura e dos nossos r
 
 ## 8. Recomendação e próximo passo único
 
-**Recomendação:** H1 é a próxima família a pré-registrar, com uma configuração principal e um controle, critérios da seção 6 e N = 75. Não recomendo abrir agora reversão, rompimento, regime explícito ou alocador multiestratégia: os três primeiros já foram reprovados em nossos dados sem hipótese nova, e o alocador não tem duas fontes para alocar.
+**Recomendação:** H1 é a próxima família a pré-registrar, com uma configuração principal e um controle, critérios da seção 6 e N acumulado + 2. Não recomendo abrir agora reversão, rompimento, regime explícito ou alocador multiestratégia: os três primeiros já foram reprovados em nossos dados sem hipótese nova, e o alocador não tem duas fontes para alocar.
 
 **Decisões do Owner antes de qualquer execução:**
 1. Aceitar H1 como próxima família, e quando: depois do TB-011-C (recomendado, para que rode já na corretora simulada) ou agora em paralelo.
 2. Aceitar sinal diário com execução intradiária (seção 5) em vez de sinal de 15 min–3 h.
 3. Se uma configuração aprovada poderá ir ao juiz 2025–2026.
-4. (Opcional, separado) Autorizar o **estudo offline** de carry de funding (H7) como candidata a segunda fonte; operar continuaria exigindo mandato de derivativos.
+4. O estudo offline de carry de funding (H7) já tem pré-registro próprio em outra frente: família C1, `docs/research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md` (PR #61, D-039). Este estudo não redefine suas regras; a correlação H1 × C1 deve ser medida quando os dois tiverem resultado. Operar carry continua exigindo mandato de derivativos.
 
 **Próximo passo único:** com o aceite do Owner, commitar o pré-registro da seção 6 como documento próprio, antes de qualquer código ou dado.
 
