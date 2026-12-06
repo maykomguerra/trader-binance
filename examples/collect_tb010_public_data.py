@@ -47,6 +47,8 @@ SCHEMA = "TB-010-HOURLY-SYMBOL-MONTHS/v1"
 def fetch(url: str, max_bytes: int) -> bytes:
     try:
         return https_get(url, max_bytes)
+    except OSError as exc:  # connection reset mid-read (WinError 10054): retryable
+        raise ValueError(f"network error for {url}: {exc}") from exc
     except ValueError as exc:
         if str(exc).startswith("HTTP 404"):
             raise ArchiveNotFound(str(exc)) from exc
@@ -127,7 +129,7 @@ def main() -> int:
     c.add_argument("--from", dest="first")
     c.add_argument("--to", dest="last")
     c.add_argument("--data-dir", type=Path, required=True)
-    c.add_argument("--retries", type=int, default=3)
+    c.add_argument("--retries", type=int, default=5)
     args = p.parse_args()
     try:
         return select(args) if args.command == "select" else collect(args)

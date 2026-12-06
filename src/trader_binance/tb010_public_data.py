@@ -68,6 +68,10 @@ METRICS_HEADER = (
 HOURLY_ANOMALIES = (
     "TRUNCATED_CANDLE", "ZERO_VOLUME_CANDLE", "NON_POSITIVE_PRICE",
     "INCONSISTENT_OHLC", "GHOST_ROW_AFTER_TRUNCATION",
+    # Same rule as TB-009-E (kline_archive.MAINTENANCE_GHOST): on the grid,
+    # after the previous row, inside the month, close time BEFORE open time,
+    # zero volume and zero trades (exchange maintenance, e.g. 2020-12-21).
+    "ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN",
 )
 
 Fetch = Callable[[str, int], bytes]
@@ -260,6 +264,11 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
                 raise ValueError("Spot kline must have exactly 12 headerless columns")
             opening = _uint(values[0], "open time")
             closing = _uint(values[6], "close time")
+            if (closing < opening and opening % _HOUR_MS == 0 and opening > previous
+                    and lo <= opening < hi and values[8] == "0"
+                    and _dec(values[5], "volume") == 0 and _dec(values[7], "quote volume") == 0):
+                dropped["ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN"] += 1
+                continue
             if opening % _HOUR_MS or not opening < closing <= opening + _HOUR_MS - 1:
                 raise ValueError("timestamps not on the UTC hour grid or not in milliseconds")
             if opening <= previous:

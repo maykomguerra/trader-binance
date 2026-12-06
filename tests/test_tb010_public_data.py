@@ -159,6 +159,18 @@ class ReaderTest(Base):
             item, hourly_csv(2024, 3, 4, truncate_last=True)))
         self.assertEqual((len(bars), dropped), (3, {"TRUNCATED_CANDLE": 1}))
 
+    def test_hourly_maintenance_row_dropped(self):
+        # Format of AAVEUSDT-1h-2020-12 line 495 (2020-12-21 maintenance).
+        item = PublicFile("spot_1h", "AAVEUSDT", "2020-12")
+        rows = hourly_csv(2020, 12, 3).splitlines()
+        o = ms(2020, 12, 1) + 3 * H
+        ghost = f"{o},79.81,79.81,79.81,79.81,0.00000000,{o - 754773},0.00000000,0,0.0,0.0,0"
+        bars, dropped = parse_hourly(item, *self.write(item, "\n".join(rows + [ghost]) + "\n"))
+        self.assertEqual((len(bars), dropped), (3, {"ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN": 1}))
+        traded = ghost.replace(",0,0.0,0.0,0", ",5,0.0,0.0,0")
+        with self.assertRaisesRegex(ValueError, "grid"):
+            parse_hourly(item, *self.write(item, "\n".join(rows + [traded]) + "\n"))
+
     def test_hourly_integrity_failures_refused(self):
         item = PublicFile("spot_1h", "BTCUSDT", "2024-03")
         rows = hourly_csv(2024, 3, 3).splitlines()
