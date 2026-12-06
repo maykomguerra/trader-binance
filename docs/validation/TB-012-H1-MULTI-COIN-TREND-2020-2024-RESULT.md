@@ -61,9 +61,9 @@ Por ano, principal × BTC: 2020 +39% × +301%; 2021 +42% × +60%; **2022 −12% 
 3. **Não supera o D4.** Mais complexa, com 27 vezes mais operações, e Sharpe menor. O portão 7 cumpriu seu papel.
 4. **O controle só BTC foi melhor que a principal** (Sharpe 1,32, p = 0,079), mas também não venceu o nulo e não é candidato. Não pode substituir a principal (seção 4 do pré-registro).
 
-## Decisão proposta
+## Decisão
 
-**D-042 (proposta):** arquivar a H1 como REJEITADA, sem ajustar horizontes, σ\*, universo, limiar, janela ou custo sobre 2020–2024 e sem rodar sensibilidades. Não levar a H1 nem o controle ao juiz 2025–2026. Registrar como aprendizado: (a) com sinal diário e Spot sem alavancagem, dividir por 20 deixa a carteira quase toda em caixa; (b) a regra não é executável com ~US$ 200; (c) o D4 segue sendo a melhor evidência. Nova versão só com hipótese nova e novo pré-registro.
+**D-042 (aprovada pelo Owner em 2026-12-06):** arquivar a H1 como REJEITADA, sem ajustar horizontes, σ\*, universo, limiar, janela ou custo sobre 2020–2024 e sem rodar sensibilidades. Não levar a H1 nem o controle ao juiz 2025–2026. Registrar como aprendizado: (a) com sinal diário e Spot sem alavancagem, dividir por 20 deixa a carteira quase toda em caixa; (b) a regra não é executável com ~US$ 200; (c) o D4 segue sendo a melhor evidência. Nova versão só com hipótese nova e novo pré-registro.
 
 ## Limites
 
