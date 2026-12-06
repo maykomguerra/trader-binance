@@ -434,6 +434,9 @@ def evaluate_strategy(
                     bar.source_event_id, bar.close_time, DecisionState.RISK_STOP,
                     None, IntentSide.SELL,
                 ))
+                # TB-009: after a stop the position is flat; the strategy must
+                # see that, or a "keep previous" rule would re-buy at once.
+                previous = _ZERO
                 continue
         target = _check_target(spec.target_exposure(admitted.bars, previous), previous)
         side: IntentSide | None = None

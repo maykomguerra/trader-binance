@@ -58,6 +58,8 @@ jobs:
         run: python examples/offline_multi_archive_demo.py
       - name: Run retrospective external-input research on generated offline fixtures
         run: python examples/offline_external_research_demo.py
+      - name: Run TB-009 confluence funnel demo (synthetic, offline)
+        run: python examples/offline_confluence_funnel_demo.py
       - name: TB-005-L CLIs parse (no network in CI)
         run: |
           python examples/collect_binance_spot_history.py --help > /dev/null

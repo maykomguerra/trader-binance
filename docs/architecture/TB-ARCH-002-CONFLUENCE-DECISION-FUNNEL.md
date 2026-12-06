@@ -146,7 +146,7 @@ O problema clássico é que topos, fundos e Fibonacci são desenhados **depois**
 | **Estrutura de tendência (Dow)** | alta = últimos dois fundos confirmados ascendentes e último topo acima do anterior; "fim de topo" = falha em fazer topo maior **e** fechamento abaixo do último fundo confirmado | barra do fechamento que rompe |
 | **Níveis de Fibonacci** | do último fundo confirmado `L` ao último topo confirmado `H` (alta): `nível_r = H − r × (H − L)`, `r ∈ {0,382; 0,5; 0,618}` fixos | quando ambos os pivôs estão confirmados |
 | **Toque com rejeição** | mínima dentro de `± 0,25 × ATR` do nível e fechamento acima dele | fechamento da barra |
-| **Alvos por extensão** | `H + e × (H − L)`, `e ∈ {1,272; 1,618}`; usados só para calcular R:R esperado | idem |
+| **Alvos por extensão** | `L + e × (H − L)` (corrigido na TB-009-B; antes `H + e × (H − L)`), `e ∈ {1,272; 1,618}`; usados só para calcular R:R esperado | idem |
 | **Zona de suporte/resistência** | ≥ 2 pivôs confirmados dentro de `0,5 × ATR` | último pivô confirmado |
 | **Padrões** (poucos, pré-registrados) | ex.: fundo duplo = dois fundos confirmados dentro de `0,5 × ATR` com topo intermediário, ativado no fechamento acima do topo intermediário; engolfo de alta com definição numérica | fechamento da barra de ativação |
 
