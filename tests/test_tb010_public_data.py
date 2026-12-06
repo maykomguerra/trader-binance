@@ -15,7 +15,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 from trader_binance.tb010_public_data import (
     ARCHIVE_ROOT, ArchiveNotFound, PublicFile, collect_public_files, parse_funding,
-    parse_hourly, parse_metrics, plan_public_files, select_liquid_symbol_months,
+    UM_KLINE_HEADER, parse_hourly, parse_metrics, parse_um_hourly, plan_public_files,
+    select_liquid_symbol_months,
 )
 
 UTC = timezone.utc
@@ -268,3 +269,73 @@ class SelectionTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PerpetualKlinesTest(Base):
+    """TB-RES-003 C1-1: USD-M perpetual and mark price 1h (historical data only)."""
+
+    def _write(self, item: PublicFile, text: str) -> tuple[Path, Path]:
+        self.root.mkdir(parents=True, exist_ok=True)
+        raw = zipped(item.zip_name, text)
+        z = self.root / item.zip_name
+        z.write_bytes(raw)
+        c = self.root / (item.zip_name + ".CHECKSUM")
+        c.write_text(f"{hashlib.sha256(raw).hexdigest()}  {item.zip_name}\n")
+        return z, c
+
+    def test_urls_and_sealed_period(self):
+        k = plan_public_files("um_1h", "BTCUSDT", "2024-12", "2024-12")[0]
+        m = plan_public_files("um_mark_1h", "BTCUSDT", "2024-12", "2024-12")[0]
+        self.assertEqual(k.zip_url, ARCHIVE_ROOT + "futures/um/monthly/klines/BTCUSDT/1h/"
+                         "BTCUSDT-1h-2024-12.zip")
+        self.assertEqual(m.zip_url, ARCHIVE_ROOT + "futures/um/monthly/markPriceKlines/BTCUSDT/"
+                         "1h/BTCUSDT-1h-2024-12.zip")
+        for kind in ("um_1h", "um_mark_1h"):
+            with self.assertRaises(ValueError):
+                plan_public_files(kind, "BTCUSDT", "2024-12", "2025-01")
+
+    def test_mark_price_with_header_and_zero_volume_is_kept(self):
+        item = PublicFile("um_mark_1h", "BTCUSDT", "2024-03")
+        base = ms(2024, 3, 1)
+        rows = [",".join(UM_KLINE_HEADER)] + [
+            f"{base + i * H},100,101,99,100.5,0,{base + i * H + H - 1},0,0,0,0,0" for i in range(3)]
+        bars, dropped = parse_um_hourly(item, *self._write(item, "\n".join(rows) + "\n"))
+        self.assertEqual(len(bars), 3)
+        self.assertEqual(dropped, {})
+        self.assertEqual(bars[0].available_ms, base + H)
+        self.assertEqual(bars[2].high, Decimal("101"))
+
+    def test_headerless_and_anomalies_counted(self):
+        item = PublicFile("um_1h", "ETHUSDT", "2020-01")
+        base = ms(2020, 1, 1)
+        rows = [
+            f"{base},10,11,9,10,5,{base + H - 1},50,3,1,10,0",
+            f"{base},10,11,9,10,5,{base + H - 1},50,3,1,10,0",            # duplicate
+            f"{base + H + 5},10,11,9,10,5,{base + 2 * H},50,3,1,10,0",    # off grid
+            f"{base + 2 * H},10,9,11,10,5,{base + 3 * H - 1},50,3,1,10,0",  # high < low
+            f"{base + 3 * H},10,11,9,10,5,{base + 3 * H + 100},50,3,1,10,0",  # truncated
+        ]
+        bars, dropped = parse_um_hourly(item, *self._write(item, "\n".join(rows) + "\n"))
+        self.assertEqual(len(bars), 1)
+        self.assertEqual(dropped, {"DUPLICATE_OR_OUT_OF_ORDER": 1, "OFF_GRID_CANDLE": 1,
+                                   "INCONSISTENT_OHLC": 1, "TRUNCATED_CANDLE": 1})
+
+    def test_unknown_header_and_outside_month_refused(self):
+        item = PublicFile("um_1h", "ETHUSDT", "2020-01")
+        with self.assertRaises(ValueError):
+            parse_um_hourly(item, *self._write(item, "time,o,h,l,c\n"))
+        item2 = PublicFile("um_1h", "ETHUSDT", "2020-02")
+        out = ms(2020, 3, 1)
+        with self.assertRaises(ValueError):
+            parse_um_hourly(item2, *self._write(
+                item2, f"{out},10,11,9,10,5,{out + H - 1},50,3,1,10,0\n"))
+
+    def test_collect_records_receipt_usage(self):
+        host = FakeHost()
+        item = PublicFile("um_1h", "BTCUSDT", "2024-01")
+        base = ms(2024, 1, 1)
+        host.add(item, f"{base},10,11,9,10,5,{base + H - 1},50,3,1,10,0\n")
+        got = collect_public_files((item,), self.root, host, clock=CLOCK)
+        self.assertEqual(got[0].status, "DOWNLOADED_VERIFIED")
+        receipt = (self.root / "um_1h" / "BTCUSDT" / (item.zip_name + ".receipt.json")).read_text()
+        self.assertIn("HISTORICAL_DATA_ONLY_OFFLINE_CARRY_STUDY", receipt)
