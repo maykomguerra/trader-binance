@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { isScenario, scenarioOptions } from "../model";
 
-export type OfflineRoute = "/dashboard" | "/markets" | "/screener";
+export type OfflineRoute = "/dashboard" | "/markets" | "/screener" | "/paper";
 
 interface AppShellProps {
   readonly route: OfflineRoute;
@@ -14,19 +14,24 @@ const navItems: readonly { route: OfflineRoute; name: string; icon: string }[] =
   { route: "/dashboard", name: "Dashboard", icon: "⌂" },
   { route: "/markets", name: "Mercados", icon: "⌁" },
   { route: "/screener", name: "Screener", icon: "S" },
+  { route: "/paper", name: "Conta simulada", icon: "$" },
 ];
 
 export function AppShell({ route, scenario, onScenarioChange, children }: AppShellProps) {
   const safeScenario = isScenario(scenario) ? scenario : "";
   const pageTitle = route === "/dashboard" ? "Visão geral"
     : route === "/markets" ? "Mercados sintéticos"
+    : route === "/paper" ? "Conta simulada · paper trading offline"
     : "Screener local";
+  const paper = route === "/paper";
 
   return (
     <div className="app-frame">
       <div className="demo-banner" role="note">
         <span aria-hidden="true" className="demo-pulse" />
-        DEMO OFFLINE · 100% SINTÉTICO · SEM CONEXÃO BINANCE · SEM ORDENS
+        {paper
+          ? "SIMULAÇÃO OFFLINE · CONTA VIRTUAL · SEM CONEXÃO BINANCE · SEM ORDENS REAIS"
+          : "DEMO OFFLINE · 100% SINTÉTICO · SEM CONEXÃO BINANCE · SEM ORDENS"}
       </div>
 
       <aside className="sidebar">
@@ -55,6 +60,7 @@ export function AppShell({ route, scenario, onScenarioChange, children }: AppShe
 
       <header className="topbar">
         <div><p className="eyebrow">Trader Binance · MVP offline</p><strong>{pageTitle}</strong></div>
+        {paper ? <span className="sim-seal sim-seal-large">SIMULADO · sem ordens reais</span> : (
         <label className="scenario-control">
           <span>Cenário demonstrativo</span>
           <select
@@ -68,6 +74,7 @@ export function AppShell({ route, scenario, onScenarioChange, children }: AppShe
             ))}
           </select>
         </label>
+        )}
       </header>
       <main id="main-content" className="main-content">{children}</main>
     </div>
