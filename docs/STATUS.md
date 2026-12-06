@@ -35,6 +35,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-006-D/E real | P2a+P2b em BTCUSDT/ETHUSDT e P3 em ETHBTC, 1d 2018–2024, N = 22 | RUNTIME_VALIDATED (offline); **negativo, todas rejeitadas** | [resultado](validation/TB-006-E-P2-P3-DAILY-2018-2024-RESULT.md) |
 | TB-007-A | Motor de risco independente: 2% por operação via stop 2×ATR, trava mensal 6%, −20% a cada −10% de drawdown, BTC+ETH ≤ 50%, recusa abaixo do mínimo, auditoria SHA-256 | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-007-A-OFFLINE-RISK-ENGINE.md) |
 | TB-006-F | Pré-registro P4 (momentum transversal semanal das 20 USDT mais líquidas, N = 6) + avaliador de carteira multi-moeda com motor de risco, benchmarks BTC e pesos iguais, universo com deslistados | IMPLEMENTED (só dados sintéticos) | [pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md), [doc](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md) |
+| TB-ARCH-002 | Arquitetura do funil de decisão por confluência (regime, setups, Fibonacci/topos e fundos objetivos, notícias ponto-no-tempo, meta/stop diário) e roadmap TB-009 | DOCUMENTED (proposta, D-021) | [doc](architecture/TB-ARCH-002-CONFLUENCE-DECISION-FUNNEL.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 337 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
