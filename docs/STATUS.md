@@ -2,13 +2,13 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-06 (TB-011-E validada com 2024; TB-011 concluído).
+**Atualizado em:** 2026-12-06 (TB-012-H1 executada e rejeitada; D-042 proposta).
 
 ## Frente única atual
 
 **TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Feito:** TB-011-B, ledger financeiro único ([doc](implementation/TB-011-B-FINANCIAL-LEDGER.md)); TB-011-C, corretora simulada com filtros declarados em arquivo, `client_order_id` idempotente e ordem só com decisão do motor de risco ([doc](implementation/TB-011-C-SIMULATED-SPOT-BROKER.md)); TB-011-D, loop de paper trading offline com kill switch, stop intradiário e retomada byte a byte ([doc](implementation/TB-011-D-OFFLINE-PAPER-LOOP.md)). 2024 BTC/ETH 1h rodou na máquina do Owner, com retomada idêntica e zero recusas por mínimo em 200 USDT ([resultado](validation/TB-011-D-PAPER-LOOP-2024-RUNTIME-RESULT.md)); TB-011-E, relatório da conta relido do ledger e página "Conta simulada" na UI ([doc](implementation/TB-011-E-SIMULATED-ACCOUNT-MONITORING.md)), aberta com as execuções reais de 2024 na máquina do Owner: tudo reconciliado com o ledger ([resultado](validation/TB-011-E-SIMULATED-ACCOUNT-2024-RUNTIME-RESULT.md)). **TB-011 concluído (offline):** todas as fatias B–E entregues. **Próximo passo:** decisão do Owner entre os itens "depois do TB-011" do plano (paper trading para frente com velas posteriores ao juiz, adaptador Testnet/Demo TB-008 ou nova família de estratégia). Sem Binance, credenciais, ordens ou dados de 2025–2026.
 
-**Pesquisa independente (não muda a frente):** [TB-RES-002](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) versionado como pesquisa documentada; [pré-registro TB-RES-003](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) do estudo offline de carry de funding (D-039), ainda **não executado**: faltam velas e mark price do perpétuo (arquivos públicos) e o avaliador. D4 como camada de proteção é só proposta (D-040).
+**Pesquisa independente (não muda a frente):** [TB-RES-002](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) versionado como pesquisa documentada; [pré-registro TB-RES-003](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) do estudo offline de carry de funding (D-039), ainda **não executado**: faltam velas e mark price do perpétuo (arquivos públicos) e o avaliador. D4 como camada de proteção é só proposta (D-040). **TB-012-H1 executada e rejeitada** ([resultado](validation/TB-012-H1-MULTI-COIN-TREND-2020-2024-RESULT.md)): menor queda do programa (25,5%), mas retorno de 13% do BTC, não vence o nulo nem o D4; arquivamento proposto (D-042). N = 87.
 
 **TB-010 encerrado** (D-036): quatro famílias sem finalista; juiz 2025–2026 selado e intocado; melhor evidência é o filtro de tendência D4 (D-034); correções da auditoria D-035 aplicadas no laboratório pela [TB-011-A](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) (D-038), com avaliador de carteira com caixa explícito e RiskEngine, sem estratégia ligada; corrigir o laboratório não aprova estratégia. N = 73.
 
@@ -67,10 +67,10 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-RES-002 | Pesquisa: de onde vem a consistência no mercado e o que isso muda no projeto | DOCUMENTED (pesquisa; não é decisão) | [doc](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) |
 | TB-RES-003 | Pré-registro C1: carry de funding Spot + perpétuo, offline, 12 variantes, N = 85, 8 portões | DOCUMENTED (D-039); não executado; não amplia a D-001 | [pré-registro](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) |
 | TB-RES-004 | Estudo de evidências para carteira multiestratégia: fontes verificadas, catálogo por hipótese, correlação esperada, rascunho de pré-registro H1 (tendência temporal multi-moeda em conjunto, vol-alvo, caixa) | DOCUMENTED (proposta; nada rodado) | [estudo](research/TB-RES-004-MULTI-STRATEGY-EVIDENCE-STUDY.md) |
-| TB-012-H1 | Pré-registro: tendência temporal em 20 moedas, 9 horizontes Donchian combinados, vol-alvo 50%, caixa USDT; 1 principal + 1 controle; N = 87; 8 portões | DOCUMENTED (D-041); não executado; roda só depois da TB-011-C | [pré-registro](research/TB-012-H1-MULTI-COIN-TREND-PREREGISTRATION.md) |
+| TB-012-H1 | Tendência temporal em 20 moedas, 9 horizontes Donchian combinados, vol-alvo 50%, caixa USDT; 1 principal + 1 controle; N = 87; 8 portões | RUNTIME_VALIDATED (offline, rodada única na máquina do Owner); **negativo, principal REJEITADA** (portões 2, 3, 4, 7): +160%, Sharpe 1,22, queda 25,5%, nulo p = 0,25, abaixo do D4; D-042 proposta | [pré-registro](research/TB-012-H1-MULTI-COIN-TREND-PREREGISTRATION.md), [resultado](validation/TB-012-H1-MULTI-COIN-TREND-2020-2024-RESULT.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 456 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 456 testes Python do núcleo (stdlib `unittest`) + 60 da pesquisa TB-010/TB-011-A/TB-012-H1 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
@@ -81,9 +81,8 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Backlog (ordem do TB-011)
 
-1. TB-012-H1: pré-registro da tendência temporal multi-moeda (TB-RES-004 H1), aprovado tecnicamente pelo Owner para formalizar; executar só depois do pré-registro, sem flexibilizar critérios.
+1. ~~TB-012-H1~~: pré-registrada (D-041) e executada uma vez; rejeitada (D-042 proposta).
 2. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
 3. ~~TB-011-A~~ (D-038), ~~TB-011-B~~ (ledger), ~~TB-011-C~~ (corretora simulada) e ~~TB-011-D~~ (loop de paper trading) concluídas.
 4. Pesquisa paralela, fora da frente: TB-RES-003 C1-0 a C1-4 (inventário de funding, coleta pública de velas/mark price do perpétuo, avaliador, rodada única).
-5. TB-012-H1: implementar e rodar uma vez o pré-registro (D-041), só depois da TB-011-C.
-6. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
+5. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
