@@ -437,3 +437,149 @@ def shifted_null(panel: DailyPanel, targets: np.ndarray, first: int, last: int,
         t2[first - 1:last] = np.roll(targets[first - 1:last], k, axis=0)
         out[i] = sharpe(simulate(panel, t2, first, last, gross, steps).returns)
     return actual, out
+
+
+# --- D-018 informative overlay (Owner decision 2026-12-06: not used by gates) --
+
+def mean_true_range(panel: DailyPanel, t: int, j: int, bars: int) -> float | None:
+    """Simple mean true range of the ``bars`` daily candles ending at row t,
+    all inside one epoch and present; None otherwise (TB-011-A convention)."""
+    lo = t - bars
+    if lo < 0 or panel.ep_start[t, j] < 0 or lo < panel.ep_start[t, j]:
+        return None
+    h, low, c = panel.high[lo:t + 1, j], panel.low[lo:t + 1, j], panel.close[lo:t + 1, j]
+    if np.isnan(h).any() or np.isnan(low).any() or np.isnan(c).any():
+        return None
+    tr = np.maximum(h[1:] - low[1:], np.maximum(abs(h[1:] - c[:-1]), abs(low[1:] - c[:-1])))
+    return float(tr.mean())
+
+
+def simulate_d018(panel: DailyPanel, targets: np.ndarray, first: int, last: int,
+                  cfg: SimConfig, steps: np.ndarray | None = None, policy=None) -> tuple[
+                      SimResult, dict]:
+    """The same targets through the D-018 RiskEngine (TB-007-A, unchanged).
+
+    Platform semantics (TB-011-A/D): entry only from zero (no pyramiding or
+    resize), sized by the engine (2% risk to a 2xATR(20) stop, 6% monthly
+    lock, drawdown cut, BTC+ETH <= 50%), floored to the step and refused below
+    the minimum; exit when the target goes to zero or the stop is hit on a
+    daily close; every fill at the next open. Informative only.
+    """
+    from datetime import datetime, timezone
+    from decimal import Decimal
+
+    from trader_binance.risk_engine import (
+        AccountSnapshot, EntryRequest, OpenPosition, RiskEngine, RiskPolicy, RiskVerdict,
+        SymbolRules,
+    )
+
+    policy = policy or RiskPolicy()
+    S = len(panel.symbols)
+    steps = np.full(S, 1e-5) if steps is None else steps
+    window = targets[first - 1:last]
+    cols = np.flatnonzero(np.nan_to_num(window).any(axis=0)).tolist()
+    engines = {j: RiskEngine(policy, SymbolRules(panel.symbols[j], Decimal(repr(float(steps[j]))),
+                                                 Decimal(0), Decimal(repr(float(cfg.min_notional)))))
+               for j in cols}
+    dec = lambda x: Decimal(repr(float(x)))  # noqa: E731
+    n = last - first + 1
+    cash = cfg.capital
+    book: dict[int, list] = {}     # j -> [qty, entry, stop]
+    last_close = {j: panel.close[first - 1, j] for j in cols}
+    last_row = {j: first - 1 for j in cols}
+    pending_stop: set[int] = set()
+    pnl = {j: 0.0 for j in cols}
+    equity = np.zeros(n + 1)
+    equity[0] = cfg.capital
+    exposure, turnover, held = np.zeros(n), np.zeros(n), np.zeros(n, dtype=int)
+    res = SimResult(panel.days[first:last + 1], equity, np.zeros(n), exposure, turnover)
+    verdicts: dict[str, int] = {}
+    peak = cfg.capital
+    month_key, month_start = None, cfg.capital
+
+    def value() -> float:
+        return sum(q * last_close[j] for j, (q, _, _) in book.items())
+
+    def sell(j: int, px: float, i: int, cost: float, stop: bool) -> None:
+        nonlocal cash
+        q = book.pop(j)[0]
+        cash += q * px * (1 - cost)
+        pnl[j] += q * px * (1 - cost)
+        turnover[i] += q * px
+        res.trades += 1
+        res.sells += 1
+        key = "STOP_EXIT" if stop else "STRATEGY_EXIT"
+        verdicts[key] = verdicts.get(key, 0) + 1
+
+    for i in range(n):
+        t = first + i
+        for j in list(book):
+            if t > panel.ep_end[last_row[j], j] >= 0:
+                sell(j, last_close[j], i, max(cfg.cost, cfg.forced_cost), False)
+                res.forced_exits += 1
+                pending_stop.discard(j)
+        eq_prev = cash + value()
+        when = datetime.combine(panel.days[t], datetime.min.time(), tzinfo=timezone.utc)
+        key = (when.year, when.month)
+        if key != month_key:
+            month_key, month_start = key, max(eq_prev, 0.01)
+        peak = max(peak, eq_prev)
+        tg = np.nan_to_num(targets[t - 1])
+        for j in list(book):
+            if (j in pending_stop or tg[j] == 0) and not np.isnan(panel.open[t, j]):
+                sell(j, panel.open[t, j], i, cfg.cost, j in pending_stop)
+                pending_stop.discard(j)
+        order = sorted((j for j in cols if tg[j] > 0 and j not in book), key=lambda j: -tg[j])
+        for j in order:
+            ref = panel.close[t - 1, j]
+            if np.isnan(ref):
+                continue
+            eq_now = cash + value()
+            budget = min(tg[j] * eq_now, cash / (1 + cfg.cost))
+            if budget <= 0:
+                continue
+            atr = mean_true_range(panel, t - 1, j, policy.atr_period)
+            acct = AccountSnapshot(dec(max(eq_now, 0)), dec(max(peak, eq_now)), dec(month_start),
+                                   tuple(OpenPosition(panel.symbols[k], dec(q), dec(e),
+                                                      dec(last_close[k]), dec(s))
+                                         for k, (q, e, s) in book.items()))
+            d = engines[j].evaluate_entry(EntryRequest(
+                panel.symbols[j], f"d{t}", when, dec(ref),
+                None if atr is None else dec(atr), dec(budget / ref), acct))
+            k = f"ENTRY:{d.verdict.value}:{'+'.join(r.value for r in d.reasons)}"
+            verdicts[k] = verdicts.get(k, 0) + 1
+            if d.verdict is RiskVerdict.REJECTED:
+                continue
+            px = panel.open[t, j]
+            if np.isnan(px):
+                res.no_open_bar += 1
+                continue
+            q = float(d.approved_quantity)
+            if q * px * (1 + cfg.cost) > cash:
+                q = float(_floor(np.array(cash / (px * (1 + cfg.cost))), steps[j]))
+            if q <= 0 or q * px < cfg.min_notional:
+                res.refused_min_notional += 1
+                continue
+            cash -= q * px * (1 + cfg.cost)
+            pnl[j] -= q * px * (1 + cfg.cost)
+            turnover[i] += q * px
+            book[j] = [q, px, float(d.stop_price)]
+            res.trades += 1
+            res.buys += 1
+        for j in cols:
+            c = panel.close[t, j]
+            if not np.isnan(c):
+                last_close[j], last_row[j] = c, t
+                if j in book and c <= book[j][2]:
+                    pending_stop.add(j)
+        v = value()
+        equity[i + 1] = cash + v
+        exposure[i] = v / equity[i + 1] if equity[i + 1] > 0 else 0.0
+        turnover[i] /= equity[i] if equity[i] > 0 else 1.0
+        held[i] = len(book)
+    res.returns = equity[1:] / equity[:-1] - 1
+    for j, (q, _, _) in book.items():
+        pnl[j] += q * last_close[j]
+    res.pnl_by_symbol = {panel.symbols[j]: v for j, v in pnl.items() if v}
+    res.held_count = held
+    return res, dict(sorted(verdicts.items()))

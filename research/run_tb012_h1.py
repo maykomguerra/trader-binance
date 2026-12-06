@@ -4,7 +4,8 @@ Rules, gates and window are fixed in
 docs/research/TB-012-H1-MULTI-COIN-TREND-PREREGISTRATION.md (D-041).
 Reads the P4 1d public archives already collected (2025+ refused by the
 reader), reproduces D4 first (gate 7 stop rule), then evaluates the main
-configuration and the BTC-only control, writes a JSON report and appends
+configuration and the BTC-only control (gates WITHOUT the D-018 RiskEngine;
+the same targets through D-018 are reported apart, Owner decision 2026-12-06), writes a JSON report and appends
 both trials to the research ledger.
 
   $env:PYTHONPATH = "src;."
@@ -29,7 +30,7 @@ from research.tb010.exposure import ExposureConfig
 from research.tb010.exposure import target_weights as d4_targets
 from research.tb012.h1 import (
     DailyPanel, SimConfig, membership, panel_from_series, shifted_null,
-    signal_and_vol, simulate, summary, target_weights,
+    signal_and_vol, simulate, simulate_d018, summary, target_weights,
 )
 from trader_binance.overfitting import deflated_sharpe, sharpe_stats
 from trader_binance.paper_broker import load_declared_filters
@@ -188,6 +189,10 @@ def main() -> int:
                        "null_sharpe_p95": float(np.quantile(null, 0.95))}
         v200 = simulate(panel, tg, first, last, cost_cfg("base", capital=200.0), steps)
         row["verification_200_usdt"] = summary(v200)
+        # Owner decision 2026-12-06: the D-018 RiskEngine run is informative only.
+        r18, verdicts18 = simulate_d018(panel, tg, first, last, cost_cfg("base"), steps)
+        row["d018_informative_base"] = {"summary": summary(r18), "risk_decisions": verdicts18,
+                                        "used_by_gates": False}
         row["correlation"] = {
             "btc_hold": correlations(base.returns, btc_hold.returns, btc_hold.returns),
             "d4": correlations(base.returns, d4.returns, btc_hold.returns)}

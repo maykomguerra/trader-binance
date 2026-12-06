@@ -12,7 +12,7 @@ from research.tb010.exposure import simulate as d4_simulate
 from research.tb010.exposure import target_weights as d4_targets
 from research.tb012.h1 import (
     HORIZONS, SimConfig, donchian_long, membership, panel_from_series, shifted_null,
-    signal_and_vol, simulate, target_weights, universe_at,
+    signal_and_vol, simulate, simulate_d018, target_weights, universe_at,
 )
 from trader_binance.xs_data import DailyBar
 
@@ -200,6 +200,28 @@ class SimulatorTest(unittest.TestCase):
         got = float(mine.equity[-1] / mine.equity[0] - 1)
         self.assertLess(abs(got - ref), 0.01 * (1 + abs(ref)))
         self.assertTrue(math.isfinite(got))
+
+
+class D018OverlayTest(unittest.TestCase):
+    def test_risk_engine_only_reduces_and_caps_btc_eth_group(self):
+        n = 200
+        btc, eth = _walk(n, 31, drift=0.003), _walk(n, 32, drift=0.003)
+        p = panel_from_series({"BTCUSDT": _bars(btc), "ETHUSDT": _bars(eth)})
+        tg = np.full((n, 2), 0.5)
+        free = simulate(p, tg, 60, n - 1, SimConfig())
+        res, verdicts = simulate_d018(p, tg, 60, n - 1, SimConfig())
+        self.assertLessEqual(res.exposure[0], 0.5 + 0.01)   # group cap 50% at entry
+        self.assertIn("ENTRY:REDUCED:GROUP_EXPOSURE_CAP", verdicts)
+        self.assertLess(res.exposure.mean(), free.exposure.mean())
+        self.assertTrue(any(k.startswith("ENTRY:") for k in verdicts))
+        self.assertGreater(res.buys, 0)
+
+    def test_zero_targets_mean_no_decision(self):
+        n = 80
+        p = panel_from_series({"BTCUSDT": _bars(_walk(n, 3))})
+        res, verdicts = simulate_d018(p, np.zeros((n, 1)), 30, n - 1, SimConfig())
+        self.assertEqual(verdicts, {})
+        self.assertTrue(np.all(res.equity == 10_000.0))
 
 
 if __name__ == "__main__":
