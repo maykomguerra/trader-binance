@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-010 — descoberta por IA com juiz único 2025–2026** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Próximo passo:** terminar a coleta 1h (TB-010-A) e rodar o estudo D1 pré-registrado ([TB-010-C](research/TB-010-C-D1-PREREGISTRATION.md), N = 52) na máquina do Owner. P5 (D3) arquivada (D-026). P1–P4 arquivadas (D-015, D-019, D-022); N = 40.
+**TB-010 — descoberta por IA com juiz único 2025–2026** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Próximo passo:** pré-registro D1b (mesmo sinal do D1 com construção de carteira de menor giro e freio de risco), seguido da família D2. D1 arquivada (D-028); P5 (D3) arquivada (D-026). P1–P4 arquivadas (D-015, D-019, D-022); N = 52.
 
 ## Entregas
 
@@ -46,6 +46,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-010-A | Coletor público 1h (com fluxo comprador agressor), funding e métricas dos futuros só como informação; 2025+ recusado; seleção de coleta top-N por volume | IMPLEMENTED (só dados gerados); coleta real pendente na máquina do Owner | [doc](implementation/TB-010-A-PUBLIC-DATA-COLLECTOR.md) |
 | TB-010-B | Painel 1h, indicadores causais (fluxo comprador, funding), walk-forward com purga, carteira top-K com custos, nulo aleatório, portões e ledger (`research/`, numpy) | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-010-B-PANEL-FEATURES-EVALUATOR.md) |
 | TB-010-C | Pré-registro D1: ridge transversal, 12 variantes, N = 52 | DOCUMENTED (D-027) | [pré-registro](research/TB-010-C-D1-PREREGISTRATION.md) |
+| TB-010-A/C real | Coleta 1h (322 moedas, 3,14 mi velas) + funding; D1 em 2019–2024 | RUNTIME_VALIDATED (offline); **negativo nos portões, 12/12 rejeitadas**; vence o nulo antes dos custos | [resultado](validation/TB-010-C-D1-RIDGE-XS-2019-2024-RESULT.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 397 testes Python do núcleo (stdlib `unittest`) + 8 da pesquisa TB-010 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
