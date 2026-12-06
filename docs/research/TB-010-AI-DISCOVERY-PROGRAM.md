@@ -35,7 +35,7 @@ Todos os arquivos vêm do `data.binance.vision`, anônimos, pela exceção da D-
 | --- | --- | --- | --- |
 | D1 | **Modelos de previsão** | prever o retorno de 1 dia e de 4 h (transversal: ranking entre moedas; temporal: cada moeda contra o caixa) com regressão regularizada e gradient boosting; walk-forward com purga e embargo (López de Prado) | cada combinação de modelo + alvo + conjunto de features + hiperparâmetros |
 | D2 | **Regras geradas** | programação genética de regras legíveis (indicadores, limiares, operadores), com penalidade de complexidade e validação interna | cada regra avaliada na validação interna |
-| D3 | **Confluência P5** | conforme o pré-registro TB-009-D, sem mudança | 48 + controles |
+| D3 | **Confluência P5** | conforme o pré-registro TB-009-D, sem mudança. **Arquivada (D-026):** falhou nos portões 1–3 ([TB-009-E](../validation/TB-009-E-P5-SETUP-AND-REGIME-GATES-RESULT.md)); a grade de 48 não roda | 12 usadas (N = 40) |
 | D4 | **Gestor de exposição** | alocação BTC/ETH/caixa com objetivo de **reduzir drawdown** mantendo parte do retorno (rede de segurança) | cada configuração |
 
 Ordem: D1 primeiro (maior chance e usa dados novos), depois D2, D3 e D4. Podem andar em paralelo quando não disputarem o mesmo tempo de máquina.
