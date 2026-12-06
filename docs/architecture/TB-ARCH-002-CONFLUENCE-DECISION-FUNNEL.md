@@ -17,6 +17,17 @@ A visão do Owner é tecnicamente correta em dois pontos que este documento tran
 1. **Decidir é um funil, não um gatilho.** Cada camada pode vetar; "não operar" é a saída padrão.
 2. **Cada elemento precisa de definição objetiva e de prova isolada** antes de entrar na combinação. Um elemento que só "parece funcionar" no gráfico entra como hipótese, não como regra.
 
+### 1.1 Papel do Owner e autonomia da plataforma
+
+Resposta do Owner em 2026-12-06: **o Owner não escolhe estratégia, componente nem tempo gráfico.** Ele informa apenas a **meta do dia (x%)** e o **stop do dia (y%)**; a plataforma pesquisa, estuda, compara e seleciona o que usar.
+
+Como isso se encaixa nas regras do projeto:
+
+- **Autônoma na pesquisa e na seleção.** Os agentes da plataforma propõem componentes, pré-registram, rodam os estudos, contam tudo no ledger e escolhem pelos portões objetivos (seção 4). Não é preciso o Owner aprovar cada componente; é preciso que cada um esteja pré-registrado antes dos dados.
+- **Não autônoma na promoção.** Nenhuma estratégia vai para produção automaticamente. Passar nos portões leva no máximo a paper trading/Testnet; **ordem real só com autorização expressa do Architecture Owner** (D-003).
+- **"Usar tudo o que a Binance oferece"** significa usar todos os dados públicos e tipos de ordem Spot úteis (limite, mercado, stop-limit, OCO) quando houver mandato de integração. Margem, futuros e alavancagem continuam fora (D-001); mudar isso é decisão do Owner, não da plataforma.
+- **Stop e risco por operação ficam provisórios.** O Owner decidirá os valores depois de muito tempo de operação simulada. Até lá, os parâmetros da D-018 (2% por operação, 6% ao mês etc.) são **padrão provisório de pesquisa e paper**, não decisão final.
+
 O risco novo é estatístico: **confluência multiplica graus de liberdade.** Cinco indicadores com três parâmetros cada geram milhares de combinações; alguma sempre "funciona" no passado. A seção 4 define como impedir isso.
 
 ## 2. O funil
@@ -82,13 +93,25 @@ Regras gerais, iguais às já em uso: **pré-registro antes dos dados**, walk-fo
 
 ### 4.2 Como limitar o overfitting da confluência
 
-1. **Orçamento de graus de liberdade declarado no pré-registro.** Proposta: no máximo **5 componentes**, cada um com **parâmetros da literatura, sem ajuste**; no máximo **2 limiares** de combinação; **1 timeframe de gatilho**. Grade total ≤ 12 variantes. Tudo entra no ledger; o N do DSR é o acumulado (hoje 28 + as novas).
+1. **Orçamento de graus de liberdade declarado no pré-registro.** Proposta: no máximo **5 componentes**, cada um com **parâmetros da literatura, sem ajuste**; no máximo **2 limiares** de combinação; grade ≤ 12 variantes **por tempo gráfico**. Tudo entra no ledger; o N do DSR é o acumulado (hoje 28 + as novas, incluindo todos os tempos gráficos testados).
 2. **Regra de combinação simples e fixa**: votos iguais (`+1` a favor, `0` neutro, `−1` contra), entra se `soma ≥ k` com `k ∈ {2, 3}`. **Sem pesos estimados**, sem árvore de decisão, sem aprendizado de máquina nesta etapa. Pesos ótimos estimados no passado são a forma mais rápida de overfitting.
 3. **Comparação contra cada componente isolado e contra o acaso.** Um filtro que "melhora" só porque reduz o número de operações precisa vencer entradas aleatórias com a mesma frequência.
 4. **Ablação:** retirar um componente de cada vez. Se tirar não piora, o componente sai (parcimônia).
 5. **Componentes já rejeitados** (D-013, D-015, D-019) só voltam como **componentes**, com hipótese escrita de por que funcionariam combinados, e contam no N.
 6. **Poder estatístico:** ser seletivo reduz o número de operações. Proposta: ≥ 100 operações fora da amostra somando BTCUSDT e ETHUSDT; abaixo disso o resultado é INCONCLUSIVE, não aprovado.
-7. **2025 continua selado** e é aberto **uma vez**, só para a configuração final pré-registrada. Os meses já fechados de 2026 ficam como segundo holdout, também selado, para confirmar o que passar em 2025.
+7. **Tempo gráfico é hipótese testada, não escolha.** Ver 4.3.
+8. **2025 continua selado** e é aberto **uma vez**, só para a configuração final pré-registrada. Os meses já fechados de 2026 ficam como segundo holdout, também selado, para confirmar o que passar em 2025.
+
+### 4.3 Qual tempo gráfico é "o mais assertivo"
+
+O Owner quer o tempo gráfico mais assertivo e com melhor tempo de estudo. Isso vira um teste, não uma opinião:
+
+- **Candidatos pré-registrados:** **15m, 1h, 4h e 1d** para o gatilho; regime sempre em 1d (o contexto maior). 1m e 5m ficam fora: os custos de ida e volta (~0,2% mais slippage no Spot) são maiores que o movimento típico, e o ruído domina.
+- **Mesmo funil, mesmos componentes, mesmos parâmetros em todos.** Só muda a barra do gatilho; parâmetros de janela ficam em **tempo de calendário** quando a literatura permitir (ex.: "20 dias"), para não virar uma grade escondida.
+- **Custos reais por tempo gráfico:** taxa Spot e slippage proporcionais ao tamanho do candle; o estresse de custos da D-014 vale em todos. Um tempo gráfico que só ganha antes dos custos é rejeitado.
+- **"Assertivo" medido por expectativa, não por taxa de acerto:** ganho médio por operação em R, líquido de custos, Sharpe e DSR. Acertar 70% com perdas grandes é pior que acertar 40% com ganhos de 3R.
+- **Correção para múltiplos testes:** cada tempo gráfico multiplica o N do DSR; o vencedor também precisa ter PBO < 0,25 no conjunto de todos os tempos gráficos e vencer, no mesmo tempo gráfico, cada componente isolado e o nulo aleatório.
+- **Resultado possível e aceitável:** nenhum tempo gráfico passar. Então a plataforma não opera nenhum.
 
 ## 5. Notícias e sentimento sem viés de antecipação
 
@@ -131,13 +154,15 @@ O problema clássico é que topos, fundos e Fibonacci são desenhados **depois**
 
 ## 7. Meta e stop do dia
 
-Proposta de semântica (implementação no motor de risco, não na estratégia):
+**Meta e stop do dia são entradas configuráveis do Owner** (`x%` e `y%`), lidas pelo motor de risco a cada dia; a plataforma não as altera. O restante (risco por operação, trava mensal, redução por drawdown) é **padrão provisório** até o Owner decidir com base na operação simulada.
+
+Semântica (implementação no motor de risco, não na estratégia):
 
 - **Stop diário = trava do motor de risco.** Perda do dia (patrimônio marcado desde o início do dia) **+ risco aberto até o stop + risco da nova entrada** ≤ `y%`. Atingido, bloqueia **novas entradas** até o dia seguinte; saídas e stops nunca são bloqueados. É a mesma mecânica da trava mensal de 6% que já existe, em escala diária.
 - **Meta diária = teto que pausa novas entradas, nunca objetivo.** Ao atingir `x%` realizado no dia, a plataforma **para de abrir** novas posições; as abertas seguem com seus stops. A meta **nunca** aumenta tamanho, nunca baixa o limiar de confluência e nunca força uma operação. Um dia que fecha em 0% sem operar é um dia correto se não houve oportunidade.
-- **Coerência entre limites:** risco por operação ≤ stop diário ≤ trava mensal. Com 2% por operação (D-018) e stop diário de 3%, uma perda já consome quase todo o dia. Se o funil operar em 4h, a recomendação é 1% por operação nesse modo (ver Q3).
+- **Coerência entre limites:** risco por operação ≤ stop diário ≤ trava mensal. O motor recusa configuração incoerente (ex.: stop diário menor que o risco de uma operação) com motivo explícito, em vez de ajustar sozinho. Com o padrão provisório de 2% por operação, um stop diário de 3% permite só uma perda por dia; isso será medido no paper, não decidido agora.
 - **Cuidado honesto com a meta:** um teto diário corta os dias muito bons, que em cripto costumam pagar os ruins. Por isso a meta é um **parâmetro a testar uma vez, com e sem**, pré-registrado; não é otimizado (não se testa 1%, 2%, 3%… até achar o melhor).
-- **Fronteira do dia:** 00:00 UTC (alinhado aos candles e à trava mensal) ou 00:00 de Brasília. Ver Q2.
+- **Fronteira do dia:** 00:00 UTC (alinhado aos candles e à trava mensal), salvo decisão contrária do Owner.
 - **Também proposto:** máximo de entradas por dia (ex.: 2), para impedir sequência de operações por impulso.
 
 ## 8. Roadmap em fatias pequenas
@@ -150,22 +175,24 @@ Nada abaixo substitui a P4 como frente única. As fatias marcadas "antes da P4" 
 | **TB-009-A** | `DailyLimits` no `RiskEngine` (stop diário, pausa por meta, máximo de entradas) + novos `RiskReason` + `DecisionRecord` com NO_TRADE auditável; testes sintéticos | sim | IMPLEMENTED (sintético) |
 | **TB-009-B** | Features estruturais: pivôs confirmados, ZigZag ATR, estrutura de Dow, níveis de Fibonacci, zonas S/R, 2–3 padrões; **teste de truncamento e de repintura no CI** | sim | IMPLEMENTED (sintético) |
 | **TB-009-C** | Classificador de regime (Tharp G1 + DMI G3) como código; limiares ainda não calculados | sim | IMPLEMENTED (sintético) |
-| **TB-009-D** | **Pré-registro P5 — confluência**: componentes, regra de votos, grade ≤ 12, timeframe, portões da seção 4 | escrever sim; aprovar antes de qualquer dado | DOCUMENTED |
-| TB-009-E | Calibração de regime e estudos de evento por componente em 2018–2024 | depois da P4 | RUNTIME_VALIDATED (offline) |
+| **TB-009-D** | **Pré-registro P5 — confluência**: componentes, regra de votos, grade ≤ 12 por tempo gráfico, candidatos 15m/1h/4h/1d, portões da seção 4 | escrever sim; aprovar antes de qualquer dado | DOCUMENTED |
+| TB-009-E | Coleta 15m/1h/4h BTCUSDT e ETHUSDT 2018–2024 (D-012), calibração de regime e estudos de evento por componente | depois da P4 | RUNTIME_VALIDATED (offline) |
 | TB-009-F | Estudo da confluência P5 em walk-forward, com ledger, DSR/PBO e nulo aleatório | depois da P4 | RUNTIME_VALIDATED (offline) |
 | TB-009-G | Notícias: calendário macro (seguro, sem rede em `src/`), Fear & Greed histórico como veto, coletor próprio daqui para frente | calendário sim; coleta depende de Q5 | IMPLEMENTED |
 | depois | Paper trading com limites diários, só se algo passar nos portões e com mandato (TB-008) | — | — |
 
-## 9. Decisões do Owner (perguntas curtas com recomendação)
+## 9. Decisões do Owner
 
-| # | Pergunta | Recomendação |
+Resposta do Owner em 2026-12-06 e como fica cada ponto:
+
+| # | Ponto | Situação |
 | --- | --- | --- |
-| Q1 | Em que tempo gráfico o funil decide? | **Regime em 1d, gatilho em 4h**, BTCUSDT e ETHUSDT primeiro. 1h já perdeu antes dos custos (TB-005-L) e multiplica custos. |
-| Q2 | Fronteira do "dia" para meta e stop? | **00:00 UTC**, igual aos candles e à trava mensal. |
-| Q3 | Valores do stop diário e do risco por operação nesse modo? | **Stop diário 3%**, **1% por operação** no modo confluência, trava mensal 6% mantida. |
-| Q4 | Meta diária ligada? | **Desligada por padrão na pesquisa**; testar uma vez com e sem, com `x` fixado por você antes (sugestão 3%). |
-| Q5 | Autorizar coleta anônima de dados públicos de sentimento/eventos (exceção tipo D-012, CLI fora de `src/`)? | **Sim, quando a fatia TB-009-G chegar**, começando por calendário macro e Fear & Greed. |
-| Q6 | Fatias TB-009-A/B/C (só código e testes sintéticos) podem andar em paralelo à P4? | **Sim**: não tocam dados reais nem holdout, e adiantam a P5. |
+| Q1 | Tempo gráfico | **Não é escolha do Owner.** Vira teste pré-registrado entre 15m, 1h, 4h e 1d (seção 4.3). |
+| Q2 | Fronteira do dia | **00:00 UTC**, pela recomendação, enquanto o Owner não disser o contrário. |
+| Q3 | Stop diário e risco por operação | **Adiado.** Owner decide depois de muito tempo de operação simulada. Valores atuais são provisórios; meta `x%` e stop `y%` do dia são entradas do Owner. |
+| Q4 | Meta diária na pesquisa | Desligada por padrão; testada uma vez com e sem, pela recomendação. |
+| Q5 | Coleta anônima de dados públicos de sentimento/eventos (exceção tipo D-012) | Segue a recomendação, mas **será confirmada com o Owner antes da primeira coleta**. |
+| Q6 | Fatias TB-009-A/B/C em paralelo à P4 | Sim, pela recomendação (só código e dados sintéticos). |
 
 ## 10. Limites
 
