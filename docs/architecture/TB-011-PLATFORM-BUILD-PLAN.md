@@ -52,6 +52,7 @@ Cada seta é um contrato explícito, e nenhum caminho chega à corretora simulad
 - **Aceite:** o estudo P4 (TB-006-F) refeito sobre o ledger reproduz o resultado arquivado exatamente.
 
 ### TB-011-C — Corretora simulada (paper broker)
+- **Estado:** IMPLEMENTED ([doc](../implementation/TB-011-C-SIMULATED-SPOT-BROKER.md)), só dados sintéticos.
 - **Objetivo:** o contrato de execução que, no futuro, o adaptador Testnet vai implementar sem mudar o resto.
 - **Mudanças:** `ExecutionPort` (protocolo) e `SimulatedSpotBroker`: `OrderIntent` com `client_order_id` determinístico; validação de filtros **declarados** (`PRICE_FILTER`, `LOT_SIZE`, `NOTIONAL`, status do símbolo, inclusive `CANCEL_ONLY`); estados `NEW → FILLED | REJECTED | EXPIRED`; fill no próximo open com taxa e slippage; injeção de falhas para teste (sem vela, resposta desconhecida, rejeição).
 - **Aceite:** nenhuma quantidade é arredondada para cima; ordem abaixo do mínimo é recusada com motivo; ordem repetida com o mesmo `client_order_id` não executa duas vezes; o fill vira evento no ledger.

@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-06 (TB-011-B: ledger financeiro único, P4 reproduzido sobre ele).
+**Atualizado em:** 2026-12-06 (TB-011-C: corretora simulada).
 
 ## Frente única atual
 
-**TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Feito:** TB-011-B, ledger financeiro único ([doc](implementation/TB-011-B-FINANCIAL-LEDGER.md)); o P4 refeito sobre ele reproduz exatamente o resultado arquivado, nos dados sintéticos e nos dados reais 2019–2024. **Próximo passo:** TB-011-C, corretora simulada. Sem Binance, credenciais, ordens ou dados de 2025–2026.
+**TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Feito:** TB-011-B, ledger financeiro único ([doc](implementation/TB-011-B-FINANCIAL-LEDGER.md)); TB-011-C, corretora simulada com filtros declarados em arquivo, `client_order_id` idempotente e ordem só com decisão do motor de risco ([doc](implementation/TB-011-C-SIMULATED-SPOT-BROKER.md)). **Próximo passo:** formalizar o pré-registro TB-012-H1 (só documento, sem executar), na ordem indicada pelo Owner em 2026-12-06; depois TB-011-D. Sem Binance, credenciais, ordens ou dados de 2025–2026.
 
 **Pesquisa independente (não muda a frente):** [TB-RES-002](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) versionado como pesquisa documentada; [pré-registro TB-RES-003](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) do estudo offline de carry de funding (D-039), ainda **não executado**: faltam velas e mark price do perpétuo (arquivos públicos) e o avaliador. D4 como camada de proteção é só proposta (D-040).
 
@@ -60,6 +60,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-010-F (auditoria) | Auditoria metodológica independente de D1/D1b: buracos de velas, causalidade da elegibilidade, disponibilidade, avaliador, carteira; 9 testes sintéticos (4 `expectedFailure` documentam defeitos) | RUNTIME_VALIDATED (offline, diagnóstico); D1/D1b reproduzidos exatamente; vereditos não mudam | [relatório](validation/TB-010-F-AUDIT-METHODOLOGY-RESULT.md) |
 | TB-011-A | Correções do laboratório (D-035: buracos de velas, elegibilidade causal, DSR por frequência, portão 7, `available_ms` no painel) + avaliador de carteira com caixa explícito e RiskEngine (`research/tb010/book.py`), sem estratégia ligada | IMPLEMENTED (só dados sintéticos); resultados arquivados não rodados de novo | [doc](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) |
 | TB-011-B | Ledger financeiro único (`ledger.py`: `Decimal`, eventos encadeados por SHA-256, `AccountSnapshot` para o RiskEngine); carteira do P4 passa a usá-lo | IMPLEMENTED; P4 idêntico em dados sintéticos e reais (reprodução offline) | [doc](implementation/TB-011-B-FINANCIAL-LEDGER.md) |
+| TB-011-C | Corretora simulada (`paper_broker.py`): `ExecutionPort`, filtros declarados em `config/` (status, `PRICE_FILTER`, `LOT_SIZE`, `MARKET_LOT_SIZE`, `NOTIONAL`), ID determinístico, fill no próximo open no ledger, log de ordens encadeado com retomada e injeção de falhas | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-011-C-SIMULATED-SPOT-BROKER.md) |
 | TB-011 | Plano de construção da plataforma: ledger, corretora simulada, loop de paper trading offline com kill switch, monitoramento | DOCUMENTED (proposta) | [plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), [PR #55](https://github.com/maykomguerra/trader-binance/pull/55) |
 | TB-RES-002 | Pesquisa: de onde vem a consistência no mercado e o que isso muda no projeto | DOCUMENTED (pesquisa; não é decisão) | [doc](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) |
 | TB-RES-003 | Pré-registro C1: carry de funding Spot + perpétuo, offline, 12 variantes, N = 85, 8 portões | DOCUMENTED (D-039); não executado; não amplia a D-001 | [pré-registro](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) |
@@ -67,21 +68,21 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-012-H1 | Pré-registro: tendência temporal em 20 moedas, 9 horizontes Donchian combinados, vol-alvo 50%, caixa USDT; 1 principal + 1 controle; N = 87; 8 portões | DOCUMENTED (D-041); não executado; roda só depois da TB-011-C | [pré-registro](research/TB-012-H1-MULTI-COIN-TREND-PREREGISTRATION.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 409 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 431 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
 - `UNVERIFIED_SIDECAR_ORIGIN` e `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`: origem dos arquivos e momento de recebimento não são autenticados.
 - Nenhuma estratégia é candidata a operação. EMA/SMA de cruzamento perdeu em 2024 mesmo antes dos custos.
-- Não implementado: adaptador Binance (Testnet/Demo), corretora simulada, paper trading. Ledger financeiro existe (TB-011-B), só offline. Carteira multi-par existe só como simulação offline (TB-006-F). Risk independente existe só offline (TB-007-A).
+- Não implementado: adaptador Binance (Testnet/Demo), loop de paper trading. Ledger financeiro (TB-011-B) e corretora simulada com filtros declarados, não verificados (TB-011-C), existem só offline. Carteira multi-par existe só como simulação offline (TB-006-F). Risk independente existe só offline (TB-007-A).
 - **Autorização financeira: nenhuma.** Sem SDK, credenciais, ordens, paper/demo conectado ou capital.
 
 ## Backlog (ordem do TB-011)
 
-1. TB-011-C: corretora simulada com filtros declarados da Binance e `ExecutionPort`.
+1. TB-012-H1: pré-registro da tendência temporal multi-moeda (TB-RES-004 H1), aprovado tecnicamente pelo Owner para formalizar; executar só depois do pré-registro, sem flexibilizar critérios.
 2. TB-011-D: loop de paper trading offline com kill switch e retomada.
 3. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
-4. ~~TB-011-A~~ (D-038) e ~~TB-011-B~~ (ledger) concluídas.
+4. ~~TB-011-A~~ (D-038), ~~TB-011-B~~ (ledger) e ~~TB-011-C~~ (corretora simulada) concluídas.
 5. Pesquisa paralela, fora da frente: TB-RES-003 C1-0 a C1-4 (inventário de funding, coleta pública de velas/mark price do perpétuo, avaliador, rodada única).
 6. TB-012-H1: implementar e rodar uma vez o pré-registro (D-041), só depois da TB-011-C.
 7. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
