@@ -160,6 +160,53 @@ class D1bConstructionTest(unittest.TestCase):
         np.testing.assert_array_equal(scale[:31], _vol_scale(w, g2, 0.5, 30, 365)[:31])
 
 
+class GeneticRulesTest(unittest.TestCase):
+    def test_finds_planted_signal_and_writes_readable_rule(self):
+        from research.tb010.gp import evaluate_expr, search, to_text
+        panel = synthetic_panel(hours=24 * 400, signal=0.6, seed=11)
+        ds = build_dataset(panel, 1, top_n=12)
+        mask = np.ones(ds.times.size, dtype=bool)
+        cfg = Config(top_k=3, fee_bps=0, slippage_bps=0)
+        ranked, n = search(ds.X, ds.eligible, ds.gross, mask, cfg, 8760, population=40,
+                           generations=6, max_depth=3, seed=1)
+        best = ranked[0][1]
+        text = to_text(best, ds.feature_names)
+        self.assertIn("taker", text)
+        self.assertGreater(ranked[0][0], 1.0)
+        self.assertGreater(n, 40)
+        self.assertEqual(evaluate_expr(best, ds.X).shape, ds.eligible.shape)
+
+    def test_market_only_rule_is_refused(self):
+        from research.tb010.gp import fitness
+        panel = synthetic_panel(hours=24 * 60)
+        ds = build_dataset(panel, 24, top_n=12)
+        k = ds.feature_names.index("btc_ret_24h")
+        f = fitness(("feat", k), ds.X, ds.eligible, ds.gross, Config(top_k=3), 365, 0.0)
+        self.assertEqual(f, -np.inf)
+
+    def test_search_never_reads_rows_outside_mask(self):
+        from research.tb010.gp import search
+        panel = synthetic_panel(hours=24 * 300, signal=0.3, seed=5)
+        ds = build_dataset(panel, 24, top_n=12)
+        mask = np.arange(ds.times.size) < ds.times.size // 2
+        cfg = Config(top_k=3, buffer=6)
+        a = search(ds.X, ds.eligible, ds.gross, mask, cfg, 365, population=20,
+                   generations=3, seed=2)
+        X2, g2 = ds.X.copy(), ds.gross.copy()
+        X2[~mask] = 99.0
+        g2[~mask] = 0.5
+        b = search(X2, ds.eligible, g2, mask, cfg, 365, population=20, generations=3, seed=2)
+        self.assertEqual([e for _, e in a[0]], [e for _, e in b[0]])
+
+    def test_d2_windows_do_not_overlap(self):
+        from research.run_tb010_d2 import CONFIRM_FROM, SELECT_FROM, windows
+        t = np.arange(START, 1_735_689_600_000, 24 * HOUR_MS)
+        s, v, c = windows(t, 24 * HOUR_MS)
+        self.assertFalse((s & v).any() or (v & c).any() or (s & c).any())
+        self.assertTrue((t[s] + 2 * 24 * HOUR_MS <= SELECT_FROM).all())
+        self.assertTrue((t[v] + 2 * 24 * HOUR_MS <= CONFIRM_FROM).all())
+
+
 class PanelLoaderTest(unittest.TestCase):
     def test_loads_collected_layout_and_caches(self):
         root = Path.cwd() / f".tb010b-test-{uuid.uuid4().hex}"
