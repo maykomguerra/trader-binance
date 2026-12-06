@@ -10,6 +10,9 @@ Three public datasets of data.binance.vision, all read-only and anonymous:
   market information for Spot decisions; futures are never traded (D-001).
 - ``um_metrics``: USD-M futures metrics (open interest, long/short ratios),
   daily files, 5-minute rows. Same restriction.
+- ``um_1h`` and ``um_mark_1h`` (TB-RES-003, D-039): USD-M perpetual klines
+  and mark price klines 1h, monthly files. Historical DATA ONLY for the
+  offline funding-carry study; nothing is traded (D-001 unchanged).
 
 The caller injects ``fetch(url, max_bytes) -> bytes``; it must raise
 ``ArchiveNotFound`` for HTTP 404 so missing upstream files (a symbol without
@@ -47,7 +50,8 @@ from .public_archive_collector import _forbid_temporary, _sidecar_digest, _stamp
 ARCHIVE_ROOT = "https://data.binance.vision/data/"
 SEALED_FROM = "2025-01"
 RECEIPT_SCHEMA = "TB-010-PUBLIC-FILE-RECEIPT/v1"
-KINDS = ("spot_1h", "um_funding", "um_metrics")
+KINDS = ("spot_1h", "um_funding", "um_metrics", "um_1h", "um_mark_1h")
+UM_KLINE_KINDS = ("um_1h", "um_mark_1h")
 _SYMBOL = re.compile(r"[A-Z0-9]{2,24}\Z", re.ASCII)
 _MONTH = re.compile(r"[0-9]{4}-[0-9]{2}\Z", re.ASCII)
 _DAY = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z", re.ASCII)
@@ -61,6 +65,14 @@ _CHECKSUM_LIMIT = 256
 _STAGING = ".staging"
 
 FUNDING_HEADER = ("calc_time", "funding_interval_hours", "last_funding_rate")
+# Header of the USD-M kline and mark price kline archives (newer files carry it,
+# older ones are headerless). Any other first row that is not a number is refused.
+UM_KLINE_HEADER = (
+    "open_time", "open", "high", "low", "close", "volume", "close_time",
+    "quote_volume", "count", "taker_buy_volume", "taker_buy_quote_volume", "ignore",
+)
+UM_ANOMALIES = ("TRUNCATED_CANDLE", "NON_POSITIVE_PRICE", "INCONSISTENT_OHLC",
+                "OFF_GRID_CANDLE", "DUPLICATE_OR_OUT_OF_ORDER")
 METRICS_HEADER = (
     "create_time", "symbol", "sum_open_interest", "sum_open_interest_value",
     "count_toptrader_long_short_ratio", "sum_toptrader_long_short_ratio",
@@ -95,7 +107,8 @@ class PublicFile:
 
     @property
     def zip_name(self) -> str:
-        middle = {"spot_1h": "1h", "um_funding": "fundingRate", "um_metrics": "metrics"}[self.kind]
+        middle = {"spot_1h": "1h", "um_funding": "fundingRate", "um_metrics": "metrics",
+                  "um_1h": "1h", "um_mark_1h": "1h"}[self.kind]
         return f"{self.symbol}-{middle}-{self.period}.zip"
 
     @property
@@ -104,6 +117,8 @@ class PublicFile:
             "spot_1h": f"spot/monthly/klines/{self.symbol}/1h",
             "um_funding": f"futures/um/monthly/fundingRate/{self.symbol}",
             "um_metrics": f"futures/um/daily/metrics/{self.symbol}",
+            "um_1h": f"futures/um/monthly/klines/{self.symbol}/1h",
+            "um_mark_1h": f"futures/um/monthly/markPriceKlines/{self.symbol}/1h",
         }[self.kind]
         return f"{ARCHIVE_ROOT}{path}/{self.zip_name}"
 
@@ -125,6 +140,16 @@ class HourBar:
     trades: int
     taker_buy_base: Decimal
     taker_buy_quote: Decimal
+
+
+@dataclass(frozen=True, slots=True)
+class PerpBar:
+    open_ms: int
+    available_ms: int  # close time + 1 ms
+    open: Decimal
+    high: Decimal
+    low: Decimal
+    close: Decimal
 
 
 @dataclass(frozen=True, slots=True)
@@ -344,6 +369,56 @@ def parse_funding(item: PublicFile, zip_path: Path, checksum_path: Path
     return tuple(out)
 
 
+def parse_um_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
+                    ) -> tuple[tuple[PerpBar, ...], dict[str, int]]:
+    """USD-M perpetual (``um_1h``) or mark price (``um_mark_1h``) 1h archive.
+
+    Header optional but, when present, must be exactly ``UM_KLINE_HEADER``.
+    Volume is NOT checked (mark price klines carry zero volume). Parseable
+    rows that break the hour grid, the order or OHLC consistency are dropped
+    and counted; structural errors (column count, non-numbers, outside the
+    month) stop the read.
+    """
+    if item.kind not in UM_KLINE_KINDS:
+        raise ValueError("not a um_1h / um_mark_1h file")
+    _check_period(item, zip_path)
+    rows = _csv_rows(zip_path, checksum_path)
+    if rows and tuple(rows[0]) == UM_KLINE_HEADER:
+        rows = rows[1:]
+    elif rows and not _UINT.fullmatch(rows[0][0] if rows[0] else ""):
+        raise ValueError(f"unexpected USD-M kline header {rows[0]!r}; update UM_KLINE_HEADER "
+                         "only after checking the upstream format")
+    if not rows:
+        raise ValueError("archive has no candles")
+    lo, hi = _month_bounds_ms(item.period)
+    dropped = {name: 0 for name in UM_ANOMALIES}
+    bars: list[PerpBar] = []
+    previous = -1
+    for values in rows:
+        if len(values) != 12:
+            raise ValueError("USD-M kline must have exactly 12 columns")
+        opening = _uint(values[0], "open time")
+        closing = _uint(values[6], "close time")
+        if not lo <= opening < hi:
+            raise ValueError("candle outside the archive month")
+        if opening <= previous:
+            dropped["DUPLICATE_OR_OUT_OF_ORDER"] += 1
+            continue
+        o, h, low, c = (_dec(values[i], "OHLC", signed=True) for i in (1, 2, 3, 4))
+        previous = opening
+        if opening % _HOUR_MS or not opening < closing <= opening + _HOUR_MS + _CLOSE_OVERRUN_MS:
+            dropped["OFF_GRID_CANDLE"] += 1
+        elif closing < opening + _HOUR_MS - 1:
+            dropped["TRUNCATED_CANDLE"] += 1
+        elif min(o, h, low, c) <= 0:
+            dropped["NON_POSITIVE_PRICE"] += 1
+        elif not (low <= min(o, c) and h >= max(o, c)):
+            dropped["INCONSISTENT_OHLC"] += 1
+        else:
+            bars.append(PerpBar(opening, max(opening + _HOUR_MS, closing + 1), o, h, low, c))
+    return tuple(bars), {k: v for k, v in dropped.items() if v}
+
+
 def _time_ms(value: str) -> int:
     if _UINT.fullmatch(value):
         return int(value)
@@ -392,6 +467,9 @@ def parse_file(item: PublicFile, zip_path: Path, checksum_path: Path
         return len(bars), dropped
     if item.kind == "um_funding":
         return len(parse_funding(item, zip_path, checksum_path)), {}
+    if item.kind in UM_KLINE_KINDS:
+        bars, dropped = parse_um_hourly(item, zip_path, checksum_path)
+        return len(bars), dropped
     return len(parse_metrics(item, zip_path, checksum_path)), {}
 
 
@@ -483,6 +561,8 @@ def collect_public_files(
                     "origin_authenticity": "UNSIGNED_SAME_HOST_SIDECAR",
                     "availability_model": "ASSUMED_AT_TIMESTAMP_NOT_OBSERVED",
                     "usage": ("SPOT_DECISIONS" if item.kind == "spot_1h"
+                              else "HISTORICAL_DATA_ONLY_OFFLINE_CARRY_STUDY"
+                              if item.kind in UM_KLINE_KINDS
                               else "INFORMATION_ONLY_NO_FUTURES_TRADING"),
                 }
                 _write_new(stage_receipt, (json.dumps(receipt, sort_keys=True, indent=2)

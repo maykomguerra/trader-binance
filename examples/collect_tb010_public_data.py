@@ -25,6 +25,18 @@ Step 2 - collect (one kind per run):
     --kind um_metrics --symbols BTCUSDT,ETHUSDT --from 2020-01 --to 2024-12 `
     --data-dir C:\\TraderBinanceData\\tb010
 
+TB-RES-003 (D-039), offline funding carry: inventory the funding files
+already collected (C1-0) and collect the perpetual and mark price 1h klines for
+the same symbol-months (historical data only; nothing is traded):
+
+  python examples/collect_tb010_public_data.py carry-plan `
+    --data-dir C:\\TraderBinanceData\\tb010 `
+    --out C:\\TraderBinanceData\\tb010\\carry-symbol-months.json
+  python examples/collect_tb010_public_data.py collect --allow-public-download `
+    --kind um_1h --symbol-months C:\\TraderBinanceData\\tb010\\carry-symbol-months.json `
+    --data-dir C:\\TraderBinanceData\\tb010
+  (same with --kind um_mark_1h)
+
 Missing upstream files (404: no futures for that symbol, or a period before
 the dataset existed) are listed in the report, not treated as failures.
 """
@@ -37,7 +49,8 @@ import time
 
 from collect_binance_spot_history import https_get  # same anonymous GET, same host check
 from trader_binance.tb010_public_data import (
-    ArchiveNotFound, collect_public_files, plan_public_files, select_liquid_symbol_months,
+    SEALED_FROM, ArchiveNotFound, PublicFile, collect_public_files, parse_funding,
+    plan_public_files, select_liquid_symbol_months,
 )
 from trader_binance.xs_data import load_universe, read_universe_manifest
 
@@ -72,6 +85,42 @@ def select(args) -> int:
     }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     total = sum(len(m) for m in chosen.values())
     print(f"TB-010-A: {len(chosen)} symbols, {total} symbol-months -> {args.out}")
+    return 0
+
+
+def carry_plan(args) -> int:
+    """C1-0: re-verify every funding file (checksum + strict reader) and list
+    its symbol-months; the same symbol-months are planned for um_1h/um_mark_1h."""
+    root = args.data_dir / "um_funding"
+    chosen: dict[str, list[str]] = {}
+    intervals: Counter[int] = Counter()
+    records = files = 0
+    per_symbol: dict[str, dict] = {}
+    for folder in sorted(p for p in root.iterdir() if p.is_dir()):
+        symbol = folder.name
+        months = []
+        for z in sorted(folder.glob(f"{symbol}-fundingRate-*.zip")):
+            period = z.stem.rsplit("-", 2)[-2] + "-" + z.stem.rsplit("-", 1)[-1]
+            if period >= SEALED_FROM:
+                raise ValueError(f"{z.name}: 2025+ is SEALED and must not be on disk here")
+            rows = parse_funding(PublicFile("um_funding", symbol, period), z,
+                                 z.with_name(z.name + ".CHECKSUM"))
+            intervals.update(r.interval_hours for r in rows)
+            records += len(rows)
+            files += 1
+            months.append(period)
+        if months:
+            chosen[symbol] = months
+            per_symbol[symbol] = {"first": months[0], "last": months[-1], "months": len(months)}
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps({
+        "schema": SCHEMA, "rule": "TB-RES-003 C1-0: symbol-months with funding files on disk",
+        "funding_files": files, "funding_records": records,
+        "funding_interval_hours": {str(k): v for k, v in sorted(intervals.items())},
+        "per_symbol": per_symbol, "symbol_months": chosen,
+    }, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(f"TB-RES-003 C1-0: {len(chosen)} symbols, {files} funding files, {records} records, "
+          f"intervals {dict(intervals)} -> {args.out}")
     return 0
 
 
@@ -121,9 +170,12 @@ def main() -> int:
     s.add_argument("--daily-dir", type=Path, required=True)
     s.add_argument("--top", type=int, default=50)
     s.add_argument("--out", type=Path, required=True)
+    cp = sub.add_parser("carry-plan")
+    cp.add_argument("--data-dir", type=Path, required=True)
+    cp.add_argument("--out", type=Path, required=True)
     c = sub.add_parser("collect")
     c.add_argument("--allow-public-download", action="store_true", required=True)
-    c.add_argument("--kind", choices=("spot_1h", "um_funding", "um_metrics"), required=True)
+    c.add_argument("--kind", choices=("spot_1h", "um_funding", "um_metrics", "um_1h", "um_mark_1h"), required=True)
     c.add_argument("--symbol-months", type=Path)
     c.add_argument("--symbols")
     c.add_argument("--from", dest="first")
@@ -132,6 +184,8 @@ def main() -> int:
     c.add_argument("--retries", type=int, default=5)
     args = p.parse_args()
     try:
+        if args.command == "carry-plan":
+            return carry_plan(args)
         return select(args) if args.command == "select" else collect(args)
     except (OSError, ValueError) as exc:
         p.exit(2, f"BLOCKED: {exc}\n")
