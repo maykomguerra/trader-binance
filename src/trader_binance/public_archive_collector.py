@@ -206,8 +206,8 @@ def _validated_candles(
     for daily archives that may cover only part of the month (listing,
     delisting or exchange gaps)."""
     if partial_daily_ok:
-        # A truncated final candle at a delisting is dropped by the reader
-        # (counted in `partial_final_candles_dropped` of the receipt).
+        # Anomalous candles (truncated, zero volume, bad OHLC) are dropped by the reader
+        # (counted in `dropped_candles` of the receipt).
         bars, _dropped = parse_daily_archive_detailed(zip_path, checksum_path)
         return hashlib.sha256(zip_path.read_bytes()).hexdigest(), len(bars)
     converted = convert_binance_spot_zip(
@@ -320,7 +320,7 @@ def collect_spot_klines(
                     "availability_model": "ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED",
                 }
                 if partial_daily_ok:
-                    receipt["partial_final_candles_dropped"] = (
+                    receipt["dropped_candles"] = (
                         parse_daily_archive_detailed(stage_zip, stage_sum)[1])
                 _write_new(staging / item.receipt_name, (
                     json.dumps(receipt, sort_keys=True, indent=2) + "\n"

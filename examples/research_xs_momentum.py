@@ -34,7 +34,8 @@ def main() -> int:
     args.out_dir.mkdir(parents=True, exist_ok=False)
     universe = read_universe_manifest(args.universe_manifest)
     print(f"loading {len(universe)} symbols ...")
-    series, dataset_sha = load_universe(args.data_dir, universe)
+    anomalies: dict[str, dict[str, int]] = {}
+    series, dataset_sha = load_universe(args.data_dir, universe, anomalies)
     prior = read_trials(args.ledger)
     prior_keys = frozenset(r.variant_key for r in prior) | frozenset(
         (v.family, v.variant_id) for e in REGISTRY for v in e.registered_variants)
@@ -42,6 +43,11 @@ def main() -> int:
     report, audits = run_xs_momentum_study(MarketPanel(series), prior_variant_keys=prior_keys)
     report["dataset_sha256"] = dataset_sha
     report["universe_manifest"] = str(args.universe_manifest)
+    totals: dict[str, int] = {}
+    for counts in anomalies.values():
+        for kind, n in counts.items():
+            totals[kind] = totals.get(kind, 0) + n
+    report["dropped_candles"] = {"totals": totals, "by_archive": anomalies}
     for variant_id, decisions in audits.items():
         report.setdefault("risk_audit_head_sha256", {})[variant_id] = write_audit(
             args.out_dir / f"risk-audit-{variant_id}.jsonl", decisions)
