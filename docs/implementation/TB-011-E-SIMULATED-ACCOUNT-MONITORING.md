@@ -1,6 +1,6 @@
 # TB-011-E — Monitoramento: relatório da conta simulada e página "Conta simulada"
 
-**Estado: IMPLEMENTED (dados sintéticos no CI).** Fatia TB-011-E do [plano TB-011](../architecture/TB-011-PLATFORM-BUILD-PLAN.md). Só lê os arquivos que o loop da [TB-011-D](TB-011-D-OFFLINE-PAPER-LOOP.md) já grava. Não muda limite da D-018 nem o capital virtual da D-037. Sem Binance, SDK, credenciais, rede, ordens reais ou dados de 2025–2026.
+**Estado: RUNTIME_VALIDATED (offline).** Dados sintéticos no CI; relatórios das execuções reais de 2024 gerados e abertos na página na máquina do Owner em 2026-12-06 ([resultado](../validation/TB-011-E-SIMULATED-ACCOUNT-2024-RUNTIME-RESULT.md)). Fatia TB-011-E do [plano TB-011](../architecture/TB-011-PLATFORM-BUILD-PLAN.md). Só lê os arquivos que o loop da [TB-011-D](TB-011-D-OFFLINE-PAPER-LOOP.md) já grava. Não muda limite da D-018 nem o capital virtual da D-037. Sem Binance, SDK, credenciais, rede, ordens reais ou dados de 2025–2026.
 
 ## Definição da fatia
 
@@ -42,4 +42,4 @@ Núcleo: 456 testes OK; `ruff check src tests examples research` OK; UI: typeche
 
 ## Limites
 
-`OFFLINE_SIMULATION_ONLY`, `VIRTUAL_CAPITAL_NO_DEPOSIT`, `FEES_ESTIMATED_NOT_OBSERVED`, `DECLARED_FILTERS_UNVERIFIED`, `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`, `NO_PARTIAL_FILLS_NO_BOOK`, `EXERCISE_STRATEGIES_NOT_CANDIDATES`, `NO_TRADING_AUTHORIZATION`. A página não foi aberta com o relatório real de 2024 nesta fatia (o arquivo fica na máquina do Owner). A curva é desenhada com números de ponto flutuante só para a escala do gráfico.
+`OFFLINE_SIMULATION_ONLY`, `VIRTUAL_CAPITAL_NO_DEPOSIT`, `FEES_ESTIMATED_NOT_OBSERVED`, `DECLARED_FILTERS_UNVERIFIED`, `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`, `NO_PARTIAL_FILLS_NO_BOOK`, `EXERCISE_STRATEGIES_NOT_CANDIDATES`, `NO_TRADING_AUTHORIZATION`. A curva é desenhada com números de ponto flutuante só para a escala do gráfico.
