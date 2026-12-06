@@ -17,6 +17,10 @@
 | `examples/research_tb009_events.py` (novo) | CLI offline: lê os arquivos coletados, roda os portões, grava relatório JSON e o ledger |
 | `tests/test_tb009_data_and_gates.py` (novo) | 6 testes |
 
+## Regra de qualidade nova (achada na coleta real)
+
+`BTCUSDT-15m-2020-12.zip` (SHA-256 confere com o `.CHECKSUM` oficial) tem uma linha de 2020-12-21 14:00 UTC, provavelmente da manutenção da Binance, com O=H=L=C, volume 0, 0 negócios e `close_time` **anterior** ao `open_time`. O leitor recusava o mês inteiro. Regra nova, decidida só pelo formato da linha (nenhum retorno foi olhado): linha na grade, depois da anterior, dentro do mês, com `close_time` antes do `open_time`, volume zero e zero negócios é **descartada e contada** (`ZERO_TRADE_ROW_CLOSE_BEFORE_OPEN`), como uma vela faltando. Qualquer outro defeito de horário continua recusando o arquivo (teste cobre os dois casos).
+
 ## Custo medido
 
 Em dados sintéticos de 1h com 52 mil velas, cada setup leva ~12–15 s com 1.000 sorteios do nulo. Estimativa para 15m (BTC + ETH, ~420 mil velas): poucos minutos por setup.
