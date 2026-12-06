@@ -1,6 +1,6 @@
 # TB-011-B — Ledger financeiro único
 
-**Estado: IMPLEMENTED (dados sintéticos); reprodução do P4 em dados reais pendente na máquina do Owner.** Fatia TB-011-B do [plano TB-011](../architecture/TB-011-PLATFORM-BUILD-PLAN.md). Não liga estratégia, não muda parâmetro de estratégia arquivada nem limite da D-018. Sem Binance, credenciais, rede, ordens ou dados de 2025–2026.
+**Estado: IMPLEMENTED; P4 reproduzido exatamente em dados sintéticos (CI) e nos dados reais (máquina do Owner, 2026-12-06).** Fatia TB-011-B do [plano TB-011](../architecture/TB-011-PLATFORM-BUILD-PLAN.md). Não liga estratégia, não muda parâmetro de estratégia arquivada nem limite da D-018. Sem Binance, credenciais, rede, ordens ou dados de 2025–2026.
 
 ## O que é
 
@@ -23,7 +23,9 @@ A carteira privada do P4 (`_Portfolio` em `xs_momentum.py`) deixou de guardar ca
 
 **Reprodução exata (sintético, no CI):** antes de mexer no código, `tests/test_tb011b_p4_reproduction.py` gravou cinco impressões digitais SHA-256 com a carteira antiga (`develop@845ca9d`, commit `cd8523b` deste PR): o relatório completo do estudo (somas, estresses, Sharpe, DSR, PBO, portões) e, segmento a segmento, cada marcação, fill, recusa e a trilha do motor de risco, em quatro custos, nos benchmarks e nas 6 variantes, inclusive num painel volátil onde o risco reduz e recusa a maioria das entradas (mínimo de ordem, trava mensal) e num caso de saída forçada por deslistagem. Depois da troca, as cinco são **idênticas**.
 
-**Reprodução nos dados reais:** `examples/reproduce_xs_momentum_with_ledger.py` roda o mesmo estudo (mesmos dados, regras e N = 28) e compara campo a campo com o [relatório arquivado](../validation/data/TB-006-F-report.json), inclusive o SHA-256 do conjunto de dados e da cabeça de cada trilha de risco. Não grava no ledger de pesquisa: é reprodução, não nova tentativa. Resultado: ver o PR.
+**Reprodução nos dados reais:** `examples/reproduce_xs_momentum_with_ledger.py` roda o mesmo estudo (mesmos dados, regras e N = 28) e compara campo a campo com o [relatório arquivado](../validation/data/TB-006-F-report.json), inclusive o SHA-256 do conjunto de dados e da cabeça de cada trilha de risco. Não grava no ledger de pesquisa: é reprodução, não nova tentativa.
+
+**Resultado (2026-12-06, máquina do Owner, commit `f43eb8c`):** `IDENTICAL`, código de saída 0, cerca de 94 s; 470 símbolos de `C:\TraderBinanceData\xs_universe_1d`, conjunto de dados `eb804687…78c34` (o mesmo do relatório arquivado). Saída em `C:\TraderBinanceData\reports\TB-011-B-reproduction.json` (fora do Git). Reproduzir não é validação de estratégia nem autorização.
 
 ## Testes
 
@@ -37,4 +39,4 @@ Padrão de cadeia SHA-256 de `research_ledger.py` e `risk_engine.py` (deste repo
 
 ## Limites
 
-`SYNTHETIC_REPRODUCTION_ONLY` até a rodada na máquina do Owner, `QUOTE_ASSET_FEES_ONLY` (taxa em BNB não modelada), `LONG_ONLY_SPOT`, `NO_BROKER_YET` (regras de execução do P4 ainda dentro do estudo, fatia C), `NOT_A_PROFITABILITY_CLAIM`, `NO_TRADING_AUTHORIZATION`.
+`QUOTE_ASSET_FEES_ONLY` (taxa em BNB não modelada), `LONG_ONLY_SPOT`, `NO_BROKER_YET` (regras de execução do P4 ainda dentro do estudo, fatia C), `NOT_A_PROFITABILITY_CLAIM`, `NO_TRADING_AUTHORIZATION`.
