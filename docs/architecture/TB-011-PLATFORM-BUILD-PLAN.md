@@ -38,6 +38,7 @@ Cada seta é um contrato explícito, e nenhum caminho chega à corretora simulad
 ## 3. Fatias (uma frente por vez, um PR cada)
 
 ### TB-011-A — Correções mínimas da auditoria (pesquisa)
+- **Estado:** IMPLEMENTED ([doc](../implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md), D-038), com o avaliador de pesquisa com caixa explícito e RiskEngine.
 - **Objetivo:** fechar os quatro defeitos confirmados na D-035 enquanto o contexto está fresco, sem reabrir D1/D1b.
 - **Mudanças:** exatamente as do §6 da [auditoria](../validation/TB-010-F-AUDIT-METHODOLOGY-RESULT.md): C1 (buracos de velas em `features.py`), C2 (`known` × `executable`; sem execução fica em caixa), C3 (DSR por frequência), C4 (portão 7 sobre pesos mantidos) e `available_ms` no painel.
 - **Aceite:** os 4 `expectedFailure` viram testes normais e passam; vereditos arquivados não mudam; nenhum parâmetro alterado.

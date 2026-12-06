@@ -6,9 +6,9 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 200 USDT. **Próximo passo:** fatia TB-011-B, ledger financeiro único (extraído da carteira do P4, com reprodução exata do resultado arquivado). Sem Binance, credenciais, ordens ou dados de 2025–2026.
+**TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Próximo passo:** fatia TB-011-B, ledger financeiro único (extraído da carteira do P4, com reprodução exata do resultado arquivado). Sem Binance, credenciais, ordens ou dados de 2025–2026.
 
-**TB-010 encerrado** (D-036): quatro famílias sem finalista; juiz 2025–2026 selado e intocado; melhor evidência é o filtro de tendência D4 (D-034); auditoria D-035 deixou quatro correções pendentes (fatia opcional TB-011-A). N = 73.
+**TB-010 encerrado** (D-036): quatro famílias sem finalista; juiz 2025–2026 selado e intocado; melhor evidência é o filtro de tendência D4 (D-034); correções da auditoria D-035 aplicadas no laboratório pela [TB-011-A](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) (D-038), com avaliador de carteira com caixa explícito e RiskEngine, sem estratégia ligada; corrigir o laboratório não aprova estratégia. N = 73.
 
 ## Entregas
 
@@ -56,10 +56,11 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-010-F | Pré-registro e código D4: filtro de média móvel e meta de volatilidade em BTC/ETH/caixa, 12 configurações, N = 73 | DOCUMENTED (D-033); código IMPLEMENTED só em dados sintéticos | [pré-registro](research/TB-010-F-D4-PREREGISTRATION.md) |
 | TB-010-F real | D4 em 2020–2024: filtro de média móvel em BTC/ETH/caixa | RUNTIME_VALIDATED (offline); **negativo, 12/12 rejeitadas**; todas positivas com custo severo e queda menor que a do BTC; média 50 dias com DSR 0,97 e nulo p ≤ 0,027; falham no portão 2 e no PBO 0,49 | [resultado](validation/TB-010-F-D4-EXPOSURE-MANAGER-2020-2024-RESULT.md) |
 | TB-010-F (auditoria) | Auditoria metodológica independente de D1/D1b: buracos de velas, causalidade da elegibilidade, disponibilidade, avaliador, carteira; 9 testes sintéticos (4 `expectedFailure` documentam defeitos) | RUNTIME_VALIDATED (offline, diagnóstico); D1/D1b reproduzidos exatamente; vereditos não mudam | [relatório](validation/TB-010-F-AUDIT-METHODOLOGY-RESULT.md) |
+| TB-011-A | Correções do laboratório (D-035: buracos de velas, elegibilidade causal, DSR por frequência, portão 7, `available_ms` no painel) + avaliador de carteira com caixa explícito e RiskEngine (`research/tb010/book.py`), sem estratégia ligada | IMPLEMENTED (só dados sintéticos); resultados arquivados não rodados de novo | [doc](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) |
 | TB-011 | Plano de construção da plataforma: ledger, corretora simulada, loop de paper trading offline com kill switch, monitoramento | DOCUMENTED (proposta) | [plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), [PR #55](https://github.com/maykomguerra/trader-binance/pull/55) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 397 testes Python do núcleo (stdlib `unittest`) + 28 da pesquisa TB-010 (4 `expectedFailure` da auditoria) (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 398 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
@@ -74,5 +75,5 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 2. TB-011-C: corretora simulada com filtros declarados da Binance e `ExecutionPort`.
 3. TB-011-D: loop de paper trading offline com kill switch e retomada.
 4. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
-5. Opcional: TB-011-A, correções da auditoria D-035 em `research/`.
+5. ~~TB-011-A~~ concluída (D-038): correções da auditoria D-035 em `research/` e avaliador com caixa e RiskEngine.
 6. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.

@@ -283,7 +283,8 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
             # A complete candle may carry a close stamp up to 5 s past the hour
             # (BTCUSDT 2017-09 +1 ms; VENUSDT 2018-07 +1 s; nine symbols on
             # 2021-12-24 04:00 UTC +0.1 to +2.4 s). Accepted as complete; its
-            # availability is still counted from the end of the hour.
+            # availability is close time + 1 ms (TB-011-A), so a decision at the
+            # end of the hour may not use it.
             if opening % _HOUR_MS or not opening < closing <= opening + _HOUR_MS + _CLOSE_OVERRUN_MS:
                 raise ValueError("timestamps not on the UTC hour grid or not in milliseconds")
             if opening <= previous:
@@ -310,8 +311,8 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
         elif quote == 0:
             dropped["ZERO_VOLUME_CANDLE"] += 1
         else:
-            bars.append(HourBar(opening, opening + _HOUR_MS, o, h, low, c, base, quote, trades,
-                                tb_base, tb_quote))
+            bars.append(HourBar(opening, max(opening + _HOUR_MS, closing + 1), o, h, low, c,
+                                base, quote, trades, tb_base, tb_quote))
     return tuple(bars), {k: v for k, v in dropped.items() if v}
 
 

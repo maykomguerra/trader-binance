@@ -58,6 +58,21 @@ def weekly(res, grid_ms) -> dict[int, float]:
     return out
 
 
+def trial_sharpes_by_horizon(rows: list[dict]) -> dict[int, list[float]]:
+    """Per-period Sharpes are comparable only at the same frequency
+    (TB-010-F C3): the DSR benchmark of a variant uses its horizon's trials."""
+    out: dict[int, list[float]] = {}
+    for r in rows:
+        out.setdefault(r["_horizon"], []).append(r["_stats"].sharpe)
+    return out
+
+
+def top_contributor(res, ds) -> int:
+    """Column with the largest sum of held weight x gross return."""
+    live = np.isin(ds.times, res.times)
+    return int(np.argmax((res.extra["weights"] * np.nan_to_num(ds.gross[live])).sum(axis=0)))
+
+
 def main() -> int:
     return run_study(FAMILY, STUDY, list(variants()), __doc__)
 
@@ -88,7 +103,6 @@ def run_study(family: str, study: str, grid: list, doc: str) -> int:
             datasets[h] = build_dataset(panel, h, top_n=30)
         ds = datasets[h]
         cfg = Config(**kwargs)
-        k = cfg.top_k
         if h not in preds:  # the model does not depend on portfolio construction
             preds[h] = walk_forward_predictions(ds, panel.grid_ms, cfg)
         pred = preds[h]
@@ -100,19 +114,16 @@ def run_study(family: str, study: str, grid: list, doc: str) -> int:
                                                       null_draws=1), btc, pred)
             row[name] = {"total_return": float(np.prod(1 + res.strategy) - 1),
                          "sharpe": sharpe(res.strategy, res.periods_per_year)}
-        # Gate 7: without the symbol that contributed most.
-        w_sym = np.zeros(len(panel.symbols))
-        live = ~np.all(np.isnan(pred), axis=1)
-        picks = np.argsort(-np.where(np.isnan(pred[live]), -np.inf, pred[live]), axis=1)[:, :k]
-        for d, cols in enumerate(picks):
-            w_sym[cols] += np.nan_to_num(ds.gross[live][d, cols]) / k
-        top_sym = int(np.argmax(w_sym))
+        # Gate 7: without the symbol that contributed most, measured on the
+        # weights actually held (band, filter, vol target), TB-010-F C4.
+        top_sym = top_contributor(base, ds)
         pred_wo = pred.copy()
         pred_wo[:, top_sym] = np.nan
         wo = evaluate(ds, panel.grid_ms, replace(cfg, null_draws=1), btc, pred_wo)
         row["without_top_symbol"] = {"symbol": panel.symbols[top_sym],
                                      "total_return": float(np.prod(1 + wo.strategy) - 1)}
         row["_stats"] = sharpe_stats(np.log1p(base.strategy).tolist())
+        row["_horizon"] = h
         row["_trades"] = int((base.turnover > 0).sum())
         per_day[vid] = weekly(base, panel.grid_ms)
         rows.append(row)
@@ -122,7 +133,7 @@ def run_study(family: str, study: str, grid: list, doc: str) -> int:
     common = sorted(set.intersection(*(set(d) for d in per_day.values())))
     matrix = tuple(tuple(per_day[v][d] for v in names) for d in common)
     pbo = probability_of_backtest_overfitting(matrix, 16).pbo
-    trial_sharpes = [r["_stats"].sharpe for r in rows]
+    trial_sharpes = trial_sharpes_by_horizon(rows)
     report = {"study": study, "family": family, "dataset_sha256": panel.dataset_sha256,
               "symbols": len(panel.symbols), "n_total": n_total, "pbo": pbo, "variants": []}
     at = datetime.now(timezone.utc)
@@ -130,8 +141,9 @@ def run_study(family: str, study: str, grid: list, doc: str) -> int:
         st = r.pop("_stats")
         trades = r.pop("_trades")
         params = r.pop("_params")
+        horizon = r.pop("_horizon")
         b = r["base"]
-        dsr = deflated_sharpe(st, trial_sharpes, n_total)
+        dsr = deflated_sharpe(st, trial_sharpes[horizon], n_total)
         years = b["by_year"]
         down = [y for y, v in years.items() if v["btc"] < 0]
         gates = {

@@ -295,7 +295,7 @@ class PanelLoaderTest(unittest.TestCase):
         self.assertEqual(panel.symbols, ("BTCUSDT",))
         self.assertEqual(panel.data["close"].shape, (48, 1))
         self.assertEqual(panel.data["taker_buy_quote"][0, 0], 50.0)
-        self.assertTrue(list(folder.glob(".tb010b-*.npz")))
+        self.assertTrue(list(folder.glob(".tb011a-*.npz")))
         again = load_panel(root)
         self.assertEqual(again.dataset_sha256, panel.dataset_sha256)
 

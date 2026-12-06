@@ -7,6 +7,8 @@
 - Portfolio: long-only, equal weight in the top-K predictions, rebalanced at
   every decision time; stays in cash when fewer than K are eligible or the
   optional market filter is off. Costs on turnover: fee + slippage per side.
+- A pick without an entry price at t+1 (``Dataset.executable``) is not
+  filled: its slot stays in cash, with no cost (TB-010-F, D-035).
 - Benchmarks on the same periods and costs: BTC buy-and-hold and the
   equal-weight eligible universe. Random null: K random eligible symbols per
   period, same rebalancing, ``null_draws`` seeds.
@@ -119,8 +121,8 @@ def _portfolio(weights: np.ndarray, gross: np.ndarray, cost: float
     return period - cost * turnover, turnover
 
 
-def _topk_weights(pred: np.ndarray, eligible: np.ndarray, k: int, invest: np.ndarray
-                  ) -> np.ndarray:
+def _topk_weights(pred: np.ndarray, eligible: np.ndarray, k: int, invest: np.ndarray,
+                  executable: np.ndarray | None = None) -> np.ndarray:
     ok = eligible & ~np.isnan(pred)
     score = np.where(ok, pred, -np.inf)
     best = np.argsort(-score, axis=1, kind="stable")[:, :k]
@@ -128,13 +130,16 @@ def _topk_weights(pred: np.ndarray, eligible: np.ndarray, k: int, invest: np.nda
     rows = np.arange(pred.shape[0])[:, None]
     w[rows, best] = 1.0 / k
     w[~(invest & (ok.sum(axis=1) >= k))] = 0.0
+    if executable is not None:
+        w[~executable] = 0.0  # unfilled pick: the slot stays in cash
     return w
 
 
 def _buffered_weights(pred: np.ndarray, eligible: np.ndarray, k: int, buffer: int,
-                      invest: np.ndarray) -> np.ndarray:
+                      invest: np.ndarray, executable: np.ndarray | None = None) -> np.ndarray:
     """Hysteresis: a held coin stays while it ranks within the top ``buffer``
-    of the eligible set; empty slots take the best coins not held."""
+    of the eligible set; empty slots take the best coins not held. A pick
+    that cannot be filled (no entry price) is not held and its slot is cash."""
     D, S = pred.shape
     w = np.zeros((D, S))
     held: set[int] = set()
@@ -151,6 +156,8 @@ def _buffered_weights(pred: np.ndarray, eligible: np.ndarray, k: int, buffer: in
                 break
             if j not in keep:
                 keep.append(int(j))
+        if executable is not None:
+            keep = [j for j in keep if executable[d, j]]
         held = set(int(j) for j in keep)
         w[d, keep] = 1.0 / k
     return w
@@ -189,12 +196,13 @@ def evaluate(ds: Dataset, grid_ms: np.ndarray, cfg: Config, btc_col: int | None,
         invest = ds.X[:, btc_col, k] > 0
     gross = ds.gross[live]
     eligible = ds.eligible[live]
+    executable = (ds.executable if ds.executable is not None else ds.eligible)[live]
     ppy = HOURS_PER_YEAR / ds.horizon
 
     def select(score, inv):
         if cfg.buffer:
-            return _buffered_weights(score, eligible, cfg.top_k, cfg.buffer, inv)
-        return _topk_weights(score, eligible, cfg.top_k, inv)
+            return _buffered_weights(score, eligible, cfg.top_k, cfg.buffer, inv, executable)
+        return _topk_weights(score, eligible, cfg.top_k, inv, executable)
 
     w_sel = select(pred[live], invest[live])
     w = w_sel
@@ -203,11 +211,11 @@ def evaluate(ds: Dataset, grid_ms: np.ndarray, cfg: Config, btc_col: int | None,
     strat, turnover = _portfolio(w, gross, cost)
     if btc_col is not None:
         bw = np.zeros_like(w)
-        bw[:, btc_col] = np.where(eligible[:, btc_col], 1.0, 0.0)
+        bw[:, btc_col] = np.where(executable[:, btc_col], 1.0, 0.0)
         btc, _ = _portfolio(bw, gross, cost)
     else:
         btc = np.full(w.shape[0], np.nan)
-    uw = eligible / np.maximum(eligible.sum(axis=1, keepdims=True), 1)
+    uw = executable / np.maximum(executable.sum(axis=1, keepdims=True), 1)
     universe, _ = _portfolio(uw, gross, cost)
     # The null tests SELECTION skill, so both sides are compared before costs:
     # random picks rotate more than a model and would otherwise lose on costs
@@ -220,7 +228,7 @@ def evaluate(ds: Dataset, grid_ms: np.ndarray, cfg: Config, btc_col: int | None,
     # Selection skill is compared on the unscaled selection (same rule as the null).
     gross_sharpe = sharpe(_portfolio(w_sel, gross, 0.0)[0], ppy)
     return Result(ds.times[live], strat, btc, universe, turnover, w.sum(axis=1), null, ppy,
-                  {"gross_sharpe": gross_sharpe})
+                  {"gross_sharpe": gross_sharpe, "weights": w})
 
 
 def summary(res: Result, grid_ms: np.ndarray) -> dict:

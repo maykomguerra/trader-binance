@@ -179,7 +179,7 @@ class ReaderTest(Base):
         late = f"{o},4503.0,4619.47,4488.33,4619.43,43.8,{o + H},199660.7,441,29.5,134755.0,0"
         bars, dropped = parse_hourly(item, *self.write(item, "\n".join(rows + [late]) + "\n"))
         self.assertEqual((len(bars), dropped), (3, {}))
-        self.assertEqual(bars[-1].available_ms, o + H)
+        self.assertEqual(bars[-1].available_ms, o + H + 1)  # close stamp + 1 ms
 
     def test_hourly_close_overrun_up_to_5s_accepted_beyond_refused(self):
         # Format of SANDUSDT-1h-2021-12 line 557 (+110 ms) and ZEC (+2,397 ms).
@@ -193,7 +193,7 @@ class ReaderTest(Base):
                 if ok:
                     bars, dropped = parse_hourly(item, *files)
                     self.assertEqual((len(bars), dropped), (3, {}))
-                    self.assertEqual(bars[-1].available_ms, o + H)
+                    self.assertEqual(bars[-1].available_ms, o + H + extra + 1)
                 else:
                     with self.assertRaisesRegex(ValueError, "grid"):
                         parse_hourly(item, *files)

@@ -7,6 +7,10 @@ grids are re-run exactly as registered, then re-run once more with each
 methodological correction switched on, to measure how much each defect moved
 the published numbers. Corrected runs are DIAGNOSTICS, not candidates.
 
+Ran once at commit dad8ce8 (report in docs/validation/TB-010-F-AUDIT-
+METHODOLOGY-RESULT.md). Since D-035 fixed features.py, the original
+``build_dataset`` equals this copy with BOTH switches on, not off.
+
   $env:PYTHONPATH = "src;."
   python research/audit_tb010_f.py --data-dir C:\\TraderBinanceData\\tb010 `
     --symbol-months C:\\TraderBinanceData\\tb010\\hourly-symbol-months.json `
@@ -315,13 +319,15 @@ def main() -> int:
                     "writes_ledger": False, "gap_census": gap_census(panel)}
     print(f"panel {len(panel.symbols)} x {panel.grid_ms.size}, {time.time() - t0:.0f}s", flush=True)
 
-    # Identity check: the audit copy reproduces features.build_dataset exactly.
+    # Identity check: after D-035 the corrected build_dataset equals the copy
+    # with both switches on.
     ref = F.build_dataset(panel, 24, top_n=30)
+    fixed, _ = build_dataset_audit(panel, 24, gap_aware=True, causal_eligibility=True)
+    report["fixed_build_equals_audit_both"] = bool(
+        np.array_equal(ref.X, fixed.X) and np.array_equal(ref.eligible, fixed.eligible)
+        and np.array_equal(ref.gross, fixed.gross, equal_nan=True))
+    del ref, fixed
     cur, aux = build_dataset_audit(panel, 24)
-    report["audit_copy_identical_h24"] = bool(
-        np.array_equal(ref.X, cur.X) and np.array_equal(ref.eligible, cur.eligible)
-        and np.array_equal(ref.gross, cur.gross, equal_nan=True))
-    del ref
 
     # D1b as registered (h24) + D1 h24 variants share the dataset and predictions.
     grid24 = list(d1b_variants())
