@@ -39,10 +39,14 @@ STRESS = {"adverse": (20.0, 15.0), "severe": (40.0, 35.0)}
 
 
 def variants():
+    """(variant_id, horizon, Config kwargs, ledger params) of the D1 grid."""
     for h in HORIZONS:
         for k in TOP_K:
             for f in FILTERS:
-                yield f"h{h}_k{k}_{'btcfilter' if f else 'nofilter'}", h, k, f
+                yield (f"h{h}_k{k}_{'btcfilter' if f else 'nofilter'}", h,
+                       {"top_k": k, "market_filter": f},
+                       (("horizon_h", str(h)), ("top_k", str(k)),
+                        ("btc_filter", str(f).lower()), ("model", "ridge_a10")))
 
 
 def weekly(res, grid_ms) -> dict[int, float]:
@@ -55,7 +59,11 @@ def weekly(res, grid_ms) -> dict[int, float]:
 
 
 def main() -> int:
-    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    return run_study(FAMILY, STUDY, list(variants()), __doc__)
+
+
+def run_study(family: str, study: str, grid: list, doc: str) -> int:
+    p = argparse.ArgumentParser(description=doc.splitlines()[0])
     p.add_argument("--data-dir", type=Path, required=True)
     p.add_argument("--ledger", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
@@ -67,22 +75,26 @@ def main() -> int:
         raise SystemExit("BLOCKED: 2025+ data reached the panel (judge is sealed)")
     btc = panel.col("BTCUSDT")
     prior = read_trials(args.ledger)
-    names = [v[0] for v in variants()]
+    names = [v[0] for v in grid]
     n_total = count_variants(prior) + sum(
-        1 for v in names if (FAMILY, v) not in {r.variant_key for r in prior})
-    print(f"TB-010-C D1: {len(panel.symbols)} symbols, {panel.grid_ms.size} hours, "
+        1 for v in names if (family, v) not in {r.variant_key for r in prior})
+    print(f"{study} {family}: {len(panel.symbols)} symbols, {panel.grid_ms.size} hours, "
           f"dataset {panel.dataset_sha256[:12]}, N = {n_total}")
 
     rows, per_day, datasets = [], {}, {}
-    for vid, h, k, f in variants():
+    preds = {}
+    for vid, h, kwargs, params in grid:
         if h not in datasets:
             datasets[h] = build_dataset(panel, h, top_n=30)
         ds = datasets[h]
-        cfg = Config(top_k=k, market_filter=f)
-        pred = walk_forward_predictions(ds, panel.grid_ms, cfg)
+        cfg = Config(**kwargs)
+        k = cfg.top_k
+        if h not in preds:  # the model does not depend on portfolio construction
+            preds[h] = walk_forward_predictions(ds, panel.grid_ms, cfg)
+        pred = preds[h]
         base = evaluate(ds, panel.grid_ms, cfg, btc, pred)
-        row = {"variant_id": vid, "horizon_h": h, "top_k": k, "btc_filter": f,
-               "base": summary(base, panel.grid_ms)}
+        row = {"variant_id": vid, "horizon_h": h, "params": dict(params),
+               "_params": params, "base": summary(base, panel.grid_ms)}
         for name, (fee, slip) in STRESS.items():
             res = evaluate(ds, panel.grid_ms, replace(cfg, fee_bps=fee, slippage_bps=slip,
                                                       null_draws=1), btc, pred)
@@ -104,19 +116,20 @@ def main() -> int:
         row["_trades"] = int((base.turnover > 0).sum())
         per_day[vid] = weekly(base, panel.grid_ms)
         rows.append(row)
-        print(f"  {vid:22} sharpe={row['base']['strategy']['sharpe']:.2f} "
+        print(f"  {vid:26} sharpe={row['base']['strategy']['sharpe']:.2f} "
               f"btc={row['base']['btc_hold']['sharpe']:.2f} p={row['base']['null_p_value']:.3f}")
 
     common = sorted(set.intersection(*(set(d) for d in per_day.values())))
     matrix = tuple(tuple(per_day[v][d] for v in names) for d in common)
     pbo = probability_of_backtest_overfitting(matrix, 16).pbo
     trial_sharpes = [r["_stats"].sharpe for r in rows]
-    report = {"study": STUDY, "family": FAMILY, "dataset_sha256": panel.dataset_sha256,
+    report = {"study": study, "family": family, "dataset_sha256": panel.dataset_sha256,
               "symbols": len(panel.symbols), "n_total": n_total, "pbo": pbo, "variants": []}
     at = datetime.now(timezone.utc)
     for r in rows:
         st = r.pop("_stats")
         trades = r.pop("_trades")
+        params = r.pop("_params")
         b = r["base"]
         dsr = deflated_sharpe(st, trial_sharpes, n_total)
         years = b["by_year"]
@@ -138,10 +151,7 @@ def main() -> int:
         report["variants"].append(r)
         if not args.no_ledger:
             append_trial(args.ledger, TrialRecord(
-                at, FAMILY, r["variant_id"],
-                (("horizon_h", str(r["horizon_h"])), ("top_k", str(r["top_k"])),
-                 ("btc_filter", str(r["btc_filter"]).lower()), ("model", "ridge_a10")),
-                panel.dataset_sha256, STUDY,
+                at, family, r["variant_id"], params, panel.dataset_sha256, study,
                 TrialOutcome.PASSED_GATES if verdict != "REJECTED" else TrialOutcome.REJECTED,
                 f"TB-010 finalist gates; {verdict}"))
     args.out.parent.mkdir(parents=True, exist_ok=True)

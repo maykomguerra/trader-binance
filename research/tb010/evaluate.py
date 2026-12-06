@@ -37,6 +37,9 @@ class Config:
     market_filter: bool = False  # invest only when BTC 168 h return > 0
     null_draws: int = 1000
     seed: int = 20261206
+    buffer: int = 0          # D1b: keep a held coin while it ranks within the top `buffer`
+    vol_target: float = 0.0  # D1b: annualized target; 0 = off
+    vol_lookback: int = 30   # periods of past gross returns for the vol estimate
 
 
 @dataclass
@@ -128,6 +131,46 @@ def _topk_weights(pred: np.ndarray, eligible: np.ndarray, k: int, invest: np.nda
     return w
 
 
+def _buffered_weights(pred: np.ndarray, eligible: np.ndarray, k: int, buffer: int,
+                      invest: np.ndarray) -> np.ndarray:
+    """Hysteresis: a held coin stays while it ranks within the top ``buffer``
+    of the eligible set; empty slots take the best coins not held."""
+    D, S = pred.shape
+    w = np.zeros((D, S))
+    held: set[int] = set()
+    for d in range(D):
+        ok = eligible[d] & ~np.isnan(pred[d])
+        if not invest[d] or ok.sum() < k:
+            held = set()
+            continue
+        idx = np.flatnonzero(ok)
+        order = idx[np.argsort(-pred[d, idx], kind="stable")]
+        keep = [j for j in order[:buffer] if j in held][:k]
+        for j in order:
+            if len(keep) == k:
+                break
+            if j not in keep:
+                keep.append(int(j))
+        held = set(int(j) for j in keep)
+        w[d, keep] = 1.0 / k
+    return w
+
+
+def _vol_scale(w: np.ndarray, gross: np.ndarray, target: float, lookback: int,
+               ppy: float) -> np.ndarray:
+    """Exposure multiplier per period from the realized vol of the unscaled
+    basket over the previous ``lookback`` COMPLETED periods (causal)."""
+    raw = np.einsum("ds,ds->d", w, np.nan_to_num(gross))
+    scale = np.ones(w.shape[0])
+    for d in range(w.shape[0]):
+        past = raw[max(0, d - lookback):d]
+        if past.size >= 10:
+            vol = past.std(ddof=1) * math.sqrt(ppy)
+            if vol > 0:
+                scale[d] = min(1.0, target / vol)
+    return scale
+
+
 def sharpe(r: np.ndarray, periods_per_year: float) -> float:
     r = r[~np.isnan(r)]
     if r.size < 3 or r.std(ddof=1) == 0:
@@ -144,11 +187,20 @@ def evaluate(ds: Dataset, grid_ms: np.ndarray, cfg: Config, btc_col: int | None,
     if cfg.market_filter and btc_col is not None:
         k = ds.feature_names.index("btc_ret_168h")
         invest = ds.X[:, btc_col, k] > 0
-    w = _topk_weights(pred, ds.eligible, cfg.top_k, invest)[live]
     gross = ds.gross[live]
     eligible = ds.eligible[live]
-    strat, turnover = _portfolio(w, gross, cost)
     ppy = HOURS_PER_YEAR / ds.horizon
+
+    def select(score, inv):
+        if cfg.buffer:
+            return _buffered_weights(score, eligible, cfg.top_k, cfg.buffer, inv)
+        return _topk_weights(score, eligible, cfg.top_k, inv)
+
+    w_sel = select(pred[live], invest[live])
+    w = w_sel
+    if cfg.vol_target:
+        w = w_sel * _vol_scale(w_sel, gross, cfg.vol_target, cfg.vol_lookback, ppy)[:, None]
+    strat, turnover = _portfolio(w, gross, cost)
     if btc_col is not None:
         bw = np.zeros_like(w)
         bw[:, btc_col] = np.where(eligible[:, btc_col], 1.0, 0.0)
@@ -164,9 +216,9 @@ def evaluate(ds: Dataset, grid_ms: np.ndarray, cfg: Config, btc_col: int | None,
     null = np.zeros(cfg.null_draws)
     for i in range(cfg.null_draws):
         noise = np.where(eligible, rng.random(eligible.shape), np.nan)
-        nw = _topk_weights(noise, eligible, cfg.top_k, invest[live])
-        null[i] = sharpe(_portfolio(nw, gross, 0.0)[0], ppy)
-    gross_sharpe = sharpe(_portfolio(w, gross, 0.0)[0], ppy)
+        null[i] = sharpe(_portfolio(select(noise, invest[live]), gross, 0.0)[0], ppy)
+    # Selection skill is compared on the unscaled selection (same rule as the null).
+    gross_sharpe = sharpe(_portfolio(w_sel, gross, 0.0)[0], ppy)
     return Result(ds.times[live], strat, btc, universe, turnover, w.sum(axis=1), null, ppy,
                   {"gross_sharpe": gross_sharpe})
 

@@ -12,7 +12,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 import numpy as np
 
-from research.tb010.evaluate import Config, evaluate, summary, walk_forward_predictions
+from research.tb010.evaluate import (
+    Config, _buffered_weights, _vol_scale, evaluate, summary, walk_forward_predictions,
+)
 from research.tb010.features import build_dataset
 from research.tb010.panel import FIELDS, HOUR_MS, Panel, load_panel
 
@@ -126,6 +128,36 @@ class EvaluatorTest(unittest.TestCase):
         free = evaluate(ds, panel.grid_ms, Config(fee_bps=0, slippage_bps=0, **base), 0)
         paid = evaluate(ds, panel.grid_ms, Config(**base), 0)
         self.assertLess(paid.strategy.sum(), free.strategy.sum())
+
+
+class D1bConstructionTest(unittest.TestCase):
+    def test_buffer_keeps_held_coin_inside_band_and_drops_outside(self):
+        elig = np.ones((3, 6), dtype=bool)
+        pred = np.array([[6, 5, 4, 3, 2, 1],      # picks 0, 1
+                         [6, 3, 5, 4, 2, 1],      # 1 is rank 4: kept with buffer 4
+                         [6, 1, 5, 4, 3, 2]], float)  # 1 is last: replaced by 2
+        w = _buffered_weights(pred, elig, 2, 4, np.ones(3, bool))
+        self.assertEqual([set(np.flatnonzero(r)) for r in w], [{0, 1}, {0, 1}, {0, 2}])
+        plain = _buffered_weights(pred, elig, 2, 2, np.ones(3, bool))
+        self.assertEqual(set(np.flatnonzero(plain[1])), {0, 2})
+
+    def test_buffer_lowers_turnover_on_noisy_signal(self):
+        panel = synthetic_panel(hours=24 * 500, signal=0.2)
+        ds = build_dataset(panel, 24, top_n=12)
+        base = dict(top_k=3, min_train_days=200, refit_days=60, null_draws=5)
+        plain = evaluate(ds, panel.grid_ms, Config(**base), 0)
+        band = evaluate(ds, panel.grid_ms, Config(buffer=9, **base), 0)
+        self.assertLess(band.turnover.mean(), plain.turnover.mean())
+
+    def test_vol_scale_uses_only_completed_periods(self):
+        w = np.full((40, 1), 1.0)
+        g = np.concatenate([np.full(20, 0.001), np.tile([0.1, -0.1], 10)])[:, None]
+        scale = _vol_scale(w, g, 0.5, 30, 365)
+        self.assertEqual(scale[20], 1.0)          # period 20 not yet seen at decision 20
+        self.assertLess(scale[39], 1.0)
+        g2 = g.copy()
+        g2[30:] = 5.0                              # the future does not move earlier scales
+        np.testing.assert_array_equal(scale[:31], _vol_scale(w, g2, 0.5, 30, 365)[:31])
 
 
 class PanelLoaderTest(unittest.TestCase):
