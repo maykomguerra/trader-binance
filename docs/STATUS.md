@@ -36,9 +36,10 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-007-A | Motor de risco independente: 2% por operação via stop 2×ATR, trava mensal 6%, −20% a cada −10% de drawdown, BTC+ETH ≤ 50%, recusa abaixo do mínimo, auditoria SHA-256 | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-007-A-OFFLINE-RISK-ENGINE.md) |
 | TB-006-F | Pré-registro P4 (momentum transversal semanal das 20 USDT mais líquidas, N = 6) + avaliador de carteira multi-moeda com motor de risco, benchmarks BTC e pesos iguais, universo com deslistados | IMPLEMENTED (só dados sintéticos) | [pré-registro](research/TB-006-F-P4-XS-MOMENTUM-PREREGISTRATION.md), [doc](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md) |
 | TB-ARCH-002 | Arquitetura do funil de decisão por confluência (regime, setups, Fibonacci/topos e fundos objetivos, notícias ponto-no-tempo, meta/stop diário) e roadmap TB-009 | DOCUMENTED (proposta, D-021) | [doc](architecture/TB-ARCH-002-CONFLUENCE-DECISION-FUNNEL.md) |
+| TB-009-A | Meta e stop do dia no motor de risco (pausa e trava de novas entradas, limite de entradas/dia) + diário encadeado de cada dia, inclusive sem operação, com motivo | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-A-DAILY-LIMITS-AND-JOURNAL.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 337 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 352 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 

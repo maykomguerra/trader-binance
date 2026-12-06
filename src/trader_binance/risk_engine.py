@@ -26,6 +26,11 @@ Rules (book concepts; parameters are declared, not discovered by optimisation):
   REFUSED. Never rounded up (rounding up would raise the risk above budget).
 - No pyramiding in this slice: a second entry while a position is open is
   refused.
+- Daily limits (TB-009-A, optional, Owner inputs): the daily stop works like
+  the monthly lock on the UTC day (marked day loss + open risk + new risk);
+  the daily target only PAUSES new entries once the day's REALIZED profit
+  reaches it (it never enlarges, never forces a trade); an optional cap on
+  entries per day. Exits are never blocked.
 
 Every decision becomes an append-only, SHA-256 chained audit record.
 
@@ -107,6 +112,40 @@ DEFAULT_GROUPS = (
 
 
 @dataclass(frozen=True, slots=True)
+class DailyLimits:
+    """Owner's daily inputs (TB-ARCH-002 section 7). `None` disables a limit.
+
+    `loss_limit_fraction` (stop do dia, y%): blocks NEW entries once the marked
+    loss since the start of the UTC day plus open risk reaches it.
+    `target_pause_fraction` (meta do dia, x%): once REALIZED profit of the day
+    reaches it, new entries pause until the next day. It is a ceiling, never
+    an objective: nothing in the engine trades more to reach it.
+    `max_entries`: maximum approved entries per UTC day.
+    """
+
+    loss_limit_fraction: Decimal | None = None
+    target_pause_fraction: Decimal | None = None
+    max_entries: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.loss_limit_fraction is not None:
+            _fraction(self.loss_limit_fraction, "loss_limit_fraction")
+        if self.target_pause_fraction is not None:
+            _fraction(self.target_pause_fraction, "target_pause_fraction")
+        if self.max_entries is not None and (
+                isinstance(self.max_entries, bool) or not isinstance(self.max_entries, int)
+                or not 1 <= self.max_entries <= 1000):
+            raise ValueError("max_entries must be integer in [1, 1000] or None")
+
+    def payload(self) -> dict[str, object]:
+        return {
+            "loss_limit_fraction": _opt(self.loss_limit_fraction),
+            "target_pause_fraction": _opt(self.target_pause_fraction),
+            "max_entries": self.max_entries,
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class RiskPolicy:
     """Immutable risk parameters. Strategies cannot see or change them."""
 
@@ -118,6 +157,7 @@ class RiskPolicy:
     drawdown_size_cut_fraction: Decimal = Decimal("0.20")
     max_position_fraction: Decimal = Decimal("1")
     groups: tuple[CorrelationGroup, ...] = DEFAULT_GROUPS
+    daily: DailyLimits | None = None
 
     def __post_init__(self) -> None:
         _fraction(self.risk_per_trade_fraction, "risk_per_trade_fraction")
@@ -135,6 +175,15 @@ class RiskPolicy:
         if not isinstance(self.groups, tuple) or not all(
                 isinstance(g, CorrelationGroup) for g in self.groups):
             raise ValueError("groups must be a tuple of CorrelationGroup")
+        if self.daily is not None:
+            if not isinstance(self.daily, DailyLimits):
+                raise ValueError("daily must be DailyLimits or None")
+            loss = self.daily.loss_limit_fraction
+            # Incoherent hierarchy is refused, never silently adjusted.
+            if loss is not None and loss < self.risk_per_trade_fraction:
+                raise ValueError("daily loss limit cannot be below the risk per trade")
+            if loss is not None and loss > self.monthly_loss_limit_fraction:
+                raise ValueError("daily loss limit cannot exceed the monthly limit")
 
     @property
     def policy_sha256(self) -> str:
@@ -150,6 +199,8 @@ class RiskPolicy:
             "groups": [[g.name, sorted(g.symbols), str(g.max_exposure_fraction)]
                        for g in self.groups],
         }
+        if self.daily is not None:  # absent key keeps TB-007-A hashes unchanged
+            payload["daily"] = self.daily.payload()
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
@@ -188,6 +239,10 @@ class AccountSnapshot:
     peak_equity_quote: Decimal
     month_start_equity_quote: Decimal
     positions: tuple[OpenPosition, ...] = ()
+    # TB-009-A daily state (UTC day), required only when the policy has `daily`.
+    day_start_equity_quote: Decimal | None = None
+    day_realized_pnl_quote: Decimal = _ZERO
+    day_entries: int = 0
 
     def __post_init__(self) -> None:
         _decimal(self.equity_quote, "equity_quote", positive=False)
@@ -198,6 +253,14 @@ class AccountSnapshot:
         if not isinstance(self.positions, tuple) or not all(
                 isinstance(p, OpenPosition) for p in self.positions):
             raise ValueError("positions must be a tuple of OpenPosition")
+        if self.day_start_equity_quote is not None:
+            _decimal(self.day_start_equity_quote, "day_start_equity_quote", positive=True)
+        if (not isinstance(self.day_realized_pnl_quote, Decimal)
+                or not self.day_realized_pnl_quote.is_finite()):
+            raise ValueError("day_realized_pnl_quote must be a finite Decimal")
+        if (isinstance(self.day_entries, bool) or not isinstance(self.day_entries, int)
+                or self.day_entries < 0):
+            raise ValueError("day_entries must be a non-negative integer")
 
 
 @dataclass(frozen=True, slots=True)
@@ -249,6 +312,11 @@ class RiskReason(str, Enum):
     NON_POSITIVE_EQUITY = "NON_POSITIVE_EQUITY"
     RISK_REDUCING_EXIT = "RISK_REDUCING_EXIT"
     STOP_HIT_ON_CLOSE = "STOP_HIT_ON_CLOSE"
+    DAILY_STATE_MISSING = "DAILY_STATE_MISSING"
+    DAILY_LOSS_LIMIT_REACHED = "DAILY_LOSS_LIMIT_REACHED"
+    DAILY_BUDGET_CAP = "DAILY_BUDGET_CAP"
+    DAILY_TARGET_PAUSE = "DAILY_TARGET_PAUSE"
+    DAILY_ENTRY_CAP = "DAILY_ENTRY_CAP"
 
 
 @dataclass(frozen=True, slots=True)
@@ -314,6 +382,24 @@ class RiskEngine:
             remaining = month_cap - month_loss - open_risk
             if remaining <= 0:
                 return self._reject(req, RiskReason.MONTHLY_LIMIT_REACHED)
+            # 2b. Daily limits (Owner inputs): pause, cap or lock new entries.
+            day_remaining: Decimal | None = None
+            if p.daily is not None:
+                day_start = acct.day_start_equity_quote
+                if day_start is None:
+                    return self._reject(req, RiskReason.DAILY_STATE_MISSING)
+                if (p.daily.max_entries is not None
+                        and acct.day_entries >= p.daily.max_entries):
+                    return self._reject(req, RiskReason.DAILY_ENTRY_CAP)
+                target = p.daily.target_pause_fraction
+                if target is not None and acct.day_realized_pnl_quote >= target * day_start:
+                    return self._reject(req, RiskReason.DAILY_TARGET_PAUSE)
+                if p.daily.loss_limit_fraction is not None:
+                    day_loss = max(_ZERO, day_start - equity)
+                    day_remaining = (p.daily.loss_limit_fraction * day_start
+                                     - day_loss - open_risk)
+                    if day_remaining <= 0:
+                        return self._reject(req, RiskReason.DAILY_LOSS_LIMIT_REACHED)
             # 3. Volatility stop (Turtle N).
             if req.atr is None or req.atr <= 0:
                 return self._reject(req, RiskReason.INSUFFICIENT_ATR_HISTORY)
@@ -335,6 +421,9 @@ class RiskEngine:
             if remaining < budget:
                 budget = remaining
                 binding.append(RiskReason.MONTHLY_BUDGET_CAP)
+            if day_remaining is not None and day_remaining < budget:
+                budget = day_remaining
+                binding.append(RiskReason.DAILY_BUDGET_CAP)
             caps: list[tuple[Decimal, RiskReason]] = [
                 (budget / distance, RiskReason.RISK_PER_TRADE_CAP),
                 (p.max_position_fraction * equity / price, RiskReason.POSITION_FRACTION_CAP),

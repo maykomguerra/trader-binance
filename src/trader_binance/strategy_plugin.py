@@ -23,7 +23,7 @@ Not a live strategy, trading agent, execution adapter or profitable claim.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import date, datetime
 from decimal import ROUND_FLOOR, Decimal, localcontext
 from enum import Enum
 from typing import Protocol, runtime_checkable
@@ -244,6 +244,7 @@ def _risk_gate(
     bar: Candle, held: Decimal, stop_price: Decimal | None,
     entry_price: Decimal | None, equity: Decimal,
     peak: Decimal, month_start: Decimal, decisions: list[RiskDecision],
+    day: tuple[Decimal, Decimal, int] | None = None,
 ) -> OfflineIntent | None:
     """Ask the independent engine; it can only shrink or refuse a BUY."""
     if intent.side is IntentSide.SELL:
@@ -268,7 +269,9 @@ def _risk_gate(
     decision = risk.evaluate_entry(EntryRequest(
         risk.rules.symbol, bar.source_event_id, bar.close_time, bar.close, atr,
         intent.base_quantity,
-        AccountSnapshot(equity, peak, month_start, positions),
+        AccountSnapshot(equity, peak, month_start, positions)
+        if day is None else
+        AccountSnapshot(equity, peak, month_start, positions, *day),
     ))
     decisions.append(decision)
     if decision.approved_quantity <= 0:
@@ -361,15 +364,31 @@ def evaluate_strategy(
     peak = last_equity = +initial_quote_cash
     month_start = last_equity
     month_key: tuple[int, int] | None = None
+    # TB-009-A daily state (only when the policy declares `daily`): UTC day of
+    # the bar's open, equity marked at the previous close, realized PnL of
+    # positions closed today (cash after going flat - cash before the entry)
+    # and approved entries decided today.
+    daily = risk is not None and risk.policy.daily is not None
+    day_key: date | None = None
+    day_start = last_equity
+    day_realized = _ZERO
+    day_entries = 0
+    entry_cash = _ZERO
 
     for index, bar in enumerate(bars[:-1]):
+        if daily and bar.open_time.date() != day_key:
+            day_key, day_start = bar.open_time.date(), last_equity
+            day_realized, day_entries = _ZERO, 0
         if sizing is not None and pending is not None:
-            before = held
+            before, cash_before = held, cash
             cash, held = _apply_fill(pending, bar, cash, held, costs)
             if before == 0 and held > 0:
                 stop_price = pending_stop
                 entry_price = bar.open * (_ONE + costs.slippage_bps / _BPS)
+                entry_cash = cash_before
             if held == 0:
+                if before > 0:
+                    day_realized += cash - entry_cash
                 stop_price = entry_price = None
             pending = pending_stop = None
         available = context_slots + index + 1
@@ -424,9 +443,11 @@ def evaluate_strategy(
                 intent = _risk_gate(
                     risk, intent, admitted.bars, bar, held, stop_price, entry_price,
                     equity, peak, month_start, decisions,
+                    (day_start, day_realized, day_entries) if daily else None,
                 )
                 if intent is not None and intent.side is IntentSide.BUY:
                     pending_stop = decisions[-1].stop_price
+                    day_entries += 1
             if intent is not None:
                 side = intent.side
                 generated.append(intent)
