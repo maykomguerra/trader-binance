@@ -1,0 +1,30 @@
+{
+  "schema": "TB-DECLARED-SPOT-FILTERS/v1",
+  "verified_against_exchange": false,
+  "declared_on": "2026-12-06",
+  "source": "DECLARED values for the offline paper broker (TB-011-C). Field names and rules follow the public Binance Spot docs (filters and enums pages); the per-symbol numbers are typical values written by hand, NOT read from exchangeInfo. Verify against the official exchange before any connected use (TB-008).",
+  "quote_asset_fee_bps": "10",
+  "slippage_bps": "5",
+  "symbols": [
+    {
+      "symbol": "BTCUSDT",
+      "base_asset": "BTC",
+      "quote_asset": "USDT",
+      "status": "TRADING",
+      "PRICE_FILTER": {"minPrice": "0.01", "maxPrice": "1000000", "tickSize": "0.01"},
+      "LOT_SIZE": {"minQty": "0.00001", "maxQty": "9000", "stepSize": "0.00001"},
+      "MARKET_LOT_SIZE": {"minQty": "0", "maxQty": "100", "stepSize": "0"},
+      "NOTIONAL": {"minNotional": "5", "applyMinToMarket": true, "maxNotional": "9000000", "applyMaxToMarket": false}
+    },
+    {
+      "symbol": "ETHUSDT",
+      "base_asset": "ETH",
+      "quote_asset": "USDT",
+      "status": "TRADING",
+      "PRICE_FILTER": {"minPrice": "0.01", "maxPrice": "1000000", "tickSize": "0.01"},
+      "LOT_SIZE": {"minQty": "0.0001", "maxQty": "9000", "stepSize": "0.0001"},
+      "MARKET_LOT_SIZE": {"minQty": "0", "maxQty": "2000", "stepSize": "0"},
+      "NOTIONAL": {"minNotional": "5", "applyMinToMarket": true, "maxNotional": "9000000", "applyMaxToMarket": false}
+    }
+  ]
+}
