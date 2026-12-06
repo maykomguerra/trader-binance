@@ -1,0 +1,158 @@
+"""TB-010-B: features are point-in-time, the walk-forward is purged, and the
+evaluator finds a planted signal but not noise. Synthetic panels only; not
+market data and not evidence of profitability.
+"""
+from pathlib import Path
+import hashlib
+import io
+import shutil
+import unittest
+import uuid
+from zipfile import ZIP_DEFLATED, ZipFile
+
+import numpy as np
+
+from research.tb010.evaluate import Config, evaluate, summary, walk_forward_predictions
+from research.tb010.features import build_dataset
+from research.tb010.panel import FIELDS, HOUR_MS, Panel, load_panel
+
+START = 1_546_300_800_000  # 2019-01-01T00:00Z
+
+
+def synthetic_panel(hours=24 * 900, symbols=12, signal=0.0, seed=1) -> Panel:
+    rng = np.random.default_rng(seed)
+    S = symbols
+    names = tuple(["BTCUSDT"] + [f"C{j:02d}USDT" for j in range(1, S)])
+    taker = rng.uniform(0.4, 0.6, (hours, S))
+    noise = rng.normal(0, 0.01, (hours, S))
+    # Planted signal: next hour's return follows this hour's taker imbalance.
+    r = noise.copy()
+    r[1:] += signal * (taker[:-1] - 0.5)
+    close = 100 * np.exp(np.cumsum(r, axis=0))
+    open_ = np.vstack([close[:1], close[:-1]])
+    qv = rng.uniform(1e6, 2e6, (hours, S))
+    data = {"open": open_, "high": np.maximum(open_, close) * 1.001,
+            "low": np.minimum(open_, close) * 0.999, "close": close,
+            "quote_volume": qv, "taker_buy_quote": qv * taker,
+            "trades": np.full((hours, S), 100.0)}
+    grid = START + HOUR_MS * np.arange(hours, dtype=np.int64)
+    fm = tuple(START + 8 * HOUR_MS * np.arange(hours // 8, dtype=np.int64) for _ in range(S))
+    fr = tuple(rng.normal(0, 1e-4, hours // 8) for _ in range(S))
+    return Panel(names, grid, data, fm, fr, "0" * 64)
+
+
+class FeatureTest(unittest.TestCase):
+    def test_features_at_t_ignore_everything_after_t(self):
+        panel = synthetic_panel(hours=24 * 60)
+        ds = build_dataset(panel, 4, top_n=10)
+        d = len(ds.times) // 2
+        t = int(ds.times[d])
+        cut = panel.grid_ms[t] + HOUR_MS
+        future = {f: a.copy() for f, a in panel.data.items()}
+        for f in FIELDS:
+            future[f][t + 1:] *= 3.7
+        fr = tuple(np.where(m > cut, r * 50 + 1, r) for m, r in zip(panel.funding_ms, panel.funding_rate))
+        changed = Panel(panel.symbols, panel.grid_ms, future, panel.funding_ms, fr, panel.dataset_sha256)
+        ds2 = build_dataset(changed, 4, top_n=10)
+        np.testing.assert_array_equal(ds.X[d], ds2.X[d])
+        np.testing.assert_array_equal(ds.eligible[d], ds2.eligible[d])
+
+    def test_target_is_next_open_to_open_after_horizon(self):
+        panel = synthetic_panel(hours=24 * 40)
+        ds = build_dataset(panel, 24, top_n=10)
+        t, j = int(ds.times[3]), 2
+        o = panel.data["open"]
+        self.assertAlmostEqual(ds.gross[3, j], o[t + 25, j] / o[t + 1, j] - 1)
+
+    def test_missing_exit_uses_last_close_with_penalty(self):
+        panel = synthetic_panel(hours=24 * 40)
+        ds0 = build_dataset(panel, 24, top_n=10)
+        t, j = int(ds0.times[5]), 3
+        for f in FIELDS:
+            panel.data[f][t + 10:, j] = np.nan   # delisted inside the holding window
+        ds = build_dataset(panel, 24, top_n=12)
+        k = int(np.flatnonzero(ds.times == t)[0])
+        expected = panel.data["close"][t + 9, j] / panel.data["open"][t + 1, j] * 0.98 - 1
+        self.assertAlmostEqual(ds.gross[k, j], expected)
+
+    def test_illiquid_or_short_history_not_eligible(self):
+        panel = synthetic_panel(hours=24 * 60)
+        panel.data["quote_volume"][:, 5] = 1.0
+        for f in FIELDS:
+            panel.data[f][: 24 * 50, 6] = np.nan
+        ds = build_dataset(panel, 4, top_n=10)
+        self.assertFalse(ds.eligible[:, 5].any())
+        self.assertFalse(ds.eligible[: 10, 6].any())
+
+
+class EvaluatorTest(unittest.TestCase):
+    def test_walk_forward_is_purged(self):
+        panel = synthetic_panel(hours=24 * 500)
+        ds = build_dataset(panel, 24, top_n=12)
+        cfg = Config(min_train_days=200, refit_days=60)
+        seen = []
+
+        class Spy:
+            def fit(self, X, y):
+                seen.append(len(y))
+                self.n = X.shape[1]
+                return self
+
+            def predict(self, X):
+                return np.zeros(X.shape[0])
+        pred = walk_forward_predictions(ds, panel.grid_ms, cfg, Spy)
+        self.assertTrue(seen and seen == sorted(seen))
+        first = np.flatnonzero(~np.all(np.isnan(pred), axis=1))[0]
+        gap = panel.grid_ms[ds.times[first]] - panel.grid_ms[ds.times[0]]
+        self.assertGreaterEqual(gap, 200 * 24 * HOUR_MS)
+
+    def test_planted_signal_beats_null_and_noise_does_not(self):
+        cfg = Config(top_k=3, min_train_days=200, refit_days=60, null_draws=200,
+                     fee_bps=0, slippage_bps=0)
+        out = {}
+        for name, sig in (("signal", 0.4), ("noise", 0.0)):
+            panel = synthetic_panel(hours=24 * 700, signal=sig, seed=7)
+            ds = build_dataset(panel, 1, top_n=12)
+            res = evaluate(ds, panel.grid_ms, cfg, panel.col("BTCUSDT"))
+            out[name] = summary(res, panel.grid_ms)
+        self.assertLess(out["signal"]["null_p_value"], 0.01)
+        self.assertGreater(out["signal"]["strategy"]["sharpe"], out["signal"]["null_sharpe_p95"])
+        self.assertGreater(out["noise"]["null_p_value"], 0.01)
+
+    def test_costs_reduce_returns(self):
+        panel = synthetic_panel(hours=24 * 500, signal=0.2)
+        ds = build_dataset(panel, 4, top_n=12)
+        base = dict(top_k=3, min_train_days=200, refit_days=60, null_draws=10)
+        free = evaluate(ds, panel.grid_ms, Config(fee_bps=0, slippage_bps=0, **base), 0)
+        paid = evaluate(ds, panel.grid_ms, Config(**base), 0)
+        self.assertLess(paid.strategy.sum(), free.strategy.sum())
+
+
+class PanelLoaderTest(unittest.TestCase):
+    def test_loads_collected_layout_and_caches(self):
+        root = Path.cwd() / f".tb010b-test-{uuid.uuid4().hex}"
+        self.addCleanup(shutil.rmtree, root, ignore_errors=True)
+        folder = root / "spot_1h" / "BTCUSDT"
+        folder.mkdir(parents=True)
+        lines = []
+        for i in range(48):
+            o = START + i * HOUR_MS
+            lines.append(f"{o},100,101,99,100.5,1,{o + HOUR_MS - 1},100,5,0.5,50,0")
+        name = "BTCUSDT-1h-2019-01.zip"
+        buf = io.BytesIO()
+        with ZipFile(buf, "w", compression=ZIP_DEFLATED) as z:
+            z.writestr(name[:-4] + ".csv", "\n".join(lines) + "\n")
+        (folder / name).write_bytes(buf.getvalue())
+        (folder / (name + ".CHECKSUM")).write_text(
+            f"{hashlib.sha256(buf.getvalue()).hexdigest()}  {name}\n")
+        panel = load_panel(root)
+        self.assertEqual(panel.symbols, ("BTCUSDT",))
+        self.assertEqual(panel.data["close"].shape, (48, 1))
+        self.assertEqual(panel.data["taker_buy_quote"][0, 0], 50.0)
+        self.assertTrue(list(folder.glob(".tb010b-*.npz")))
+        again = load_panel(root)
+        self.assertEqual(again.dataset_sha256, panel.dataset_sha256)
+
+
+if __name__ == "__main__":
+    unittest.main()
