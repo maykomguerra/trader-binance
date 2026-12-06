@@ -1,0 +1,321 @@
+{
+  "intervals": {
+    "15m": {
+      "data": {
+        "BTCUSDT": {
+          "candles": 210141,
+          "dataset_sha256": "4ea4356c47cd0b2c3bc2b759903787ff68dc28f20ab842e39458edec91d3c0a3",
+          "dropped": 22,
+          "missing_slots": 291
+        },
+        "ETHUSDT": {
+          "candles": 210141,
+          "dataset_sha256": "cb72817de8a4348793adeea338db74105b01fd52390055e7ffaeb0a8e8179a4f",
+          "dropped": 22,
+          "missing_slots": 291
+        }
+      },
+      "dataset_sha256": "01b2890959520687a36fcebe804a57e7cd7bf7d34fb54f1e74145ec659753d40",
+      "gate2_fib_beats_placebo": true,
+      "setups": {
+        "breakout": {
+          "events": 5854,
+          "exits": {
+            "END_OF_DATA": 14,
+            "STOP": 2351,
+            "TARGET": 3480,
+            "TIME": 9
+          },
+          "mean_r": -0.29155521555545943,
+          "null_mean_r": -0.304563240537244,
+          "percentile": 0.871,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.5126409292791254
+        },
+        "fib_placebo": {
+          "events": 10829,
+          "exits": {
+            "END_OF_DATA": 22,
+            "STOP": 5168,
+            "TARGET": 5639
+          },
+          "mean_r": -0.38998663064494454,
+          "null_mean_r": -0.4201255729529697,
+          "percentile": 1.0,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.4580293655923908
+        },
+        "fib_pullback": {
+          "events": 11005,
+          "exits": {
+            "END_OF_DATA": 24,
+            "STOP": 5266,
+            "TARGET": 5712,
+            "TIME": 3
+          },
+          "mean_r": -0.3852931090234373,
+          "null_mean_r": -0.41347703874682257,
+          "percentile": 0.998,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.46124488868696045
+        }
+      }
+    },
+    "1d": {
+      "data": {
+        "BTCUSDT": {
+          "candles": 2557,
+          "dataset_sha256": "a1d978be89f621db13d889ff8003d235889a29b8f5b50e26375b87998e611ef2",
+          "dropped": 0,
+          "missing_slots": 0
+        },
+        "ETHUSDT": {
+          "candles": 2557,
+          "dataset_sha256": "ec0a4076bcd3fd0bdbd304fd5ddc683e5aedd21bc3a853f8b01d8f5cdf4983d7",
+          "dropped": 0,
+          "missing_slots": 0
+        }
+      },
+      "dataset_sha256": "170edc9e65ef5fb8eedb88b481383189b3b67832591af379363a80bc6564ceef",
+      "gate2_fib_beats_placebo": false,
+      "setups": {
+        "breakout": {
+          "events": 131,
+          "exits": {
+            "STOP": 25,
+            "TARGET": 60,
+            "TIME": 46
+          },
+          "mean_r": 0.010691436492069255,
+          "null_mean_r": 0.027012306320364988,
+          "percentile": 0.377,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.5877862595419847
+        },
+        "fib_placebo": {
+          "events": 185,
+          "exits": {
+            "END_OF_DATA": 1,
+            "STOP": 42,
+            "TARGET": 79,
+            "TIME": 63
+          },
+          "mean_r": 0.10275282601272376,
+          "null_mean_r": 0.02331513496070516,
+          "percentile": 0.919,
+          "verdict_gate1": "PASS",
+          "win_rate": 0.5783783783783784
+        },
+        "fib_pullback": {
+          "events": 217,
+          "exits": {
+            "END_OF_DATA": 1,
+            "STOP": 55,
+            "TARGET": 82,
+            "TIME": 79
+          },
+          "mean_r": 0.049126177312235474,
+          "null_mean_r": 0.02032953881505214,
+          "percentile": 0.686,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.5668202764976958
+        }
+      }
+    },
+    "1h": {
+      "data": {
+        "BTCUSDT": {
+          "candles": 52540,
+          "dataset_sha256": "049446426ac5bdb89cb90b915cdd2da8918721cd70ef594928f3ebfce7102dae",
+          "dropped": 9,
+          "missing_slots": 68
+        },
+        "ETHUSDT": {
+          "candles": 52540,
+          "dataset_sha256": "b8d3c1be796804fa8c6024b847185b7771db9f4d1c828efb5f4dbb99075332d7",
+          "dropped": 9,
+          "missing_slots": 68
+        }
+      },
+      "dataset_sha256": "8aaa33a5c48e2933147a50e34705d1f95393730affe154b6cc41c2635613a9f3",
+      "gate2_fib_beats_placebo": true,
+      "setups": {
+        "breakout": {
+          "events": 1506,
+          "exits": {
+            "END_OF_DATA": 12,
+            "STOP": 575,
+            "TARGET": 897,
+            "TIME": 22
+          },
+          "mean_r": -0.1543113404898001,
+          "null_mean_r": -0.1393476249218977,
+          "percentile": 0.233,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.5690571049136787
+        },
+        "fib_placebo": {
+          "events": 2589,
+          "exits": {
+            "END_OF_DATA": 11,
+            "STOP": 1225,
+            "TARGET": 1346,
+            "TIME": 7
+          },
+          "mean_r": -0.19504296126800483,
+          "null_mean_r": -0.22003710683776886,
+          "percentile": 0.906,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.5071456160679799
+        },
+        "fib_pullback": {
+          "events": 2750,
+          "exits": {
+            "END_OF_DATA": 13,
+            "STOP": 1295,
+            "TARGET": 1432,
+            "TIME": 10
+          },
+          "mean_r": -0.18146968839876262,
+          "null_mean_r": -0.21175534709421562,
+          "percentile": 0.948,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.5116363636363637
+        }
+      }
+    },
+    "4h": {
+      "data": {
+        "BTCUSDT": {
+          "candles": 13134,
+          "dataset_sha256": "e2228bbb3a7cac78013a74759f07ace9c80e741ec3ae5b789564b2da9dae5ee8",
+          "dropped": 13,
+          "missing_slots": 18
+        },
+        "ETHUSDT": {
+          "candles": 13134,
+          "dataset_sha256": "18f6096d8847b14ae81403616b8cc23b660c131f901372ad8f1294e72e5eed45",
+          "dropped": 13,
+          "missing_slots": 18
+        }
+      },
+      "dataset_sha256": "0d3d463d9b3c4c9535ab8d321635d1d78bf73f50e88a9702acdd47b806ee5abb",
+      "gate2_fib_beats_placebo": false,
+      "setups": {
+        "breakout": {
+          "events": 387,
+          "exits": {
+            "END_OF_DATA": 5,
+            "STOP": 124,
+            "TARGET": 228,
+            "TIME": 30
+          },
+          "mean_r": -0.042147547912579075,
+          "null_mean_r": -0.05395712660555238,
+          "percentile": 0.606,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.5943152454780362
+        },
+        "fib_placebo": {
+          "events": 627,
+          "exits": {
+            "END_OF_DATA": 9,
+            "STOP": 271,
+            "TARGET": 318,
+            "TIME": 29
+          },
+          "mean_r": -0.06250402694212112,
+          "null_mean_r": -0.09500286396914702,
+          "percentile": 0.799,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.5279106858054227
+        },
+        "fib_pullback": {
+          "events": 696,
+          "exits": {
+            "END_OF_DATA": 10,
+            "STOP": 302,
+            "TARGET": 342,
+            "TIME": 42
+          },
+          "mean_r": -0.0919984074729981,
+          "null_mean_r": -0.09401898010404475,
+          "percentile": 0.522,
+          "verdict_gate1": "FAIL",
+          "win_rate": 0.5158045977011494
+        }
+      }
+    }
+  },
+  "preregistration": "TB-009-D (D-023)",
+  "regime": {
+    "BTCUSDT": {
+      "by_period": [
+        {
+          "mean_fwd20_down": 0.09950693196865212,
+          "mean_fwd20_up": 0.08931194754486034,
+          "n_down": 67,
+          "n_up": 326,
+          "period": "2020-2021"
+        },
+        {
+          "mean_fwd20_down": 0.008984066319529778,
+          "mean_fwd20_up": null,
+          "n_down": 145,
+          "n_up": 0,
+          "period": "2022"
+        },
+        {
+          "mean_fwd20_down": null,
+          "mean_fwd20_up": 0.04903493298838904,
+          "n_down": 0,
+          "n_up": 278,
+          "period": "2023-2024"
+        }
+      ],
+      "calibrated_until": "2019-12-31",
+      "direction_threshold": "0.2685702380952380952380952381",
+      "gate3_pass": false,
+      "median_duration_bars": 3.0,
+      "volatility_threshold": "0.05159899316613402649210929477531804"
+    },
+    "ETHUSDT": {
+      "by_period": [
+        {
+          "mean_fwd20_down": null,
+          "mean_fwd20_up": 0.10168355212010668,
+          "n_down": 0,
+          "n_up": 416,
+          "period": "2020-2021"
+        },
+        {
+          "mean_fwd20_down": 0.17058835866805114,
+          "mean_fwd20_up": -0.17495978631467524,
+          "n_down": 73,
+          "n_up": 2,
+          "period": "2022"
+        },
+        {
+          "mean_fwd20_down": 0.18291592329781658,
+          "mean_fwd20_up": 0.004796442665429837,
+          "n_down": 1,
+          "n_up": 143,
+          "period": "2023-2024"
+        }
+      ],
+      "calibrated_until": "2019-12-31",
+      "direction_threshold": "0.3886364424711228277082104825",
+      "gate3_pass": false,
+      "median_duration_bars": 3.0,
+      "volatility_threshold": "0.07044769493884432317295422620596827"
+    }
+  },
+  "schema": "TB-009-E-REPORT/v1",
+  "warnings": [
+    "UNVERIFIED_SIDECAR_ORIGIN",
+    "ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED",
+    "IDEALIZED_NEXT_OPEN_FILLS",
+    "NOT_A_PROFITABILITY_CLAIM",
+    "NO_TRADING_AUTHORIZATION"
+  ]
+}
