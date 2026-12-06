@@ -158,6 +158,21 @@ class PartialArchiveTests(unittest.TestCase):
         self.assertEqual(bars[-1].day, date(2018, 11, 14))
         self.assertEqual(dropped, {"TRUNCATED_CANDLE": 2})
 
+    def test_ghost_rows_after_truncation_klayusdt_pattern(self):
+        def ms(d: int) -> int:
+            return int(datetime(2024, 10, d, tzinfo=timezone.utc).timestamp() * 1000)
+        rows = [_row(date(2024, 10, d)) for d in range(1, 28)]
+        rows.append(f"{ms(28)},10,11,9,10,5,{ms(28) + 10_799_999},50,3,1,10,0")  # truncated
+        us = ms(29) * 1000  # microseconds, zero volume
+        rows.append(f"{us},10,10,10,10,0,{us + 86_399_999_999},0,0,0,0,0")
+        us2 = ms(30) * 1000  # microseconds, close before open
+        rows.append(f"{us2},10,10,10,10,0,{us2 - 1},0,0,0,0,0")
+        bars, dropped = self._parse("KLAYUSDT-1d-2024-10.zip", rows)
+        self.assertEqual(bars[-1].day, date(2024, 10, 27))
+        self.assertEqual(dropped, {"TRUNCATED_CANDLE": 1, "GHOST_ROW_AFTER_TRUNCATION": 2})
+        with self.assertRaises(ValueError):  # the same ghost row WITHOUT a prior halt
+            self._parse("KLAYUSDT-1d-2024-10.zip", rows[:27] + rows[28:29])
+
     def test_zero_volume_and_bad_ohlc_dropped_integrity_refused(self):
         rows = [_row(date(2021, 3, 1)),
                 _row(date(2021, 3, 2)).replace(",50,3,", ",0,0,"),        # zero volume

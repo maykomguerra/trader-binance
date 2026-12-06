@@ -184,6 +184,7 @@ ANOMALIES = (
     "ZERO_VOLUME_CANDLE",    # quote volume 0: nothing traded, price not tradable
     "NON_POSITIVE_PRICE",    # an OHLC field <= 0
     "INCONSISTENT_OHLC",     # low above open/close or high below them
+    "GHOST_ROW_AFTER_TRUNCATION",  # malformed row AFTER a truncated candle
 )
 
 
@@ -213,26 +214,38 @@ def parse_daily_archive_detailed(
     dropped = {name: 0 for name in ANOMALIES}
     previous = -1
     rows = 0
+    truncated_seen = False
     try:
         for values in csv.reader(io.StringIO(_decode(member), newline=""), strict=True):
             if len(values) != 12:
                 raise ValueError("native Spot kline must have exactly 12 headerless columns")
             rows += 1
-            opening = _uint(values[0], "open time")
-            closing = _uint(values[6], "close time")
-            if opening % _DAY_MS or not opening < closing <= opening + _DAY_MS - 1:
-                raise ValueError("timestamps not on the UTC day grid or not in milliseconds")
-            if opening <= previous:
-                raise ValueError("timestamps not strictly increasing")
+            try:
+                opening = _uint(values[0], "open time")
+                closing = _uint(values[6], "close time")
+                if opening % _DAY_MS or not opening < closing <= opening + _DAY_MS - 1:
+                    raise ValueError("timestamps not on the UTC day grid or not in milliseconds")
+                if opening <= previous:
+                    raise ValueError("timestamps not strictly increasing")
+                day = (_EPOCH + timedelta(milliseconds=opening)).date()
+                if not first <= day <= last:
+                    raise ValueError("candle outside the archive month")
+                ohlc = [_number(values[i], "OHLC", positive=False) for i in (1, 2, 3, 4)]
+                volume = _number(values[7], "quote_volume", positive=False)
+            except (ValueError, OverflowError) as exc:
+                # After a truncated candle (halt/delisting) the archive may carry
+                # ghost rows (e.g. KLAYUSDT 2024-10: microseconds, close before
+                # open). Those are dropped; before any truncation it is an
+                # integrity failure and the archive is refused.
+                if not truncated_seen:
+                    raise ValueError(str(exc)) from exc
+                dropped["GHOST_ROW_AFTER_TRUNCATION"] += 1
+                continue
             previous = opening
-            day = (_EPOCH + timedelta(milliseconds=opening)).date()
-            if not first <= day <= last:
-                raise ValueError("candle outside the archive month")
-            ohlc = [_number(values[i], "OHLC", positive=False) for i in (1, 2, 3, 4)]
-            volume = _number(values[7], "quote_volume", positive=False)
             o, h, low, c = ohlc
             if closing != opening + _DAY_MS - 1:
                 dropped["TRUNCATED_CANDLE"] += 1
+                truncated_seen = True
             elif min(ohlc) <= 0:
                 dropped["NON_POSITIVE_PRICE"] += 1
             elif not (low <= min(o, c) and h >= max(o, c)):
