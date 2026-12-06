@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-06 (motor de confluência TB-009-B/C implementado em dados sintéticos; pré-registro P5 aprovado pelo Owner).
+**Atualizado em:** 2026-12-06 (programa TB-010 de descoberta por IA escolhido pelo Owner; governança enxuta D-024).
 
 ## Frente única atual
 
-**TB-009 — funil de decisão por confluência** (TB-ARCH-002, D-021). O motor está implementado e testado **só com dados sintéticos** ([TB-009-B/C](implementation/TB-009-BC-CONFLUENCE-ENGINE.md)): pivôs e Fibonacci ponto-no-tempo, regime Tharp/DMI, votos de confluência, veto por calendário de eventos, motor de risco com meta/stop do dia e registro de toda decisão, inclusive NO_TRADE, com motivo. **Próximo passo:** [pré-registro P5](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) aprovado pelo Owner (D-023, stop e meta do dia de 3%); segue TB-009-E (coleta 15m/1h/4h, calibração do regime 2018–2019, estudos de evento). P1–P4 arquivadas (D-015, D-019, D-022); N = 28.
+**TB-010 — descoberta por IA com juiz único 2025–2026** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Próximo passo:** TB-010-A (coleta 1h e dados públicos de futuros como informação; feature store ponto-no-tempo). P1–P4 arquivadas (D-015, D-019, D-022); N = 28.
 
 ## Entregas
 
@@ -40,6 +40,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-009-A | Meta e stop do dia no motor de risco (pausa e trava de novas entradas, limite de entradas/dia) + diário encadeado de cada dia, inclusive sem operação, com motivo | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-A-DAILY-LIMITS-AND-JOURNAL.md) |
 | TB-009-B/C | Motor de confluência: pivôs confirmados, Dow, Fibonacci, regime Tharp G1 + DMI G3 (calibração recusa 2025), votos (Dow, SMA, Impulse, DMI), setups (pullback Fibonacci, rompimento, placebo), calendário de eventos, `DecisionRecord` encadeado, estudo de evento contra nulo aleatório | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-009-BC-CONFLUENCE-ENGINE.md) |
 | TB-009-D | Pré-registro P5: 12 variantes × 4 tempos gráficos, controles e 11 portões | DOCUMENTED (D-023 aprovada pelo Owner) | [pré-registro](research/TB-009-D-P5-CONFLUENCE-PREREGISTRATION.md) |
+| TB-010 | Programa de descoberta por IA: famílias D1–D4, portões de finalista, juiz único 2025–2026 | DOCUMENTED (D-024, D-025) | [plano](research/TB-010-AI-DISCOVERY-PROGRAM.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 374 testes Python (stdlib `unittest`) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
@@ -51,9 +52,10 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 - Não implementado: adaptador Binance (Testnet/Demo), ledger/estado financeiro persistente, paper trading. Carteira multi-par existe só como simulação offline (TB-006-F). Risk independente existe só offline (TB-007-A).
 - **Autorização financeira: nenhuma.** Sem SDK, credenciais, ordens, paper/demo conectado ou capital.
 
-## Backlog (ordem proposta, não autorizada)
+## Backlog (ordem do TB-010)
 
-1. TB-009-E: ampliar o limite do estudo para 4h/1h/15m, coletar os dados (D-012), calibrar o regime em 2018–2019 e rodar os estudos de evento conforme o pré-registro P5 aprovado.
-2. TB-009-F: estudo da confluência em walk-forward com ledger, DSR/PBO, componentes isolados e nulo aleatório.
-3. TB-009-G: calendário macro (FOMC/CPI) como veto; outras fontes só com a Q5 confirmada.
-4. Critérios de promoção para paper trading; conector Testnet/Demo conforme TB-008, somente com mandato específico do Owner.
+1. TB-010-A: coleta 1h (~50 pares líquidos ponto-no-tempo) e funding/métricas públicas dos futuros até 2024-12-31; feature store com testes de vazamento.
+2. TB-010-B: avaliador vetorizado de pesquisa com walk-forward purgado, DSR/PBO, nulo aleatório e ledger.
+3. TB-010-C/D: famílias D1 (ML), D2 (regras geradas), D3 (P5), D4 (gestor de exposição).
+4. TB-010-E: congelar até 3 finalistas e abrir o juiz 2025–2026 uma vez.
+5. Paper trading Testnet/Demo (TB-008) só com mandato específico do Owner.

@@ -20,6 +20,8 @@
 
 **Delegação registrada em 2026-11-08:** planejamento e documentação do **Trader Binance** estão autorizados. Não estender automaticamente a permissão a conexão de corretora, SDK de negociação, envio/cancelamento de ordens, portfólio financeiro real, Risk operacional, paper/demo trading conectado ou live. Nenhuma alteração no CODEX Trader é autorizada por este mandato.
 
+**Delegação ampliada em 2026-12-06 (D-024):** o agente decide sozinho a pesquisa offline (estudos, dados públicos, pré-registros, merge de PRs de pesquisa com CI verde). Conexão autenticada, Testnet/Demo, ordens, capital real e abertura do juiz 2025–2026 continuam exclusivos do Owner.
+
 ## Segurança: não negociável
 
 1. **Zero depósito real durante desenvolvimento/testes.** Offline primeiro; Binance Demo/Spot Testnet apenas se disponível e após autorização específica de integração e ordens exclusivamente virtuais.
