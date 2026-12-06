@@ -1,0 +1,1006 @@
+{
+  "dataset_sha256": "0573bd01847b7a203c6b86392a44c67301a6b750fa3b18a1ffb85cf3b3369ada",
+  "family": "tb010_d4_exposure",
+  "n_total": 73,
+  "pbo": 0.48725718725718725,
+  "study": "TB-010-F",
+  "test_from": "2020-01-01",
+  "variants": [
+    {
+      "adverse": {
+        "sharpe": 1.445666472669741,
+        "total_return": 15.113120528413766
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 3.1125949261186854
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 1.2470300935608045
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.5050613165454683
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 1.4876414366818107
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.682406400725849
+          }
+        },
+        "gross_sharpe": 1.5786720556304399,
+        "mean_exposure": 0.5684556407447974,
+        "mean_turnover": 0.047097480832420595,
+        "null_p_value": 0.007992007992007992,
+        "null_sharpe_p95": 1.2618708286620717,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.5847134577666555,
+          "sharpe": 1.521829359652933,
+          "total_return": 18.14233521195804
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.9746140551612256,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": true,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": false,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT",
+        "min_trade": "0.05",
+        "sma_days": "50",
+        "vol_target": "0.0"
+      },
+      "severe": {
+        "sharpe": 1.292338902094681,
+        "total_return": 10.405065578361642
+      },
+      "trades": 86,
+      "variant_id": "btc_sma50_novol",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 14.092580370391929
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.3908177817300318,
+        "total_return": 8.587416788095384
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 2.242373117523706
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 0.6135617208497448
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.4658145841695296
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 1.3725301724347685
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.6975743203118188
+          }
+        },
+        "gross_sharpe": 1.5408559115527034,
+        "mean_exposure": 0.489195492780999,
+        "mean_turnover": 0.04391242606383148,
+        "null_p_value": 0.012987012987012988,
+        "null_sharpe_p95": 1.2730568048443098,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.5448599755231405,
+          "sharpe": 1.4767339220935944,
+          "total_return": 10.255923697912403
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.9730927220011002,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": true,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT",
+        "min_trade": "0.05",
+        "sma_days": "50",
+        "vol_target": "0.5"
+      },
+      "severe": {
+        "sharpe": 1.217889058594373,
+        "total_return": 5.950251210823685
+      },
+      "trades": 169,
+      "variant_id": "btc_sma50_vol50",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 7.653262492738564
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.200552719469896,
+        "total_return": 8.552743392416884
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 1.6623021742796324
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 0.7679719338210398
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.2112525583795838
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 0.89616227899041
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.5517181998734006
+          }
+        },
+        "gross_sharpe": 1.3015216345033016,
+        "mean_exposure": 0.6182913472070098,
+        "mean_turnover": 0.03669222343921139,
+        "null_p_value": 0.055944055944055944,
+        "null_sharpe_p95": 1.332594529238561,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.38800319342151723,
+          "sharpe": 1.2583566981567873,
+          "total_return": 9.923430089482576
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.9098484736684933,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": true,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": false,
+        "6a_min_100_trades": false,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT",
+        "min_trade": "0.05",
+        "sma_days": "100",
+        "vol_target": "0.0"
+      },
+      "severe": {
+        "sharpe": 1.0842418879688585,
+        "total_return": 6.299873174064602
+      },
+      "trades": 67,
+      "variant_id": "btc_sma100_novol",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 4.063831904372132
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.0892140064853635,
+        "total_return": 4.60355460707503
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 1.2683821453091624
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 0.3136684963304224
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.21076014267068532
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 0.7782289982942703
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.5332960944137686
+          }
+        },
+        "gross_sharpe": 1.2122821374760524,
+        "mean_exposure": 0.5374898514711797,
+        "mean_turnover": 0.036919881362531756,
+        "null_p_value": 0.08791208791208792,
+        "null_sharpe_p95": 1.3260386792051675,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.37135958909193834,
+          "sharpe": 1.1596621088524302,
+          "total_return": 5.412460933781469
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.8854546815055679,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": false,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT",
+        "min_trade": "0.05",
+        "sma_days": "100",
+        "vol_target": "0.5"
+      },
+      "severe": {
+        "sharpe": 0.9475616536422132,
+        "total_return": 3.2761160769002533
+      },
+      "trades": 157,
+      "variant_id": "btc_sma100_vol50",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 4.6496727388662284
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.0549759024323662,
+        "total_return": 5.871379278429073
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 1.7323271829961038
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": -0.21706097887956632
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": 0.0
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 1.0244507173361668
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.7158689164060563
+          }
+        },
+        "gross_sharpe": 1.1137130649887967,
+        "mean_exposure": 0.617196056955093,
+        "mean_turnover": 0.02135815991237678,
+        "null_p_value": 0.16383616383616384,
+        "null_sharpe_p95": 1.4429032914919542,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.6437996294227353,
+          "sharpe": 1.0885892568057713,
+          "total_return": 6.431080348184632
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.8271295002438817,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": false,
+        "6a_min_100_trades": false,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT",
+        "min_trade": "0.05",
+        "sma_days": "200",
+        "vol_target": "0.0"
+      },
+      "severe": {
+        "sharpe": 0.9874087350846692,
+        "total_return": 4.872489129702239
+      },
+      "trades": 39,
+      "variant_id": "btc_sma200_novol",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 14.833989040462562
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.063545316582072,
+        "total_return": 4.361469095080982
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 1.303745255054484
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": -0.20952029615294643
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": 0.0
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 0.889737058582522
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.6850710812174636
+          }
+        },
+        "gross_sharpe": 1.13491388162199,
+        "mean_exposure": 0.5367196017303293,
+        "mean_turnover": 0.021467011120822704,
+        "null_p_value": 0.17182817182817184,
+        "null_sharpe_p95": 1.4042336545484253,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.5207101582433057,
+          "sharpe": 1.1043857139717326,
+          "total_return": 4.798888824158202
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.859147433600165,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": false,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT",
+        "min_trade": "0.05",
+        "sma_days": "200",
+        "vol_target": "0.5"
+      },
+      "severe": {
+        "sharpe": 0.9814655067947351,
+        "total_return": 3.581581752716282
+      },
+      "trades": 132,
+      "variant_id": "btc_sma200_vol50",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 11.935592941582486
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.407843348250854,
+        "total_return": 15.957152719856655
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 3.1705835796253306
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 1.8699265868736998
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.40755056460972794
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 1.0220007628794536
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.4380121836392905
+          }
+        },
+        "gross_sharpe": 1.5489244959481927,
+        "mean_exposure": 0.5771109195316686,
+        "mean_turnover": 0.05354936553654434,
+        "null_p_value": 0.026973026973026972,
+        "null_sharpe_p95": 1.4227587063497837,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.5624241397176304,
+          "sharpe": 1.488554758425368,
+          "total_return": 19.618771571043826
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.9626781032318903,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": true,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT+ETHUSDT",
+        "min_trade": "0.05",
+        "sma_days": "50",
+        "vol_target": "0.0"
+      },
+      "severe": {
+        "sharpe": 1.2458385656379094,
+        "total_return": 10.461067468829583
+      },
+      "trades": 220,
+      "variant_id": "btceth_sma50_novol",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 14.092580370391929
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.4014905105114577,
+        "total_return": 8.081078242842857
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 2.191564789377895
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 0.8363947391593365
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.3522458597863145
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 0.914251866493965
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.47462561787789204
+          }
+        },
+        "gross_sharpe": 1.561765840012205,
+        "mean_exposure": 0.4606186884047326,
+        "mean_turnover": 0.04540174130681113,
+        "null_p_value": 0.015984015984015984,
+        "null_sharpe_p95": 1.4351541699281734,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.4873998558061384,
+          "sharpe": 1.4932099459247288,
+          "total_return": 9.716692173452353
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.9744460063350127,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": true,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": true,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT+ETHUSDT",
+        "min_trade": "0.05",
+        "sma_days": "50",
+        "vol_target": "0.5"
+      },
+      "severe": {
+        "sharpe": 1.2172185796465311,
+        "total_return": 5.517455056804033
+      },
+      "trades": 286,
+      "variant_id": "btceth_sma50_vol50",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 7.653262492738564
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.038485765506082,
+        "total_return": 6.43129363658346
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 1.4470447413302772
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 1.364687687325898
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.34924966382985645
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 0.7240767032951163
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.3321594955234819
+          }
+        },
+        "gross_sharpe": 1.1414234138181343,
+        "mean_exposure": 0.6363231536035389,
+        "mean_turnover": 0.04160040899327982,
+        "null_p_value": 0.2857142857142857,
+        "null_sharpe_p95": 1.3846828193103013,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.5325903146091227,
+          "sharpe": 1.0973579571429637,
+          "total_return": 7.648542210056078
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.8065610022632551,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": false,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT+ETHUSDT",
+        "min_trade": "0.05",
+        "sma_days": "100",
+        "vol_target": "0.0"
+      },
+      "severe": {
+        "sharpe": 0.9204101487010402,
+        "total_return": 4.484003422631802
+      },
+      "trades": 175,
+      "variant_id": "btceth_sma100_novol",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 4.063831904372132
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.121780995635678,
+        "total_return": 4.701475722735553
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 1.4664650536145953
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 0.6808367366136132
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.3054321284832152
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 0.6435764479946404
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.37944732879698573
+          }
+        },
+        "gross_sharpe": 1.2492098525257358,
+        "mean_exposure": 0.5059681550656271,
+        "mean_turnover": 0.03711198153011996,
+        "null_p_value": 0.14385614385614387,
+        "null_sharpe_p95": 1.3984516792096875,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.4541718132556445,
+          "sharpe": 1.194667821937347,
+          "total_return": 5.528452073322615
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.8982493487276815,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": false,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT+ETHUSDT",
+        "min_trade": "0.05",
+        "sma_days": "100",
+        "vol_target": "0.5"
+      },
+      "severe": {
+        "sharpe": 0.9755722462443136,
+        "total_return": 3.346990363606764
+      },
+      "trades": 254,
+      "variant_id": "btceth_sma100_vol50",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "ETHUSDT",
+        "total_return": 4.6496727388662284
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.209910623003514,
+        "total_return": 11.006937494094938
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 1.5338982535872288
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 0.9574019597365677
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.08312313885822342
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 0.7797820347305218
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.5896563741163929
+          }
+        },
+        "gross_sharpe": 1.255991672040443,
+        "mean_exposure": 0.6391268068820619,
+        "mean_turnover": 0.018895113344906577,
+        "null_p_value": 0.14285714285714285,
+        "null_sharpe_p95": 1.5275088141715776,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.4954057714929728,
+          "sharpe": 1.2362627458890363,
+          "total_return": 11.866199411407258
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.8734265617414657,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": false,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": false,
+        "6a_min_100_trades": false,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT+ETHUSDT",
+        "min_trade": "0.05",
+        "sma_days": "200",
+        "vol_target": "0.0"
+      },
+      "severe": {
+        "sharpe": 1.157060185432369,
+        "total_return": 9.45453383921109
+      },
+      "trades": 95,
+      "variant_id": "btceth_sma200_novol",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BTCUSDT",
+        "total_return": 6.431080348184632
+      }
+    },
+    {
+      "adverse": {
+        "sharpe": 1.3258378711423144,
+        "total_return": 7.654606762649312
+      },
+      "base": {
+        "btc_hold": {
+          "max_drawdown": 0.7662925431645937,
+          "sharpe": 1.11850679394628,
+          "total_return": 11.87699914473901
+        },
+        "by_year": {
+          "2019": {
+            "btc": -0.0007189269835709,
+            "strategy": 0.0
+          },
+          "2020": {
+            "btc": 3.0166966399799957,
+            "strategy": 1.46417087442723
+          },
+          "2021": {
+            "btc": 0.5978952157803168,
+            "strategy": 0.44970210854482184
+          },
+          "2022": {
+            "btc": -0.64207055726116,
+            "strategy": -0.06140309555624934
+          },
+          "2023": {
+            "btc": 1.6706856320727357,
+            "strategy": 0.6982828070674205
+          },
+          "2024": {
+            "btc": 1.1003394104285853,
+            "strategy": 0.6200987785131193
+          }
+        },
+        "gross_sharpe": 1.384502112986016,
+        "mean_exposure": 0.509274680728025,
+        "mean_turnover": 0.017519901415919296,
+        "null_p_value": 0.07792207792207792,
+        "null_sharpe_p95": 1.4561634600686546,
+        "periods": 1826,
+        "strategy": {
+          "max_drawdown": 0.32989695252835305,
+          "sharpe": 1.359395150117407,
+          "total_return": 8.225294003841864
+        },
+        "universe_equal_weight": {
+          "max_drawdown": 0.7640756141832172,
+          "sharpe": 1.2170703413297754,
+          "total_return": 19.67633046817807
+        }
+      },
+      "deflated_sharpe": 0.9482322261427061,
+      "gates": {
+        "1_positive_base_and_adverse": true,
+        "2_d4_drawdown_le_60pct_btc_and_return_ge_50pct_btc": true,
+        "3_dsr_095": false,
+        "4_pbo_below_025": false,
+        "5_beats_random_null": false,
+        "6a_min_100_trades": true,
+        "6b_down_years_no_worse_than_btc": true,
+        "7_without_top_symbol_positive": true
+      },
+      "params": {
+        "assets": "BTCUSDT+ETHUSDT",
+        "min_trade": "0.05",
+        "sma_days": "200",
+        "vol_target": "0.5"
+      },
+      "severe": {
+        "sharpe": 1.2584682953667599,
+        "total_return": 6.615862501882088
+      },
+      "trades": 166,
+      "variant_id": "btceth_sma200_vol50",
+      "verdict": "REJECTED",
+      "without_top_symbol": {
+        "symbol": "BTCUSDT",
+        "total_return": 4.798888824158202
+      }
+    }
+  ]
+}

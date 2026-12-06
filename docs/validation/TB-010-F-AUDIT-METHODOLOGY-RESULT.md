@@ -6,7 +6,7 @@
 
 ## Base
 
-- `develop` conferido ao vivo: `f5cc2f4` no início e `fc7ef7f` (D4) no fim. O código auditado de D1/D1b (`research/tb010/{panel,features,evaluate}.py`, `run_tb010_d1*.py`, `src/trader_binance/{tb010_public_data,overfitting}.py`) é **idêntico** ao do HEAD de referência `e979cb9`. Os commits seguintes só acrescentam D2 e D4.
+- `develop` conferido ao vivo: `f5cc2f4` no início e `aac09ed` (resultado D4) no fim. O código auditado de D1/D1b (`research/tb010/{panel,features,evaluate}.py`, `run_tb010_d1*.py`, `src/trader_binance/{tb010_public_data,overfitting}.py`) é **idêntico** ao do HEAD de referência `e979cb9`. Os commits seguintes só acrescentam D2 e D4.
 - Script: [`research/audit_tb010_f.py`](../../research/audit_tb010_f.py), commit `dad8ce8`. Ele usa uma cópia de `build_dataset` com dois interruptores de correção. Com os dois desligados, a cópia é **idêntica** à original (`audit_copy_identical_h24 = true`, também verificado em teste sintético).
 - Dados: os mesmos do D1/D1b, sem novo download: `C:\TraderBinanceData\tb010`, conjunto `af34de6f…`, 322 moedas × 52.608 horas. Rodada com numpy 2.5.3 e Python 3.14.7, em 1.622 s. O relatório `C:\TraderBinanceData\reports\tb010-f-audit.json` (29.940 bytes, SHA-256 `184F2DCA…CD377A`) ficou fora do Git. Os números abaixo foram copiados dele.
 - **Reprodução:** as 8 variantes D1b e as 12 D1 deram os mesmos Sharpe bruto e líquido, retorno total, giro, exposição e DSR publicados, até a última casa. O p do nulo D1b também bateu (0,001). Os resultados existentes são reproduzíveis.
@@ -93,9 +93,9 @@ O D2 usa o mesmo `build_dataset` e herda C1 e C2 com o mesmo efeito pequeno. O D
 
 O sinal transversal tem habilidade real de **seleção** (p ≤ 0,005 contra o nulo, robusto às correções). O que falta é decidir **quanto** ficar no mercado. A próxima família deve tratar disso, não procurar outro seletor:
 
-1. **Primeiro:** a fatia de correção acima, para o D4 e as famílias seguintes nascerem sem esses defeitos.
-2. **Depois:** rodar o **D4** já pré-registrado (gestor de exposição BTC/ETH/caixa). Ele ataca exatamente a queda máxima, o ponto fraco documentado em C5.
-3. Se o D4 reduzir a queda, uma família nova pré-registrada que combine **sinal D1b × exposição D4 × RiskEngine**, com o caixa como alternativa explícita e filtros de ordem da Binance, contada no N. Não reotimizar faixa, K ou horizonte do D1b (D-030 continua valendo).
+1. **Primeiro:** a fatia de correção acima, para que as famílias seguintes nasçam sem esses defeitos.
+2. O **D4** (gestor de exposição BTC/ETH/caixa) rodou em paralelo a esta auditoria ([resultado](TB-010-F-D4-EXPOSURE-MANAGER-2020-2024-RESULT.md), D-034): 12/12 rejeitadas, mas com queda menor que a do BTC e DSR 0,97 na média de 50 dias. Ele usa só fechamentos diários de BTC/ETH e não depende de `build_dataset`, então C1, C2 e C4 não o afetam. O preenchimento para frente dele cobre buracos raros desses dois pares.
+3. **Próxima família recomendada:** pré-registrar uma combinação de **seleção D1b × exposição tipo D4 (tendência decide quanto ficar no mercado) × RiskEngine**, com o caixa como alternativa explícita e filtros de ordem da Binance, contada no N. Ela junta as duas únicas evidências positivas do programa (habilidade de seleção e redução de queda). Não reotimizar faixa, K ou horizonte do D1b (D-030) nem a média do D4 (D-034). A decisão sobre abrir o juiz 2025–2026 continua sendo do Owner e não depende desta auditoria.
 
 ## Testes desta entrega
 
