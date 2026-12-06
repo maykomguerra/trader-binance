@@ -1,0 +1,2137 @@
+{
+ "accounts": [
+  {
+   "account": {
+    "cash_quote": "9863.81853033638530",
+    "deposit_virtual_quote": "10000",
+    "equity_marked_quote": "9863.81853033638530",
+    "fees": {
+     "basis": "DECLARED_FEE_RATE_ON_SIMULATED_FILLS",
+     "estimated_quote": "9.87804706981470",
+     "observed_quote": null,
+     "observed_source": "NONE_OFFLINE_SIMULATION"
+    },
+    "ledger_events": 663,
+    "max_drawdown_fraction_marked": "0.1114710571023479519557428692383192",
+    "realized_pnl_quote": "-126.30342259380",
+    "return_fraction": "-0.01361814696636147",
+    "unrealized_pnl_quote": "0"
+   },
+   "alerts": [
+    {
+     "code": "STRATEGY_NOT_CANDIDATE",
+     "level": "INFO",
+     "message": "Estratégia D4_MA50 (REJECTED_D-034_EXERCISE_ONLY): só exercita o loop, não é candidata a operar."
+    },
+    {
+     "code": "DECLARED_FILTERS_UNVERIFIED",
+     "level": "INFO",
+     "message": "Filtros de símbolo declarados à mão, não verificados na corretora."
+    }
+   ],
+   "benchmarks": {
+    "btc_price_return_fraction_no_costs": "-0.3271908537631838917711223845714530",
+    "cash_return_fraction": "0"
+   },
+   "equity_curve": [
+    {
+     "at_utc": "2024-01-02T00:00:00Z",
+     "cash_quote": "10000",
+     "equity_quote": "10000"
+    },
+    {
+     "at_utc": "2024-01-03T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10137.47507404954575"
+    },
+    {
+     "at_utc": "2024-01-04T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10126.30693114954575"
+    },
+    {
+     "at_utc": "2024-01-05T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10352.48289014954575"
+    },
+    {
+     "at_utc": "2024-01-06T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10356.19189934954575"
+    },
+    {
+     "at_utc": "2024-01-07T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10370.95140874954575"
+    },
+    {
+     "at_utc": "2024-01-08T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10539.46287914954575"
+    },
+    {
+     "at_utc": "2024-01-09T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10465.96876784954575"
+    },
+    {
+     "at_utc": "2024-01-10T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10414.00963974954575"
+    },
+    {
+     "at_utc": "2024-01-11T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10566.40314734954575"
+    },
+    {
+     "at_utc": "2024-01-12T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10663.35278214954575"
+    },
+    {
+     "at_utc": "2024-01-13T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10727.28262974954575"
+    },
+    {
+     "at_utc": "2024-01-14T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10821.66174634954575"
+    },
+    {
+     "at_utc": "2024-01-15T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "11040.18008264954575"
+    },
+    {
+     "at_utc": "2024-01-16T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10988.71350764954575"
+    },
+    {
+     "at_utc": "2024-01-17T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "11050.37067864954575"
+    },
+    {
+     "at_utc": "2024-01-18T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "11091.15150894954575"
+    },
+    {
+     "at_utc": "2024-01-19T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10829.16067964954575"
+    },
+    {
+     "at_utc": "2024-01-20T00:00:00Z",
+     "cash_quote": "4992.82257854954575",
+     "equity_quote": "10618.05792954954575"
+    },
+    {
+     "at_utc": "2024-01-21T00:00:00Z",
+     "cash_quote": "7142.12529915476575",
+     "equity_quote": "10499.66351115476575"
+    },
+    {
+     "at_utc": "2024-01-22T00:00:00Z",
+     "cash_quote": "7142.12529915476575",
+     "equity_quote": "10489.58739365476575"
+    },
+    {
+     "at_utc": "2024-01-23T00:00:00Z",
+     "cash_quote": "7142.12529915476575",
+     "equity_quote": "10481.74937655476575"
+    },
+    {
+     "at_utc": "2024-01-24T00:00:00Z",
+     "cash_quote": "7142.12529915476575",
+     "equity_quote": "10388.27100035476575"
+    },
+    {
+     "at_utc": "2024-01-25T00:00:00Z",
+     "cash_quote": "7142.12529915476575",
+     "equity_quote": "10390.37415435476575"
+    },
+    {
+     "at_utc": "2024-01-26T00:00:00Z",
+     "cash_quote": "7142.12529915476575",
+     "equity_quote": "10157.04034395476575"
+    },
+    {
+     "at_utc": "2024-01-27T00:00:00Z",
+     "cash_quote": "7142.12529915476575",
+     "equity_quote": "9984.37786075476575"
+    },
+    {
+     "at_utc": "2024-01-28T00:00:00Z",
+     "cash_quote": "7142.12529915476575",
+     "equity_quote": "9867.90583825476575"
+    },
+    {
+     "at_utc": "2024-01-29T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-01-30T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-01-31T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-01T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-02T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-03T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-04T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-05T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-06T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-07T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-08T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-09T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-10T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-11T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-12T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-13T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-14T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-15T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-16T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-17T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-18T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-19T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-20T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-21T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-22T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-23T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-24T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-25T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-26T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-27T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-28T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-02-29T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    },
+    {
+     "at_utc": "2024-03-01T00:00:00Z",
+     "cash_quote": "9863.81853033638530",
+     "equity_quote": "9863.81853033638530"
+    }
+   ],
+   "integrity": {
+    "chains_verified": true,
+    "files": {
+     "journal": {
+      "error": null,
+      "head_sha256": "9deaac1e0e015ad5e6b5b09268e6b7d2e78223eba5da3e37e41bddb9ce9d2b72",
+      "lines": 60,
+      "ok": true
+     },
+     "ledger": {
+      "error": null,
+      "head_sha256": "b81650b44d43ed508b1ccafed3c0520f36d316d3d737794440d8ca6f70a17ffd",
+      "lines": 663,
+      "ok": true
+     },
+     "orders": {
+      "error": null,
+      "head_sha256": "1af5804044f334a0baaed24d086c26d4200ad1f2ac5be60a414b21b6e5ff5c91",
+      "lines": 8,
+      "ok": true
+     },
+     "risk": {
+      "error": null,
+      "head_sha256": "d4b23ceadc44d1aa9162d3b5dbd64f2882b10f3f97cfd2eaad9fa449f9603be4",
+      "lines": 4,
+      "ok": true
+     },
+     "ticks": {
+      "error": null,
+      "head_sha256": "1716d0d6415b389bc3f36f65d6d12b2ad0fdaa17c1f2fb33aa70869eff236a09",
+      "lines": 1440,
+      "ok": true
+     }
+    },
+    "summary_heads_match": true
+   },
+   "journal": {
+    "by_outcome": {
+     "NO_TRADE": 57,
+     "TRADED": 3
+    },
+    "days": 60,
+    "recent": [
+     {
+      "day_utc": "2024-02-29",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-28",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-27",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-26",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-25",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-24",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-23",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-22",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-21",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-20",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-19",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-18",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-17",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-16",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     }
+    ]
+   },
+   "kill_switch": {
+    "causes": [],
+    "engaged": false,
+    "exits_only": false,
+    "halted": false,
+    "manual_file_present": false
+   },
+   "last_tick_utc": "2024-03-01T00:00:00Z",
+   "limits": [
+    "OFFLINE_SIMULATION_ONLY",
+    "VIRTUAL_CAPITAL_NO_DEPOSIT",
+    "FEES_ESTIMATED_NOT_OBSERVED",
+    "DECLARED_FILTERS_UNVERIFIED",
+    "ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED",
+    "NO_PARTIAL_FILLS_NO_BOOK",
+    "EXERCISE_STRATEGIES_NOT_CANDIDATES",
+    "NO_TRADING_AUTHORIZATION"
+   ],
+   "minimum_order_refusals": {
+    "broker_minimum_filters": 0,
+    "risk_below_exchange_minimum": 0,
+    "total": 0
+   },
+   "mode": "OFFLINE_SIMULATION",
+   "notice": "SIMULADO. Conta virtual de paper trading offline: nenhum valor é saldo real, nenhuma ordem foi enviada a corretora, sem credenciais.",
+   "orders": {
+    "by_status": {
+     "FILLED": 4
+    },
+    "recent": [
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-23396744a655cc261987685bdbf38f82",
+      "decided_at_utc": "2024-01-28T00:00:00Z",
+      "fee_quote_estimated": "2.72441764883045",
+      "fill_price": "75910.215905",
+      "intent": "STRATEGY_EXIT",
+      "minimum_filter": false,
+      "quantity": "0.03589",
+      "side": "SELL",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-45d0c907ea97d114d08ed1210b415c9b",
+      "decided_at_utc": "2024-01-20T11:00:00Z",
+      "fee_quote_estimated": "2.1514541747800",
+      "fill_price": "3490.353950",
+      "intent": "STOP_EXIT",
+      "minimum_filter": false,
+      "quantity": "0.6164",
+      "side": "SELL",
+      "status": "FILLED",
+      "symbol": "ETHUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-f419d9a4980ea39929bedcc271ea18b1",
+      "decided_at_utc": "2024-01-02T00:00:00Z",
+      "fee_quote_estimated": "2.3410428284460",
+      "fill_price": "3797.928015",
+      "intent": "ENTRY",
+      "minimum_filter": false,
+      "quantity": "0.6164",
+      "side": "BUY",
+      "status": "FILLED",
+      "symbol": "ETHUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-438e9d17f684f40d2f1246059b21596f",
+      "decided_at_utc": "2024-01-02T00:00:00Z",
+      "fee_quote_estimated": "2.66113241775825",
+      "fill_price": "74146.904925",
+      "intent": "ENTRY",
+      "minimum_filter": false,
+      "quantity": "0.03589",
+      "side": "BUY",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     }
+    ],
+    "rejections": [],
+    "rejections_by_reason": {},
+    "total": 4
+   },
+   "positions": [],
+   "positions_below_exchange_minimum": [],
+   "reconciliation": {
+    "checks": [
+     {
+      "field": "equity_marked_quote",
+      "ledger": "9863.81853033638530",
+      "match": true,
+      "summary": "9863.81853033638530"
+     },
+     {
+      "field": "cash_quote",
+      "ledger": "9863.81853033638530",
+      "match": true,
+      "summary": "9863.81853033638530"
+     },
+     {
+      "field": "return_fraction",
+      "ledger": "-0.01361814696636147",
+      "match": true,
+      "summary": "-0.01361814696636147"
+     },
+     {
+      "field": "max_drawdown_fraction_marked",
+      "ledger": "0.1114710571023479519557428692383192",
+      "match": true,
+      "summary": "0.1114710571023479519557428692383192"
+     },
+     {
+      "field": "realized_pnl_quote",
+      "ledger": "-126.30342259380",
+      "match": true,
+      "summary": "-126.30342259380"
+     },
+     {
+      "field": "fees_estimated_quote",
+      "ledger": "9.87804706981470",
+      "match": true,
+      "summary": "9.87804706981470"
+     },
+     {
+      "field": "positions",
+      "ledger": 0,
+      "match": true,
+      "summary": 0
+     }
+    ],
+    "matches": true
+   },
+   "risk": {
+    "by_action": {
+     "ENTRY": 2,
+     "STOP_EXIT": 1,
+     "STRATEGY_EXIT": 1
+    },
+    "by_verdict": {
+     "APPROVED": 2,
+     "REDUCED": 2
+    },
+    "decisions": 4,
+    "reasons_all_decisions": {
+     "GROUP_EXPOSURE_CAP": 1,
+     "RISK_PER_TRADE_CAP": 1,
+     "RISK_REDUCING_EXIT": 1,
+     "STOP_HIT_ON_CLOSE": 1
+    },
+    "rejections_by_reason": {}
+   },
+   "run": {
+    "capital_virtual_quote": "10000",
+    "dataset_sha256": "SYNTHETIC_TB011E_FIXTURE",
+    "end_utc_exclusive": "2024-03-01T00:00:00Z",
+    "fee_bps_declared": "10",
+    "filters_sha256": "cea297604cbcc4e178aea6dfbd3271b7fe64bda103a5c019afe307d1cac9bd86",
+    "filters_verified_against_exchange": false,
+    "policy_sha256": "956625bb7128d60fe1bcaf10e868e62a6cef20940b2b696e216390d051734260",
+    "run_id": "paper-0307de6b4c13d001",
+    "slippage_bps_declared": "5",
+    "start_utc": "2024-01-01T00:00:00Z",
+    "strategy": "D4_MA50",
+    "strategy_status": "REJECTED_D-034_EXERCISE_ONLY",
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT"
+    ]
+   },
+   "schema": "TB-PAPER-ACCOUNT-REPORT/v1",
+   "simulated": true,
+   "status": "COMPLETE"
+  },
+  {
+   "account": {
+    "cash_quote": "197.24111713764470",
+    "deposit_virtual_quote": "200",
+    "equity_marked_quote": "197.24111713764470",
+    "fees": {
+     "basis": "DECLARED_FEE_RATE_ON_SIMULATED_FILLS",
+     "estimated_quote": "0.19691525215530",
+     "observed_quote": null,
+     "observed_source": "NONE_OFFLINE_SIMULATION"
+    },
+    "ledger_events": 663,
+    "max_drawdown_fraction_marked": "0.1107593210332707100513587520228505",
+    "realized_pnl_quote": "-2.56196761020",
+    "return_fraction": "-0.0137944143117765",
+    "unrealized_pnl_quote": "0"
+   },
+   "alerts": [
+    {
+     "code": "STRATEGY_NOT_CANDIDATE",
+     "level": "INFO",
+     "message": "Estratégia D4_MA50 (REJECTED_D-034_EXERCISE_ONLY): só exercita o loop, não é candidata a operar."
+    },
+    {
+     "code": "DECLARED_FILTERS_UNVERIFIED",
+     "level": "INFO",
+     "message": "Filtros de símbolo declarados à mão, não verificados na corretora."
+    }
+   ],
+   "benchmarks": {
+    "btc_price_return_fraction_no_costs": "-0.3271908537631838917711223845714530",
+    "cash_return_fraction": "0"
+   },
+   "equity_curve": [
+    {
+     "at_utc": "2024-01-02T00:00:00Z",
+     "cash_quote": "200",
+     "equity_quote": "200"
+    },
+    {
+     "at_utc": "2024-01-03T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "202.72795800736725"
+    },
+    {
+     "at_utc": "2024-01-04T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "202.47471090736725"
+    },
+    {
+     "at_utc": "2024-01-05T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "206.97286790736725"
+    },
+    {
+     "at_utc": "2024-01-06T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "207.08453870736725"
+    },
+    {
+     "at_utc": "2024-01-07T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "207.39082530736725"
+    },
+    {
+     "at_utc": "2024-01-08T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "210.75679490736725"
+    },
+    {
+     "at_utc": "2024-01-09T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "209.24917220736725"
+    },
+    {
+     "at_utc": "2024-01-10T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "208.19531830736725"
+    },
+    {
+     "at_utc": "2024-01-11T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "211.21469870736725"
+    },
+    {
+     "at_utc": "2024-01-12T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "213.16759990736725"
+    },
+    {
+     "at_utc": "2024-01-13T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "214.41846430736725"
+    },
+    {
+     "at_utc": "2024-01-14T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "216.27367170736725"
+    },
+    {
+     "at_utc": "2024-01-15T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "220.59674540736725"
+    },
+    {
+     "at_utc": "2024-01-16T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "219.55867640736725"
+    },
+    {
+     "at_utc": "2024-01-17T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "220.79166940736725"
+    },
+    {
+     "at_utc": "2024-01-18T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "221.62246510736725"
+    },
+    {
+     "at_utc": "2024-01-19T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "216.39596840736725"
+    },
+    {
+     "at_utc": "2024-01-20T00:00:00Z",
+     "cash_quote": "100.16165150736725",
+     "equity_quote": "212.17827250736725"
+    },
+    {
+     "at_utc": "2024-01-21T00:00:00Z",
+     "cash_quote": "143.39876009838725",
+     "equity_quote": "209.81982809838725"
+    },
+    {
+     "at_utc": "2024-01-22T00:00:00Z",
+     "cash_quote": "143.39876009838725",
+     "equity_quote": "209.62049559838725"
+    },
+    {
+     "at_utc": "2024-01-23T00:00:00Z",
+     "cash_quote": "143.39876009838725",
+     "equity_quote": "209.46543869838725"
+    },
+    {
+     "at_utc": "2024-01-24T00:00:00Z",
+     "cash_quote": "143.39876009838725",
+     "equity_quote": "207.61618689838725"
+    },
+    {
+     "at_utc": "2024-01-25T00:00:00Z",
+     "cash_quote": "143.39876009838725",
+     "equity_quote": "207.65779289838725"
+    },
+    {
+     "at_utc": "2024-01-26T00:00:00Z",
+     "cash_quote": "143.39876009838725",
+     "equity_quote": "203.04182729838725"
+    },
+    {
+     "at_utc": "2024-01-27T00:00:00Z",
+     "cash_quote": "143.39876009838725",
+     "equity_quote": "199.62610249838725"
+    },
+    {
+     "at_utc": "2024-01-28T00:00:00Z",
+     "cash_quote": "143.39876009838725",
+     "equity_quote": "197.32197499838725"
+    },
+    {
+     "at_utc": "2024-01-29T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-01-30T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-01-31T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-01T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-02T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-03T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-04T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-05T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-06T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-07T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-08T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-09T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-10T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-11T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-12T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-13T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-14T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-15T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-16T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-17T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-18T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-19T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-20T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-21T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-22T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-23T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-24T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-25T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-26T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-27T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-28T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-02-29T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    },
+    {
+     "at_utc": "2024-03-01T00:00:00Z",
+     "cash_quote": "197.24111713764470",
+     "equity_quote": "197.24111713764470"
+    }
+   ],
+   "integrity": {
+    "chains_verified": true,
+    "files": {
+     "journal": {
+      "error": null,
+      "head_sha256": "9deaac1e0e015ad5e6b5b09268e6b7d2e78223eba5da3e37e41bddb9ce9d2b72",
+      "lines": 60,
+      "ok": true
+     },
+     "ledger": {
+      "error": null,
+      "head_sha256": "da635823ff72ec34fe9a9191a0a6ed7a5e09f9b05c8751ec36e68927fbb59e4d",
+      "lines": 663,
+      "ok": true
+     },
+     "orders": {
+      "error": null,
+      "head_sha256": "2bfb04d5ceb828878d4c6dcaef65ddf0286cb338108ae0be1e5413a76b84ec22",
+      "lines": 8,
+      "ok": true
+     },
+     "risk": {
+      "error": null,
+      "head_sha256": "faa74755a87fb005db1e0b0580fc18860b08e8a8459d14e9fdc8c2f2cad3c770",
+      "lines": 4,
+      "ok": true
+     },
+     "ticks": {
+      "error": null,
+      "head_sha256": "adfda6ef4e3c174ba255d952fbdbad1f609566a0a8df1fec7d74bf7f94502358",
+      "lines": 1440,
+      "ok": true
+     }
+    },
+    "summary_heads_match": true
+   },
+   "journal": {
+    "by_outcome": {
+     "NO_TRADE": 57,
+     "TRADED": 3
+    },
+    "days": 60,
+    "recent": [
+     {
+      "day_utc": "2024-02-29",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-28",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-27",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-26",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-25",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-24",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-23",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-22",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-21",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-20",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-19",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-18",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-17",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     },
+     {
+      "day_utc": "2024-02-16",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "NO_NEW_ENTRY_INTENT",
+       "STRATEGY_TARGET_CASH"
+      ]
+     }
+    ]
+   },
+   "kill_switch": {
+    "causes": [],
+    "engaged": false,
+    "exits_only": false,
+    "halted": false,
+    "manual_file_present": false
+   },
+   "last_tick_utc": "2024-03-01T00:00:00Z",
+   "limits": [
+    "OFFLINE_SIMULATION_ONLY",
+    "VIRTUAL_CAPITAL_NO_DEPOSIT",
+    "FEES_ESTIMATED_NOT_OBSERVED",
+    "DECLARED_FILTERS_UNVERIFIED",
+    "ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED",
+    "NO_PARTIAL_FILLS_NO_BOOK",
+    "EXERCISE_STRATEGIES_NOT_CANDIDATES",
+    "NO_TRADING_AUTHORIZATION"
+   ],
+   "minimum_order_refusals": {
+    "broker_minimum_filters": 0,
+    "risk_below_exchange_minimum": 0,
+    "total": 0
+   },
+   "mode": "OFFLINE_SIMULATION",
+   "notice": "SIMULADO. Conta virtual de paper trading offline: nenhum valor é saldo real, nenhuma ordem foi enviada a corretora, sem credenciais.",
+   "orders": {
+    "by_status": {
+     "FILLED": 4
+    },
+    "recent": [
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-bda9cdc7f7e9252fa15b5d3ddb8a67c3",
+      "decided_at_utc": "2024-01-28T00:00:00Z",
+      "fee_quote_estimated": "0.05389625329255",
+      "fill_price": "75910.215905",
+      "intent": "STRATEGY_EXIT",
+      "minimum_filter": false,
+      "quantity": "0.00071",
+      "side": "SELL",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-63174808461447561f8015c7d7908983",
+      "decided_at_utc": "2024-01-20T11:00:00Z",
+      "fee_quote_estimated": "0.0432803889800",
+      "fill_price": "3490.353950",
+      "intent": "STOP_EXIT",
+      "minimum_filter": false,
+      "quantity": "0.0124",
+      "side": "SELL",
+      "status": "FILLED",
+      "symbol": "ETHUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-197c37f50813ae33595ab15c8093086a",
+      "decided_at_utc": "2024-01-02T00:00:00Z",
+      "fee_quote_estimated": "0.0470943073860",
+      "fill_price": "3797.928015",
+      "intent": "ENTRY",
+      "minimum_filter": false,
+      "quantity": "0.0124",
+      "side": "BUY",
+      "status": "FILLED",
+      "symbol": "ETHUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-b7de73e1da4ce3a23027c7e3b04c043d",
+      "decided_at_utc": "2024-01-02T00:00:00Z",
+      "fee_quote_estimated": "0.05264430249675",
+      "fill_price": "74146.904925",
+      "intent": "ENTRY",
+      "minimum_filter": false,
+      "quantity": "0.00071",
+      "side": "BUY",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     }
+    ],
+    "rejections": [],
+    "rejections_by_reason": {},
+    "total": 4
+   },
+   "positions": [],
+   "positions_below_exchange_minimum": [],
+   "reconciliation": {
+    "checks": [
+     {
+      "field": "equity_marked_quote",
+      "ledger": "197.24111713764470",
+      "match": true,
+      "summary": "197.24111713764470"
+     },
+     {
+      "field": "cash_quote",
+      "ledger": "197.24111713764470",
+      "match": true,
+      "summary": "197.24111713764470"
+     },
+     {
+      "field": "return_fraction",
+      "ledger": "-0.0137944143117765",
+      "match": true,
+      "summary": "-0.0137944143117765"
+     },
+     {
+      "field": "max_drawdown_fraction_marked",
+      "ledger": "0.1107593210332707100513587520228505",
+      "match": true,
+      "summary": "0.1107593210332707100513587520228505"
+     },
+     {
+      "field": "realized_pnl_quote",
+      "ledger": "-2.56196761020",
+      "match": true,
+      "summary": "-2.56196761020"
+     },
+     {
+      "field": "fees_estimated_quote",
+      "ledger": "0.19691525215530",
+      "match": true,
+      "summary": "0.19691525215530"
+     },
+     {
+      "field": "positions",
+      "ledger": 0,
+      "match": true,
+      "summary": 0
+     }
+    ],
+    "matches": true
+   },
+   "risk": {
+    "by_action": {
+     "ENTRY": 2,
+     "STOP_EXIT": 1,
+     "STRATEGY_EXIT": 1
+    },
+    "by_verdict": {
+     "APPROVED": 2,
+     "REDUCED": 2
+    },
+    "decisions": 4,
+    "reasons_all_decisions": {
+     "GROUP_EXPOSURE_CAP": 1,
+     "RISK_PER_TRADE_CAP": 1,
+     "RISK_REDUCING_EXIT": 1,
+     "STOP_HIT_ON_CLOSE": 1
+    },
+    "rejections_by_reason": {}
+   },
+   "run": {
+    "capital_virtual_quote": "200",
+    "dataset_sha256": "SYNTHETIC_TB011E_FIXTURE",
+    "end_utc_exclusive": "2024-03-01T00:00:00Z",
+    "fee_bps_declared": "10",
+    "filters_sha256": "cea297604cbcc4e178aea6dfbd3271b7fe64bda103a5c019afe307d1cac9bd86",
+    "filters_verified_against_exchange": false,
+    "policy_sha256": "956625bb7128d60fe1bcaf10e868e62a6cef20940b2b696e216390d051734260",
+    "run_id": "paper-2a6b105a2f1c8618",
+    "slippage_bps_declared": "5",
+    "start_utc": "2024-01-01T00:00:00Z",
+    "strategy": "D4_MA50",
+    "strategy_status": "REJECTED_D-034_EXERCISE_ONLY",
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT"
+    ]
+   },
+   "schema": "TB-PAPER-ACCOUNT-REPORT/v1",
+   "simulated": true,
+   "status": "COMPLETE"
+  },
+  {
+   "account": {
+    "cash_quote": "9460.88182598563450",
+    "deposit_virtual_quote": "10000",
+    "equity_marked_quote": "9460.88182598563450",
+    "fees": {
+     "basis": "DECLARED_FEE_RATE_ON_SIMULATED_FILLS",
+     "estimated_quote": "10.18358265006550",
+     "observed_quote": null,
+     "observed_source": "NONE_OFFLINE_SIMULATION"
+    },
+    "ledger_events": 1297,
+    "max_drawdown_fraction_marked": "0.1432472062225385730761686250133974",
+    "realized_pnl_quote": "-528.93459136430",
+    "return_fraction": "-0.05391181740143655",
+    "unrealized_pnl_quote": "0"
+   },
+   "alerts": [
+    {
+     "code": "KILL_SWITCH_ENGAGED",
+     "level": "CRITICAL",
+     "message": "Kill switch ativo (MANUAL): só saídas são permitidas até o operador limpar."
+    },
+    {
+     "code": "STRATEGY_NOT_CANDIDATE",
+     "level": "INFO",
+     "message": "Estratégia BUY_HOLD_BTC (EXERCISE_BENCHMARK_NOT_A_CANDIDATE): só exercita o loop, não é candidata a operar."
+    },
+    {
+     "code": "DECLARED_FILTERS_UNVERIFIED",
+     "level": "INFO",
+     "message": "Filtros de símbolo declarados à mão, não verificados na corretora."
+    }
+   ],
+   "benchmarks": {
+    "btc_price_return_fraction_no_costs": "-0.3271908537631838917711223845714530",
+    "cash_return_fraction": "0"
+   },
+   "equity_curve": [
+    {
+     "at_utc": "2024-01-02T00:00:00Z",
+     "cash_quote": "10000",
+     "equity_quote": "10000"
+    },
+    {
+     "at_utc": "2024-01-03T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10112.53302932399175"
+    },
+    {
+     "at_utc": "2024-01-04T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10198.06571842399175"
+    },
+    {
+     "at_utc": "2024-01-05T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10353.03514942399175"
+    },
+    {
+     "at_utc": "2024-01-06T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10242.13074262399175"
+    },
+    {
+     "at_utc": "2024-01-07T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10214.08127202399175"
+    },
+    {
+     "at_utc": "2024-01-08T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10285.73781042399175"
+    },
+    {
+     "at_utc": "2024-01-09T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10372.99465512399175"
+    },
+    {
+     "at_utc": "2024-01-10T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10398.73891102399175"
+    },
+    {
+     "at_utc": "2024-01-11T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10537.27574662399175"
+    },
+    {
+     "at_utc": "2024-01-12T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10529.54216942399175"
+    },
+    {
+     "at_utc": "2024-01-13T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10634.88793302399175"
+    },
+    {
+     "at_utc": "2024-01-14T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10764.77168962399175"
+    },
+    {
+     "at_utc": "2024-01-15T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10982.69828192399175"
+    },
+    {
+     "at_utc": "2024-01-16T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10990.85607892399175"
+    },
+    {
+     "at_utc": "2024-01-17T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "11012.86023792399175"
+    },
+    {
+     "at_utc": "2024-01-18T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10981.68869622399175"
+    },
+    {
+     "at_utc": "2024-01-19T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10850.23905892399175"
+    },
+    {
+     "at_utc": "2024-01-20T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10763.39638482399175"
+    },
+    {
+     "at_utc": "2024-01-21T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10693.74466182399175"
+    },
+    {
+     "at_utc": "2024-01-22T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10683.66854432399175"
+    },
+    {
+     "at_utc": "2024-01-23T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10675.83052722399175"
+    },
+    {
+     "at_utc": "2024-01-24T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10582.35215102399175"
+    },
+    {
+     "at_utc": "2024-01-25T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10584.45530502399175"
+    },
+    {
+     "at_utc": "2024-01-26T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10351.12149462399175"
+    },
+    {
+     "at_utc": "2024-01-27T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10178.45901142399175"
+    },
+    {
+     "at_utc": "2024-01-28T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10061.98698892399175"
+    },
+    {
+     "at_utc": "2024-01-29T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "10028.97680252399175"
+    },
+    {
+     "at_utc": "2024-01-30T00:00:00Z",
+     "cash_quote": "7336.20644982399175",
+     "equity_quote": "9964.83742462399175"
+    },
+    {
+     "at_utc": "2024-01-31T00:00:00Z",
+     "cash_quote": "9790.75813851844990",
+     "equity_quote": "9790.75813851844990"
+    },
+    {
+     "at_utc": "2024-02-01T00:00:00Z",
+     "cash_quote": "8353.69622311198255",
+     "equity_quote": "9741.51534481198255"
+    },
+    {
+     "at_utc": "2024-02-02T00:00:00Z",
+     "cash_quote": "8353.69622311198255",
+     "equity_quote": "9686.55507571198255"
+    },
+    {
+     "at_utc": "2024-02-03T00:00:00Z",
+     "cash_quote": "8353.69622311198255",
+     "equity_quote": "9674.11904661198255"
+    },
+    {
+     "at_utc": "2024-02-04T00:00:00Z",
+     "cash_quote": "9625.61632181643610",
+     "equity_quote": "9625.61632181643610"
+    },
+    {
+     "at_utc": "2024-02-05T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9663.78021326329680"
+    },
+    {
+     "at_utc": "2024-02-06T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9637.08539406329680"
+    },
+    {
+     "at_utc": "2024-02-07T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9700.46210826329680"
+    },
+    {
+     "at_utc": "2024-02-08T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9762.80855006329680"
+    },
+    {
+     "at_utc": "2024-02-09T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9719.88351186329680"
+    },
+    {
+     "at_utc": "2024-02-10T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9717.59812746329680"
+    },
+    {
+     "at_utc": "2024-02-11T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9635.94561106329680"
+    },
+    {
+     "at_utc": "2024-02-12T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9613.10963786329680"
+    },
+    {
+     "at_utc": "2024-02-13T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9636.41399226329680"
+    },
+    {
+     "at_utc": "2024-02-14T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9601.00923606329680"
+    },
+    {
+     "at_utc": "2024-02-15T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9618.46339706329680"
+    },
+    {
+     "at_utc": "2024-02-16T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9635.13124286329680"
+    },
+    {
+     "at_utc": "2024-02-17T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9670.18793406329680"
+    },
+    {
+     "at_utc": "2024-02-18T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9636.00940566329680"
+    },
+    {
+     "at_utc": "2024-02-19T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9585.50049866329680"
+    },
+    {
+     "at_utc": "2024-02-20T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9548.80405766329680"
+    },
+    {
+     "at_utc": "2024-02-21T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9522.64536246329680"
+    },
+    {
+     "at_utc": "2024-02-22T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9531.44423786329680"
+    },
+    {
+     "at_utc": "2024-02-23T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9482.28000466329680"
+    },
+    {
+     "at_utc": "2024-02-24T00:00:00Z",
+     "cash_quote": "8364.85690806329680",
+     "equity_quote": "9482.66630486329680"
+    },
+    {
+     "at_utc": "2024-02-25T00:00:00Z",
+     "cash_quote": "9460.88182598563450",
+     "equity_quote": "9460.88182598563450"
+    },
+    {
+     "at_utc": "2024-02-26T00:00:00Z",
+     "cash_quote": "9460.88182598563450",
+     "equity_quote": "9460.88182598563450"
+    },
+    {
+     "at_utc": "2024-02-27T00:00:00Z",
+     "cash_quote": "9460.88182598563450",
+     "equity_quote": "9460.88182598563450"
+    },
+    {
+     "at_utc": "2024-02-28T00:00:00Z",
+     "cash_quote": "9460.88182598563450",
+     "equity_quote": "9460.88182598563450"
+    },
+    {
+     "at_utc": "2024-02-29T00:00:00Z",
+     "cash_quote": "9460.88182598563450",
+     "equity_quote": "9460.88182598563450"
+    },
+    {
+     "at_utc": "2024-03-01T00:00:00Z",
+     "cash_quote": "9460.88182598563450",
+     "equity_quote": "9460.88182598563450"
+    }
+   ],
+   "integrity": {
+    "chains_verified": true,
+    "files": {
+     "journal": {
+      "error": null,
+      "head_sha256": "f61c53aaf3bd06905945c7bd1d0576d1feda8b8c99954880a6fc4b3aea1cdb72",
+      "lines": 60,
+      "ok": true
+     },
+     "ledger": {
+      "error": null,
+      "head_sha256": "dde5e9869b80925a88237a6ddff7f176ba8c92f6cbc7c7ab88c925c78e005f59",
+      "lines": 1297,
+      "ok": true
+     },
+     "orders": {
+      "error": null,
+      "head_sha256": "06e1a23898245ba053b718a759a662d3f29f3fd562afa105dee3941ef65addaa",
+      "lines": 12,
+      "ok": true
+     },
+     "risk": {
+      "error": null,
+      "head_sha256": "6d22855ba0679aa0426d20c8891a210bc953a6757092fc0b20de546b444f472e",
+      "lines": 6,
+      "ok": true
+     },
+     "ticks": {
+      "error": null,
+      "head_sha256": "f7a946f423cf866ad5e65168b6cf63d156f5a287b6c7dd66ec98e90242063fa4",
+      "lines": 1440,
+      "ok": true
+     }
+    },
+    "summary_heads_match": true
+   },
+   "journal": {
+    "by_outcome": {
+     "NO_TRADE": 56,
+     "TRADED": 4
+    },
+    "days": 60,
+    "recent": [
+     {
+      "day_utc": "2024-02-29",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-28",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-27",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-26",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-25",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-24",
+      "entries": 0,
+      "exits": 1,
+      "outcome": "TRADED",
+      "reasons": [
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-23",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "HOLDING",
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-22",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "HOLDING",
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-21",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "HOLDING",
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-20",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "HOLDING",
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-19",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "HOLDING",
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-18",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "HOLDING",
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-17",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "HOLDING",
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     },
+     {
+      "day_utc": "2024-02-16",
+      "entries": 0,
+      "exits": 0,
+      "outcome": "NO_TRADE",
+      "reasons": [
+       "HOLDING",
+       "KILL_SWITCH_ACTIVE",
+       "NO_NEW_ENTRY_INTENT"
+      ]
+     }
+    ]
+   },
+   "kill_switch": {
+    "causes": [
+     "MANUAL"
+    ],
+    "engaged": true,
+    "exits_only": true,
+    "halted": false,
+    "manual_file_present": true
+   },
+   "last_tick_utc": "2024-03-01T00:00:00Z",
+   "limits": [
+    "OFFLINE_SIMULATION_ONLY",
+    "VIRTUAL_CAPITAL_NO_DEPOSIT",
+    "FEES_ESTIMATED_NOT_OBSERVED",
+    "DECLARED_FILTERS_UNVERIFIED",
+    "ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED",
+    "NO_PARTIAL_FILLS_NO_BOOK",
+    "EXERCISE_STRATEGIES_NOT_CANDIDATES",
+    "NO_TRADING_AUTHORIZATION"
+   ],
+   "minimum_order_refusals": {
+    "broker_minimum_filters": 0,
+    "risk_below_exchange_minimum": 0,
+    "total": 0
+   },
+   "mode": "OFFLINE_SIMULATION",
+   "notice": "SIMULADO. Conta virtual de paper trading offline: nenhum valor é saldo real, nenhuma ordem foi enviada a corretora, sem credenciais.",
+   "orders": {
+    "by_status": {
+     "FILLED": 6
+    },
+    "recent": [
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-ba0a4ad6b7b0d6975267d1151fcf2464",
+      "decided_at_utc": "2024-02-24T19:00:00Z",
+      "fee_quote_estimated": "1.09712203996230",
+      "fill_price": "52797.018285",
+      "intent": "STOP_EXIT",
+      "minimum_filter": false,
+      "quantity": "0.02078",
+      "side": "SELL",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-8aeee528974889eec7275de238161f9f",
+      "decided_at_utc": "2024-02-04T00:00:00Z",
+      "fee_quote_estimated": "1.25949991383930",
+      "fill_price": "60611.160435",
+      "intent": "ENTRY",
+      "minimum_filter": false,
+      "quantity": "0.02078",
+      "side": "BUY",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-0016438c525458c17c16b7b6f5e90298",
+      "decided_at_utc": "2024-02-03T21:00:00Z",
+      "fee_quote_estimated": "1.27319329199645",
+      "fill_price": "60599.395145",
+      "intent": "STOP_EXIT",
+      "minimum_filter": false,
+      "quantity": "0.02101",
+      "side": "SELL",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-de851aed43ae0c7086d0e84fcf886ab5",
+      "decided_at_utc": "2024-01-31T00:00:00Z",
+      "fee_quote_estimated": "1.43562628911735",
+      "fill_price": "68330.618235",
+      "intent": "ENTRY",
+      "minimum_filter": false,
+      "quantity": "0.02101",
+      "side": "BUY",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-23551d5e8a111edb8217ad5daded2810",
+      "decided_at_utc": "2024-01-30T17:00:00Z",
+      "fee_quote_estimated": "2.45700869739185",
+      "fill_price": "68459.423165",
+      "intent": "STOP_EXIT",
+      "minimum_filter": false,
+      "quantity": "0.03589",
+      "side": "SELL",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     },
+     {
+      "broker_reason": "FILLED_AT_NEXT_OPEN",
+      "client_order_id": "tb-53b6c520cbbe80b613fea132c7f09c8e",
+      "decided_at_utc": "2024-01-02T00:00:00Z",
+      "fee_quote_estimated": "2.66113241775825",
+      "fill_price": "74146.904925",
+      "intent": "ENTRY",
+      "minimum_filter": false,
+      "quantity": "0.03589",
+      "side": "BUY",
+      "status": "FILLED",
+      "symbol": "BTCUSDT"
+     }
+    ],
+    "rejections": [],
+    "rejections_by_reason": {},
+    "total": 6
+   },
+   "positions": [],
+   "positions_below_exchange_minimum": [],
+   "reconciliation": {
+    "checks": [
+     {
+      "field": "equity_marked_quote",
+      "ledger": "9460.88182598563450",
+      "match": true,
+      "summary": "9460.88182598563450"
+     },
+     {
+      "field": "cash_quote",
+      "ledger": "9460.88182598563450",
+      "match": true,
+      "summary": "9460.88182598563450"
+     },
+     {
+      "field": "return_fraction",
+      "ledger": "-0.05391181740143655",
+      "match": true,
+      "summary": "-0.05391181740143655"
+     },
+     {
+      "field": "max_drawdown_fraction_marked",
+      "ledger": "0.1432472062225385730761686250133974",
+      "match": true,
+      "summary": "0.1432472062225385730761686250133974"
+     },
+     {
+      "field": "realized_pnl_quote",
+      "ledger": "-528.93459136430",
+      "match": true,
+      "summary": "-528.93459136430"
+     },
+     {
+      "field": "fees_estimated_quote",
+      "ledger": "10.18358265006550",
+      "match": true,
+      "summary": "10.18358265006550"
+     },
+     {
+      "field": "positions",
+      "ledger": 0,
+      "match": true,
+      "summary": 0
+     }
+    ],
+    "matches": true
+   },
+   "risk": {
+    "by_action": {
+     "ENTRY": 3,
+     "STOP_EXIT": 3
+    },
+    "by_verdict": {
+     "APPROVED": 3,
+     "REDUCED": 3
+    },
+    "decisions": 6,
+    "reasons_all_decisions": {
+     "DRAWDOWN_SIZE_CUT": 2,
+     "RISK_PER_TRADE_CAP": 3,
+     "STOP_HIT_ON_CLOSE": 3
+    },
+    "rejections_by_reason": {}
+   },
+   "run": {
+    "capital_virtual_quote": "10000",
+    "dataset_sha256": "SYNTHETIC_TB011E_FIXTURE",
+    "end_utc_exclusive": "2024-03-01T00:00:00Z",
+    "fee_bps_declared": "10",
+    "filters_sha256": "cea297604cbcc4e178aea6dfbd3271b7fe64bda103a5c019afe307d1cac9bd86",
+    "filters_verified_against_exchange": false,
+    "policy_sha256": "956625bb7128d60fe1bcaf10e868e62a6cef20940b2b696e216390d051734260",
+    "run_id": "paper-9f73a7676f60c4c4",
+    "slippage_bps_declared": "5",
+    "start_utc": "2024-01-01T00:00:00Z",
+    "strategy": "BUY_HOLD_BTC",
+    "strategy_status": "EXERCISE_BENCHMARK_NOT_A_CANDIDATE",
+    "symbols": [
+     "BTCUSDT",
+     "ETHUSDT"
+    ]
+   },
+   "schema": "TB-PAPER-ACCOUNT-REPORT/v1",
+   "simulated": true,
+   "status": "COMPLETE"
+  }
+ ],
+ "schema": "TB-PAPER-ACCOUNT-BUNDLE/v1",
+ "simulated": true,
+ "source": "SYNTHETIC_FIXTURE"
+}
