@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-06 (TB-011-D: loop de paper trading offline).
+**Atualizado em:** 2026-12-06 (TB-011-D: execução de 2024 na máquina do Owner).
 
 ## Frente única atual
 
-**TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Feito:** TB-011-B, ledger financeiro único ([doc](implementation/TB-011-B-FINANCIAL-LEDGER.md)); TB-011-C, corretora simulada com filtros declarados em arquivo, `client_order_id` idempotente e ordem só com decisão do motor de risco ([doc](implementation/TB-011-C-SIMULATED-SPOT-BROKER.md)); TB-011-D, loop de paper trading offline com kill switch, stop intradiário e retomada byte a byte ([doc](implementation/TB-011-D-OFFLINE-PAPER-LOOP.md)). **Próximo passo:** rodar 2024 BTC/ETH 1h na máquina do Owner (com a verificação em 200 USDT) para fechar a TB-011-D como RUNTIME_VALIDATED; depois TB-011-E. Sem Binance, credenciais, ordens ou dados de 2025–2026.
+**TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Feito:** TB-011-B, ledger financeiro único ([doc](implementation/TB-011-B-FINANCIAL-LEDGER.md)); TB-011-C, corretora simulada com filtros declarados em arquivo, `client_order_id` idempotente e ordem só com decisão do motor de risco ([doc](implementation/TB-011-C-SIMULATED-SPOT-BROKER.md)); TB-011-D, loop de paper trading offline com kill switch, stop intradiário e retomada byte a byte ([doc](implementation/TB-011-D-OFFLINE-PAPER-LOOP.md)). 2024 BTC/ETH 1h rodou na máquina do Owner, com retomada idêntica e zero recusas por mínimo em 200 USDT ([resultado](validation/TB-011-D-PAPER-LOOP-2024-RUNTIME-RESULT.md)). **Próximo passo:** TB-011-E (monitoramento: relatório JSON e página "Conta simulada"). Sem Binance, credenciais, ordens ou dados de 2025–2026.
 
 **Pesquisa independente (não muda a frente):** [TB-RES-002](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) versionado como pesquisa documentada; [pré-registro TB-RES-003](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) do estudo offline de carry de funding (D-039), ainda **não executado**: faltam velas e mark price do perpétuo (arquivos públicos) e o avaliador. D4 como camada de proteção é só proposta (D-040).
 
@@ -61,7 +61,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-011-A | Correções do laboratório (D-035: buracos de velas, elegibilidade causal, DSR por frequência, portão 7, `available_ms` no painel) + avaliador de carteira com caixa explícito e RiskEngine (`research/tb010/book.py`), sem estratégia ligada | IMPLEMENTED (só dados sintéticos); resultados arquivados não rodados de novo | [doc](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) |
 | TB-011-B | Ledger financeiro único (`ledger.py`: `Decimal`, eventos encadeados por SHA-256, `AccountSnapshot` para o RiskEngine); carteira do P4 passa a usá-lo | IMPLEMENTED; P4 idêntico em dados sintéticos e reais (reprodução offline) | [doc](implementation/TB-011-B-FINANCIAL-LEDGER.md) |
 | TB-011-C | Corretora simulada (`paper_broker.py`): `ExecutionPort`, filtros declarados em `config/` (status, `PRICE_FILTER`, `LOT_SIZE`, `MARKET_LOT_SIZE`, `NOTIONAL`), ID determinístico, fill no próximo open no ledger, log de ordens encadeado com retomada e injeção de falhas | IMPLEMENTED (só dados sintéticos) | [doc](implementation/TB-011-C-SIMULATED-SPOT-BROKER.md) |
-| TB-011-D | Loop de paper trading offline (`paper_loop.py`, `examples/run_offline_paper.py`): estratégia diária (CASH, BUY_HOLD_BTC, D4_MA50 rejeitada) → RiskEngine → corretora simulada → ledger → diário; stop intradiário em 1h; kill switch manual, por dado velho e por integridade; retomada byte a byte; verificação em 200 USDT | IMPLEMENTED (só dados sintéticos); falta a execução de 2024 na máquina do Owner | [doc](implementation/TB-011-D-OFFLINE-PAPER-LOOP.md) |
+| TB-011-D | Loop de paper trading offline (`paper_loop.py`, `examples/run_offline_paper.py`): estratégia diária (CASH, BUY_HOLD_BTC, D4_MA50 rejeitada) → RiskEngine → corretora simulada → ledger → diário; stop intradiário em 1h; kill switch manual, por dado velho e por integridade; retomada byte a byte; verificação em 200 USDT | RUNTIME_VALIDATED (offline, 2024 na máquina do Owner); não valida estratégia | [doc](implementation/TB-011-D-OFFLINE-PAPER-LOOP.md), [resultado](validation/TB-011-D-PAPER-LOOP-2024-RUNTIME-RESULT.md) |
 | TB-011 | Plano de construção da plataforma: ledger, corretora simulada, loop de paper trading offline com kill switch, monitoramento | DOCUMENTED (proposta) | [plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), [PR #55](https://github.com/maykomguerra/trader-binance/pull/55) |
 | TB-RES-002 | Pesquisa: de onde vem a consistência no mercado e o que isso muda no projeto | DOCUMENTED (pesquisa; não é decisão) | [doc](research/TB-RES-002-CONSISTENCIA-NO-MERCADO.md) |
 | TB-RES-003 | Pré-registro C1: carry de funding Spot + perpétuo, offline, 12 variantes, N = 85, 8 portões | DOCUMENTED (D-039); não executado; não amplia a D-001 | [pré-registro](research/TB-RES-003-FUNDING-CARRY-PREREGISTRATION.md) |
@@ -81,9 +81,8 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 ## Backlog (ordem do TB-011)
 
 1. TB-012-H1: pré-registro da tendência temporal multi-moeda (TB-RES-004 H1), aprovado tecnicamente pelo Owner para formalizar; executar só depois do pré-registro, sem flexibilizar critérios.
-2. TB-011-D: execução de 2024 BTC/ETH 1h na máquina do Owner (RUNTIME_VALIDATED offline).
-3. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
-4. ~~TB-011-A~~ (D-038), ~~TB-011-B~~ (ledger), ~~TB-011-C~~ (corretora simulada) e o código da TB-011-D concluídos.
-5. Pesquisa paralela, fora da frente: TB-RES-003 C1-0 a C1-4 (inventário de funding, coleta pública de velas/mark price do perpétuo, avaliador, rodada única).
-6. TB-012-H1: implementar e rodar uma vez o pré-registro (D-041), só depois da TB-011-C.
-7. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
+2. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
+3. ~~TB-011-A~~ (D-038), ~~TB-011-B~~ (ledger), ~~TB-011-C~~ (corretora simulada) e ~~TB-011-D~~ (loop de paper trading) concluídas.
+4. Pesquisa paralela, fora da frente: TB-RES-003 C1-0 a C1-4 (inventário de funding, coleta pública de velas/mark price do perpétuo, avaliador, rodada única).
+5. TB-012-H1: implementar e rodar uma vez o pré-registro (D-041), só depois da TB-011-C.
+6. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.

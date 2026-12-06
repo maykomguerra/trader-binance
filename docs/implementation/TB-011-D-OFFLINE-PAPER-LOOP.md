@@ -1,6 +1,6 @@
 # TB-011-D — Loop de paper trading offline com kill switch
 
-**Estado: IMPLEMENTED (dados sintéticos no CI).** Execução de 2024 em BTC/ETH 1h na máquina do Owner ainda pendente: só depois dela a fatia vira RUNTIME_VALIDATED (offline). Fatia TB-011-D do [plano TB-011](../architecture/TB-011-PLATFORM-BUILD-PLAN.md). Não muda limite da D-018 nem o capital virtual da D-037. Sem Binance, SDK, credenciais, rede, ordens reais ou dados de 2025–2026.
+**Estado: RUNTIME_VALIDATED (offline).** Dados sintéticos no CI; 2024 BTC/ETH 1h rodou na máquina do Owner em 2026-12-06 ([resultado](../validation/TB-011-D-PAPER-LOOP-2024-RUNTIME-RESULT.md)). Fatia TB-011-D do [plano TB-011](../architecture/TB-011-PLATFORM-BUILD-PLAN.md). Não muda limite da D-018 nem o capital virtual da D-037. Sem Binance, SDK, credenciais, rede, ordens reais ou dados de 2025–2026.
 
 ## Definição da fatia
 
@@ -54,4 +54,4 @@ Núcleo: 449 testes OK; `ruff check src tests examples research` OK.
 
 ## Limites
 
-`OFFLINE_SIMULATION_ONLY`, `DECLARED_FILTERS_UNVERIFIED`, `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`, `NO_PARTIAL_FILLS_NO_BOOK`, `STOP_ON_HOURLY_CLOSE_GAP_CAN_EXCEED_BUDGET`, `NO_REBALANCING_OF_OPEN_POSITIONS`, `EXERCISE_STRATEGIES_NOT_CANDIDATES`, `NOT_RUNTIME_VALIDATED_YET` (falta a execução de 2024 na máquina do Owner), `NO_TRADING_AUTHORIZATION`.
+`OFFLINE_SIMULATION_ONLY`, `DECLARED_FILTERS_UNVERIFIED`, `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`, `NO_PARTIAL_FILLS_NO_BOOK`, `STOP_ON_HOURLY_CLOSE_GAP_CAN_EXCEED_BUDGET`, `NO_REBALANCING_OF_OPEN_POSITIONS`, `EXERCISE_STRATEGIES_NOT_CANDIDATES`, `NO_TRADING_AUTHORIZATION`.
