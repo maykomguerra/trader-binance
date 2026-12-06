@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-010 — descoberta por IA com juiz único 2025–2026** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Próximo passo:** rodar o D4 pré-registrado ([TB-010-F](research/TB-010-F-D4-PREREGISTRATION.md), gestor de exposição BTC/ETH/caixa) na máquina do Owner. D2 arquivada (D-032): finalista rejeitada, sobreajuste da busca. D1b continua a mais promissora até aqui. D1 e D1b arquivadas (D-028, D-030); P5 (D3) arquivada (D-026). P1–P4 arquivadas (D-015, D-019, D-022); N = 61.
+**TB-010 — descoberta por IA com juiz único 2025–2026** ([plano](research/TB-010-AI-DISCOVERY-PROGRAM.md), D-025). Busca ampla em 2019–2024 (modelos de ML, regras geradas, confluência P5 como família D3, gestor de exposição), orçamento N ≤ 600, capital virtual de 10.000 USDT; 2025–2026 aberto uma vez para no máximo 3 finalistas congelados. **Próximo passo:** decisão do Owner sobre o juiz 2025–2026. As quatro famílias terminaram sem finalista pelos portões; a melhor evidência é o filtro de tendência D4 (D-034). D2 arquivada (D-032): finalista rejeitada, sobreajuste da busca. D1b continua a mais promissora até aqui. D1 e D1b arquivadas (D-028, D-030); P5 (D3) arquivada (D-026). P1–P4 arquivadas (D-015, D-019, D-022); N = 73.
 
 ## Entregas
 
@@ -52,6 +52,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-010-E | Pré-registro e código D2: programação genética de regras legíveis, busca/seleção/confirmação em janelas separadas | DOCUMENTED (D-031); código IMPLEMENTED só em dados sintéticos | [pré-registro](research/TB-010-E-D2-PREREGISTRATION.md) |
 | TB-010-E real | D2 em 2019–2024: 3.394 regras geradas, 1 finalista | RUNTIME_VALIDATED (offline); **negativo, finalista rejeitada**; Sharpe 0,84 × 2,01 do BTC em 2023–2024, DSR 0,78, nulo p = 0,075 | [resultado](validation/TB-010-E-D2-GP-RULES-2019-2024-RESULT.md) |
 | TB-010-F | Pré-registro e código D4: filtro de média móvel e meta de volatilidade em BTC/ETH/caixa, 12 configurações, N = 73 | DOCUMENTED (D-033); código IMPLEMENTED só em dados sintéticos | [pré-registro](research/TB-010-F-D4-PREREGISTRATION.md) |
+| TB-010-F real | D4 em 2020–2024: filtro de média móvel em BTC/ETH/caixa | RUNTIME_VALIDATED (offline); **negativo, 12/12 rejeitadas**; todas positivas com custo severo e queda menor que a do BTC; média 50 dias com DSR 0,97 e nulo p ≤ 0,027; falham no portão 2 e no PBO 0,49 | [resultado](validation/TB-010-F-D4-EXPOSURE-MANAGER-2020-2024-RESULT.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
 **Testes:** 397 testes Python do núcleo (stdlib `unittest`) + 19 da pesquisa TB-010 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
