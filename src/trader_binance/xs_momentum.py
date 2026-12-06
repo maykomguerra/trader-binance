@@ -27,7 +27,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta, timezone
 from decimal import ROUND_FLOOR, Decimal, localcontext
+from typing import Mapping
 
+from .ledger import FinancialLedger, LedgerPosition, Side
 from .offline_backtest import CostAssumptions
 from .overfitting import (
     SharpeStats, annualized_sharpe, deflated_sharpe, probabilistic_sharpe,
@@ -200,13 +202,6 @@ class MarketPanel:
 
 # --- Portfolio simulator ----------------------------------------------------
 
-@dataclass(slots=True)
-class _Position:
-    quantity: Decimal
-    entry_price: Decimal
-    stop_price: Decimal | None
-
-
 @dataclass(frozen=True, slots=True)
 class Order:
     symbol: str
@@ -258,15 +253,28 @@ class SegmentRun:
 
 
 class _Portfolio:
+    """P4 execution rules on top of the TB-011-B financial ledger.
+
+    Cash, positions, marks, peak and month-start equity live only in the
+    `FinancialLedger`; this class keeps the pending orders and the P4 fill
+    rules (next open, slippage, fee, delisting penalty, cash clamp)."""
+
     def __init__(self, panel: MarketPanel, costs: CostAssumptions, run: SegmentRun) -> None:
         self.panel, self.costs, self.run = panel, costs, run
-        self.cash = INITIAL_CASH
-        self.positions: dict[str, _Position] = {}
+        self.ledger = FinancialLedger.create(INITIAL_CASH, _opened_at(run.start))
         self.pending: list[Order] = []
-        self.equity = INITIAL_CASH
-        self.peak = INITIAL_CASH
-        self.month_start = INITIAL_CASH
-        self.month = (run.start.year, run.start.month)
+
+    @property
+    def cash(self) -> Decimal:
+        return self.ledger.cash
+
+    @property
+    def positions(self) -> Mapping[str, LedgerPosition]:
+        return self.ledger.positions
+
+    @property
+    def equity(self) -> Decimal:
+        return self.ledger.equity
 
     def _reject(self, reason: str) -> None:
         self.run.rejected[reason] = self.run.rejected.get(reason, 0) + 1
@@ -274,9 +282,10 @@ class _Portfolio:
     def execute(self, day: date) -> None:
         fee_rate = self.costs.taker_fee_bps / _BPS
         slip = self.costs.slippage_bps / _BPS
+        at = _opened_at(day)
         orders, self.pending = self.pending, []
         for order in [o for o in orders if o.side == "SELL"]:
-            pos = self.positions.pop(order.symbol, None)
+            pos = self.positions.get(order.symbol)
             if pos is None:
                 continue
             bar = self.panel.bar(order.symbol, day)
@@ -286,12 +295,8 @@ class _Portfolio:
             else:
                 price = bar.open * (1 - slip)
             qty = pos.quantity if order.quantity >= pos.quantity else order.quantity
-            gross = qty * price
-            fee = gross * fee_rate
-            self.cash += gross - fee
-            if qty < pos.quantity:
-                self.positions[order.symbol] = _Position(
-                    pos.quantity - qty, pos.entry_price, pos.stop_price)
+            fee = qty * price * fee_rate
+            self.ledger.fill(at, order.symbol, Side.SELL, qty, price, fee, reason=order.reason)
             self.run.fills.append(PortfolioFill(day, order.symbol, "SELL", qty, price, fee,
                                                 order.reason, bar is None))
         for order in [o for o in orders if o.side == "BUY"]:
@@ -308,39 +313,29 @@ class _Portfolio:
             if qty <= 0 or qty * price < minimum:
                 self._reject("INSUFFICIENT_CASH_OR_BELOW_MIN_NOTIONAL")
                 continue
-            gross = qty * price
-            fee = gross * fee_rate
-            self.cash -= gross + fee
-            pos = self.positions.get(order.symbol)
-            if pos is None:
-                self.positions[order.symbol] = _Position(qty, price, order.stop_price)
-            else:  # equal-weight benchmark top-up (no risk stop there)
-                total = pos.quantity + qty
-                avg = (pos.quantity * pos.entry_price + gross) / total
-                self.positions[order.symbol] = _Position(total, avg, pos.stop_price)
+            fee = qty * price * fee_rate
+            self.ledger.fill(at, order.symbol, Side.BUY, qty, price, fee, reason=order.reason,
+                             stop_price=order.stop_price)
             self.run.fills.append(PortfolioFill(day, order.symbol, "BUY", qty, price, fee,
                                                 order.reason, False))
 
     def mark(self, day: date) -> None:
-        if (day.year, day.month) != self.month:
-            self.month = (day.year, day.month)
-            self.month_start = self.equity  # equity at the previous close
-        value = self.cash + sum((p.quantity * self.panel.last_close(s, day)
-                                 for s, p in self.positions.items()), _ZERO)
-        self.equity = value
-        self.peak = max(self.peak, value)
-        self.run.equity.append((day, value))
+        self.ledger.mark(_decided_at(day), {s: self.panel.last_close(s, day)
+                                            for s in self.positions})
+        self.run.equity.append((day, self.ledger.equity))
 
     def value_at(self, symbol: str, day: date) -> Decimal:
         return self.positions[symbol].quantity * self.panel.last_close(symbol, day)
 
     def snapshot(self, day: date, extra: list[OpenPosition]) -> AccountSnapshot:
-        held = [OpenPosition(s, p.quantity, p.entry_price, self.panel.last_close(s, day),
-                             p.stop_price if p.stop_price is not None else _ZERO)
-                for s, p in self.positions.items()
-                if not any(o.symbol == s and o.side == "SELL" for o in self.pending)]
-        return AccountSnapshot(max(self.equity, _ZERO), self.peak, self.month_start,
-                               tuple(held + extra))
+        """Risk view at the close of `day` (always right after its mark)."""
+        return self.ledger.to_account_snapshot(
+            exclude={o.symbol for o in self.pending if o.side == "SELL"}, extra=extra)
+
+
+def _opened_at(day: date) -> datetime:
+    """Open of the daily candle of `day` (fills execute here)."""
+    return datetime(day.year, day.month, day.day, tzinfo=timezone.utc)
 
 
 def _decided_at(day: date) -> datetime:

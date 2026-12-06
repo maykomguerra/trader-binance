@@ -2,11 +2,11 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-06 (TB-010 encerrado sem finalista, D-036; plano TB-011 de construção da plataforma, PR #55).
+**Atualizado em:** 2026-12-06 (TB-011-B: ledger financeiro único, P4 reproduzido sobre ele).
 
 ## Frente única atual
 
-**TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Próximo passo:** fatia TB-011-B, ledger financeiro único (extraído da carteira do P4, com reprodução exata do resultado arquivado). Sem Binance, credenciais, ordens ou dados de 2025–2026.
+**TB-011 — construção da plataforma sem estratégia aprovada** ([plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), PR #55): paper trading offline completo com dados até 2024 (estratégia ou caixa → motor de risco → corretora simulada → ledger → diário → monitoramento), caixa como alvo explícito, capital virtual de 10.000 USDT (D-037). **Feito:** TB-011-B, ledger financeiro único ([doc](implementation/TB-011-B-FINANCIAL-LEDGER.md)); o P4 refeito sobre ele reproduz exatamente as impressões digitais da carteira antiga. **Próximo passo:** TB-011-C, corretora simulada. Sem Binance, credenciais, ordens ou dados de 2025–2026.
 
 **TB-010 encerrado** (D-036): quatro famílias sem finalista; juiz 2025–2026 selado e intocado; melhor evidência é o filtro de tendência D4 (D-034); correções da auditoria D-035 aplicadas no laboratório pela [TB-011-A](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) (D-038), com avaliador de carteira com caixa explícito e RiskEngine, sem estratégia ligada; corrigir o laboratório não aprova estratégia. N = 73.
 
@@ -57,23 +57,23 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-010-F real | D4 em 2020–2024: filtro de média móvel em BTC/ETH/caixa | RUNTIME_VALIDATED (offline); **negativo, 12/12 rejeitadas**; todas positivas com custo severo e queda menor que a do BTC; média 50 dias com DSR 0,97 e nulo p ≤ 0,027; falham no portão 2 e no PBO 0,49 | [resultado](validation/TB-010-F-D4-EXPOSURE-MANAGER-2020-2024-RESULT.md) |
 | TB-010-F (auditoria) | Auditoria metodológica independente de D1/D1b: buracos de velas, causalidade da elegibilidade, disponibilidade, avaliador, carteira; 9 testes sintéticos (4 `expectedFailure` documentam defeitos) | RUNTIME_VALIDATED (offline, diagnóstico); D1/D1b reproduzidos exatamente; vereditos não mudam | [relatório](validation/TB-010-F-AUDIT-METHODOLOGY-RESULT.md) |
 | TB-011-A | Correções do laboratório (D-035: buracos de velas, elegibilidade causal, DSR por frequência, portão 7, `available_ms` no painel) + avaliador de carteira com caixa explícito e RiskEngine (`research/tb010/book.py`), sem estratégia ligada | IMPLEMENTED (só dados sintéticos); resultados arquivados não rodados de novo | [doc](implementation/TB-011-A-LAB-FIXES-AND-CASH-RISK-BOOK.md) |
+| TB-011-B | Ledger financeiro único (`ledger.py`: `Decimal`, eventos encadeados por SHA-256, `AccountSnapshot` para o RiskEngine); carteira do P4 passa a usá-lo | IMPLEMENTED; P4 idêntico em dados sintéticos | [doc](implementation/TB-011-B-FINANCIAL-LEDGER.md) |
 | TB-011 | Plano de construção da plataforma: ledger, corretora simulada, loop de paper trading offline com kill switch, monitoramento | DOCUMENTED (proposta) | [plano](architecture/TB-011-PLATFORM-BUILD-PLAN.md), [PR #55](https://github.com/maykomguerra/trader-binance/pull/55) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 398 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 409 testes Python do núcleo (stdlib `unittest`) + 44 da pesquisa TB-010/TB-011-A (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
 - `UNVERIFIED_SIDECAR_ORIGIN` e `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`: origem dos arquivos e momento de recebimento não são autenticados.
 - Nenhuma estratégia é candidata a operação. EMA/SMA de cruzamento perdeu em 2024 mesmo antes dos custos.
-- Não implementado: adaptador Binance (Testnet/Demo), ledger/estado financeiro persistente, paper trading. Carteira multi-par existe só como simulação offline (TB-006-F). Risk independente existe só offline (TB-007-A).
+- Não implementado: adaptador Binance (Testnet/Demo), corretora simulada, paper trading. Ledger financeiro existe (TB-011-B), só offline. Carteira multi-par existe só como simulação offline (TB-006-F). Risk independente existe só offline (TB-007-A).
 - **Autorização financeira: nenhuma.** Sem SDK, credenciais, ordens, paper/demo conectado ou capital.
 
 ## Backlog (ordem do TB-011)
 
-1. TB-011-B: ledger financeiro único (`Decimal`, SHA-256, `AccountSnapshot` para o motor de risco).
-2. TB-011-C: corretora simulada com filtros declarados da Binance e `ExecutionPort`.
-3. TB-011-D: loop de paper trading offline com kill switch e retomada.
-4. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
-5. ~~TB-011-A~~ concluída (D-038): correções da auditoria D-035 em `research/` e avaliador com caixa e RiskEngine.
-6. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
+1. TB-011-C: corretora simulada com filtros declarados da Binance e `ExecutionPort`.
+2. TB-011-D: loop de paper trading offline com kill switch e retomada.
+3. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
+4. ~~TB-011-A~~ (D-038) e ~~TB-011-B~~ (ledger) concluídas.
+5. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.
