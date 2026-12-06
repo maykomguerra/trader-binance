@@ -6,7 +6,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 
 ## Frente única atual
 
-**TB-006 — biblioteca de estratégias, pausada.** A P4 (momentum transversal multi-moeda, D-020) foi executada em 470 pares USDT com deslistados, de 2019-07 a 2024-12, e **as 6 variantes foram rejeitadas** ([resultado](validation/TB-006-F-P4-XS-MOMENTUM-2019-2024-RESULT.md)): Sharpe máximo 0,52 contra 0,91 do BTC, PBO 0,72. N = 28. Arquivamento proposto (D-021). P1, P2 e P3 seguem arquivadas (D-015, D-019). O avaliador de carteira multi-moeda com motor de risco ([TB-006-F](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md)) fica disponível para a próxima hipótese pré-registrada.
+**TB-006 — biblioteca de estratégias, pausada.** A P4 (momentum transversal multi-moeda, D-020) foi executada em 470 pares USDT com deslistados, de 2019-07 a 2024-12, e **as 6 variantes foram rejeitadas** ([resultado](validation/TB-006-F-P4-XS-MOMENTUM-2019-2024-RESULT.md)): Sharpe máximo 0,52 contra 0,91 do BTC, PBO 0,72. N = 28. Família arquivada (D-021). P1, P2 e P3 seguem arquivadas (D-015, D-019). O avaliador de carteira multi-moeda com motor de risco ([TB-006-F](implementation/TB-006-F-XS-MOMENTUM-PORTFOLIO.md)) fica disponível para a próxima hipótese pré-registrada.
 
 ## Entregas
 
