@@ -1,6 +1,6 @@
 # TB-009-D — Pré-registro P5: funil de decisão por confluência
 
-**Estado: DOCUMENTED (proposta). Vale só depois de aprovado pelo Owner e ANTES de qualquer dado.** Nenhum preço real foi lido para escrever este documento. Não autoriza conexão, credenciais, ordens nem capital. 2025 continua selado.
+**Estado: DOCUMENTED, aprovado pelo Owner em 2026-12-06 (comentário no PR #36: "aprovo o pré-registro P5 com stop e meta de 3%"), ANTES de qualquer dado.** Vale com o merge. Nenhum preço real foi lido para escrever este documento. Não autoriza conexão, credenciais, ordens nem capital. 2025 continua selado.
 
 **Base:** `develop` @ `90ae5a5` + código da TB-009-B/C ([doc](../implementation/TB-009-BC-CONFLUENCE-ENGINE.md)). Arquitetura: [TB-ARCH-002](../architecture/TB-ARCH-002-CONFLUENCE-DECISION-FUNNEL.md) (D-021).
 
