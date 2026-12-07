@@ -1,0 +1,38 @@
+﻿TB-RES-003: 252 symbols, 46776 hours, 1827 decision days, dataset 96e1575ca466
+  D4 sma50 BTC reproduced: sharpe=1.5218 dd=0.5847 (archived 1.5218/0.5847) -> OK
+  N: pre-registered 85, ledger after this study 87; DSR uses 87
+  c1_btc_always_l1         ann=+0.0787 sharpe=9.11 dd=0.006 liq=0 (4s)
+  c1_btc_always_l2         ann=+0.0917 sharpe=8.78 dd=0.008 liq=0 (4s)
+  c1_btc_gated_l1          ann=+0.0710 sharpe=8.19 dd=0.005 liq=0 (3s)
+  c1_btc_gated_l2          ann=+0.0902 sharpe=8.11 dd=0.006 liq=0 (4s)
+  c1_btceth_always_l1      ann=+0.0840 sharpe=8.93 dd=0.004 liq=0 (4s)
+  c1_btceth_always_l2      ann=+0.0994 sharpe=8.81 dd=0.005 liq=0 (4s)
+  c1_btceth_gated_l1       ann=+0.0833 sharpe=8.79 dd=0.004 liq=0 (4s)
+  c1_btceth_gated_l2       ann=+0.1021 sharpe=8.67 dd=0.005 liq=0 (4s)
+  c1_top10_always_l1       ann=+0.0559 sharpe=2.50 dd=0.055 liq=2 (9s)
+  c1_top10_always_l2       ann=+0.0192 sharpe=0.51 dd=0.201 liq=29 (9s)
+  c1_top10_gated_l1        ann=+0.0732 sharpe=4.78 dd=0.017 liq=2 (7s)
+  c1_top10_gated_l2        ann=+0.0448 sharpe=1.31 dd=0.157 liq=26 (7s)
+  c1_btc_gated_l1          null p=0.001
+  c1_btc_gated_l2          null p=0.001
+  c1_btceth_gated_l1       null p=0.001
+  c1_btceth_gated_l2       null p=0.001
+  c1_top10_gated_l1        null p=0.006
+  c1_top10_gated_l2        null p=0.721
+PBO = 0.237; N = 87; report -> C:\TraderBinanceData\reports\tb-res003.json
+  c1_btc_always_l1         DSR=0.997 PASSED_GATES []
+  c1_btc_always_l2         DSR=0.954 PASSED_GATES []
+  c1_btc_gated_l1          DSR=0.459 REJECTED ['3_dsr_ge_095', '8_gated_beats_always_and_null']
+  c1_btc_gated_l2          DSR=0.370 REJECTED ['3_dsr_ge_095', '8_gated_beats_always_and_null']
+  c1_btceth_always_l1      DSR=0.984 PASSED_GATES []
+  c1_btceth_always_l2      DSR=0.965 PASSED_GATES []
+  c1_btceth_gated_l1       DSR=0.945 REJECTED ['3_dsr_ge_095', '8_gated_beats_always_and_null']
+  c1_btceth_gated_l2       DSR=0.907 REJECTED ['3_dsr_ge_095', '8_gated_beats_always_and_null']
+  c1_top10_always_l1       DSR=0.000 REJECTED ['2_dd_le_15pct_worst30_ge_m8pct_no_liquidation', '3_dsr_ge_095']
+  c1_top10_always_l2       DSR=0.000 REJECTED ['1_return_base_ge_4pct_and_adverse_positive', '2_dd_le_15pct_worst30_ge_m8pct_no_liquidation', '3_dsr_ge_095', '7_both_halves_positive_no_year_below_m5pct']
+  c1_top10_gated_l1        DSR=0.000 REJECTED ['2_dd_le_15pct_worst30_ge_m8pct_no_liquidation', '3_dsr_ge_095']
+  c1_top10_gated_l2        DSR=0.000 REJECTED ['2_dd_le_15pct_worst30_ge_m8pct_no_liquidation', '3_dsr_ge_095', '7_both_halves_positive_no_year_below_m5pct', '8_gated_beats_always_and_null']
+  200 USDT best c1_btceth_gated_l2: refused 55.6% ann=+0.0583
+  200 USDT worst c1_top10_always_l2: refused 2.7% ann=+0.0056
+VERDICT: SOME_VARIANT_PASSED_GATES (6375.0 s)
+NO ORDERS, NO KEYS, PERPETUAL AS DATA ONLY, 2025+ SEALED; PASSED_GATES IS NOT AN AUTHORIZATION
