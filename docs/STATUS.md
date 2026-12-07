@@ -74,7 +74,7 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-008-A | Binance somente leitura: `exchangeInfo`/`time` públicos em `data-api.binance.vision` pela CLI com opt-in, snapshot verificado de filtros para a corretora simulada e relatório declarado × real | IMPLEMENTED (fixture e fetch injetado); rodada real pendente na máquina do Owner | [plano](implementation/TB-008-A-PUBLIC-READ-ONLY-PLAN.md), [doc](implementation/TB-008-A-PUBLIC-EXCHANGE-INFO-READ-ONLY.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 472 testes Python do núcleo (stdlib `unittest`) + 108 da pesquisa TB-010/TB-011-A/TB-012-H1/TB-RES-003/TB-013-F1/TB-RES-006 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 478 testes Python do núcleo (stdlib `unittest`) + 109 da pesquisa TB-010/TB-011-A/TB-012-H1/TB-RES-003/TB-013-F1/TB-RES-006 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
