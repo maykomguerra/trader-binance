@@ -2,7 +2,7 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-07 (TB-RES-003 executado: 4 variantes de carry passaram nos portões offline, D-046 proposta; código e testes sintéticos da F1; TB-008-A implementada, D-044 aprovada).
+**Atualizado em:** 2026-12-07 (TB-RES-003 executado: 4 variantes de carry passaram nos portões offline, juiz aprovado na D-046; código e testes sintéticos da F1; TB-008-A implementada, D-044 aprovada).
 
 ## Frente única atual
 
