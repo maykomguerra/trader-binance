@@ -202,24 +202,35 @@ def load_declared_filters(path: Path) -> DeclaredFilters:
     if data.get("verified_against_exchange") is not False:
         # This slice only knows hand-declared values; a verified file needs TB-008.
         raise ValueError("declared filters must say verified_against_exchange: false")
+    return filters_from_document(data, raw_bytes, verified=False)
+
+
+def symbol_filters_from_item(item: Mapping[str, object]) -> SymbolFilters:
+    """One symbol entry of a filter file (declared or verified) -> SymbolFilters."""
+    pf, nf = item["PRICE_FILTER"], item["NOTIONAL"]
+    market = item.get("MARKET_LOT_SIZE")
+    return SymbolFilters(
+        item["symbol"], item["base_asset"], item["quote_asset"],
+        SymbolStatus(item["status"]),
+        PriceFilter(_nonneg(pf["minPrice"], "minPrice"), _nonneg(pf["maxPrice"], "maxPrice"),
+                    _nonneg(pf["tickSize"], "tickSize")),
+        _lot(item["LOT_SIZE"]), None if market is None else _lot(market),
+        NotionalFilter(_nonneg(nf["minNotional"], "minNotional"), nf["applyMinToMarket"],
+                       _nonneg(nf["maxNotional"], "maxNotional"), nf["applyMaxToMarket"]),
+    )
+
+
+def filters_from_document(data: Mapping[str, object], raw_bytes: bytes, *,
+                          verified: bool) -> DeclaredFilters:
+    """Shared body of the declared (TB-011-C) and verified (TB-008-A) loaders."""
     symbols: dict[str, SymbolFilters] = {}
     for item in data["symbols"]:
-        pf, nf = item["PRICE_FILTER"], item["NOTIONAL"]
-        market = item.get("MARKET_LOT_SIZE")
-        filters = SymbolFilters(
-            item["symbol"], item["base_asset"], item["quote_asset"],
-            SymbolStatus(item["status"]),
-            PriceFilter(_nonneg(pf["minPrice"], "minPrice"), _nonneg(pf["maxPrice"], "maxPrice"),
-                        _nonneg(pf["tickSize"], "tickSize")),
-            _lot(item["LOT_SIZE"]), None if market is None else _lot(market),
-            NotionalFilter(_nonneg(nf["minNotional"], "minNotional"), nf["applyMinToMarket"],
-                           _nonneg(nf["maxNotional"], "maxNotional"), nf["applyMaxToMarket"]),
-        )
+        filters = symbol_filters_from_item(item)
         if filters.symbol in symbols:
             raise ValueError(f"duplicate symbol {filters.symbol}")
         symbols[filters.symbol] = filters
     costs = CostAssumptions(Decimal(data["quote_asset_fee_bps"]), Decimal(data["slippage_bps"]))
-    return DeclaredFilters(MappingProxyType(symbols), False, data["source"],
+    return DeclaredFilters(MappingProxyType(symbols), verified, data["source"],
                            hashlib.sha256(raw_bytes).hexdigest(), costs)
 
 
