@@ -52,9 +52,9 @@ O controle mensal também falhou nos portões 2 a 6 e no 7 (29 recusas em 118 or
 2. O 1/3 em USDT reduziu a queda de 76% para 59%, mas não o bastante para o limite de 46%, e isso não depende de rebalancear (o controle mensal ficou igual).
 3. Com o TB-RES-005 e este resultado, o placar no Spot BTC/ETH fica: tendência (convexa) rejeitada, rebalanceamento (côncavo) rejeitado, carry arquivado no juiz (D-048). A única coisa consistente em todos os estudos continua sendo **menos queda com caixa**, não retorno a mais.
 
-## 6. Proposta de decisão (D-049, aguarda Owner)
+## 6. Decisão (D-049, aprovada pelo Owner em 2026-12-07)
 
-Arquivar a F1 como está: sem rodar sensibilidades (bandas 15%/40%, pesos 40/40/20), sem trocar ativos, pesos, banda ou janela sobre 2020–2024 e sem levar principal ou controle ao juiz 2025–2026. N fica em 89.
+F1 arquivada como está: sem rodar sensibilidades (bandas 15%/40%, pesos 40/40/20), sem trocar ativos, pesos, banda ou janela sobre 2020–2024 e sem levar principal ou controle ao juiz 2025–2026. N fica em 89.
 
 **Próximo passo sugerido:** não abrir outra família de sinal agora. A F2 do TB-RES-005 (freio por funding alto) deixou de depender do C1, mas é só um freio de risco sobre o mesmo BTC; só vale como pré-registro novo, sob a D-047 (com White's Reality Check), se o Owner quiser. O trabalho de maior valor continua sendo a plataforma: TB-008-A (leitura pública, D-044) e paper trading para frente com caixa e risco.
 
