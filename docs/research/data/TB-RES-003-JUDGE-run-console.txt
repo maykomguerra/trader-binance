@@ -1,0 +1,11 @@
+TB-RES-003-JUDGE: 18264 hours, 669 decision days (2025-01-01T00:00:00.000 .. 2026-10-31T00:00:00.000), dataset fd49b2f434bd, frozen 53c4dde5d25c
+  c1_btc_always_l1       ann=+0.0205 adv=+0.0195 sharpe=10.35 (val 9.11) dd=0.0016 liq=0 corr btc=-0.03 d4=-0.01 -> REJECTED_BY_JUDGE ['J5_base_return_ge_4pct']
+                         200 USDT: refused 100.0%, ann=+0.0000
+  c1_btc_always_l2       ann=+0.0232 adv=+0.0215 sharpe=9.75 (val 8.78) dd=0.0017 liq=0 corr btc=-0.03 d4=-0.01 -> REJECTED_BY_JUDGE ['J5_base_return_ge_4pct']
+                         200 USDT: refused 0.0%, ann=+0.0232
+  c1_btceth_always_l1    ann=+0.0181 adv=+0.0172 sharpe=10.36 (val 8.93) dd=0.0017 liq=0 corr btc=-0.05 d4=-0.06 -> REJECTED_BY_JUDGE ['J5_base_return_ge_4pct']
+                         200 USDT: refused 50.0%, ann=+0.0079
+  c1_btceth_always_l2    ann=+0.0204 adv=+0.0191 sharpe=9.65 (val 8.81) dd=0.0018 liq=0 corr btc=-0.04 d4=-0.06 -> REJECTED_BY_JUDGE ['J5_base_return_ge_4pct']
+                         200 USDT: refused 50.0%, ann=+0.0089
+JUDGE: 0/4 passed []; BTC hold -0.171; report -> C:\TraderBinanceData\reports\tb-res003-judge.json
+NO ORDERS, NO KEYS, PERPETUAL AS DATA ONLY; THE JUDGE IS NOT AN AUTHORIZATION
