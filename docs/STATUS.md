@@ -2,7 +2,7 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-07 (plano TB-008-A, D-044 proposta).
+**Atualizado em:** 2026-12-07 (TB-008-A implementada, D-044 aprovada).
 
 ## Frente única atual
 
@@ -70,16 +70,16 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-012-H1 | Tendência temporal em 20 moedas, 9 horizontes Donchian combinados, vol-alvo 50%, caixa USDT; 1 principal + 1 controle; N = 87; 8 portões | RUNTIME_VALIDATED (offline, rodada única na máquina do Owner); **negativo, principal REJEITADA** (portões 2, 3, 4, 7): +160%, Sharpe 1,22, queda 25,5%, nulo p = 0,25, abaixo do D4; arquivada (D-042) | [pré-registro](research/TB-012-H1-MULTI-COIN-TREND-PREREGISTRATION.md), [resultado](validation/TB-012-H1-MULTI-COIN-TREND-2020-2024-RESULT.md) |
 | TB-RES-005 | Planejamento da próxima família Spot: candidatas fora do já testado (F1 mix constante BTC/ETH/USDT com bandas, F2 freio por alavancagem do perpétuo como informação, F3 paridade de stablecoins), evidência externa, multiplicidade; recomenda pré-registrar F1 primeiro | DOCUMENTED (proposta; nada rodado; N continua 87) | [estudo](research/TB-RES-005-NEXT-SPOT-FAMILY-PLAN.md) |
 | TB-013-F1 | Pré-registro: mix constante 1/3 BTC, 1/3 ETH, 1/3 USDT com banda relativa de 25%; 1 principal + 1 controle mensal; N = 89; 7 portões (retorno de rebalanceamento contra o mix parado) | DOCUMENTED (D-043); não executado | [pré-registro](research/TB-013-F1-CONSTANT-MIX-PREREGISTRATION.md) |
-| TB-008-A | Plano: Binance somente leitura, `exchangeInfo`/`time` públicos em `data-api.binance.vision`, snapshot verificado de filtros para a corretora simulada e relatório declarado × real | DOCUMENTED (D-044 proposta; vale com o merge) | [plano](implementation/TB-008-A-PUBLIC-READ-ONLY-PLAN.md) |
+| TB-008-A | Binance somente leitura: `exchangeInfo`/`time` públicos em `data-api.binance.vision` pela CLI com opt-in, snapshot verificado de filtros para a corretora simulada e relatório declarado × real | IMPLEMENTED (fixture e fetch injetado); rodada real pendente na máquina do Owner | [plano](implementation/TB-008-A-PUBLIC-READ-ONLY-PLAN.md), [doc](implementation/TB-008-A-PUBLIC-EXCHANGE-INFO-READ-ONLY.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 456 testes Python do núcleo (stdlib `unittest`) + 60 da pesquisa TB-010/TB-011-A/TB-012-H1 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 472 testes Python do núcleo (stdlib `unittest`) + 60 da pesquisa TB-010/TB-011-A/TB-012-H1 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 
 - `UNVERIFIED_SIDECAR_ORIGIN` e `ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED`: origem dos arquivos e momento de recebimento não são autenticados.
 - Nenhuma estratégia é candidata a operação. EMA/SMA de cruzamento perdeu em 2024 mesmo antes dos custos.
-- Não implementado: adaptador Binance (Testnet/Demo). Ledger financeiro (TB-011-B), corretora simulada com filtros declarados, não verificados (TB-011-C), e loop de paper trading (TB-011-D) existem só offline. Carteira multi-par existe só como simulação offline (TB-006-F). Risk independente existe só offline (TB-007-A).
+- Não implementado: adaptador Binance (Testnet/Demo). Só a leitura pública de `exchangeInfo` (TB-008-A, D-044) existe, sem chave nem ordem. Ledger financeiro (TB-011-B), corretora simulada com filtros declarados, não verificados (TB-011-C), e loop de paper trading (TB-011-D) existem só offline. Carteira multi-par existe só como simulação offline (TB-006-F). Risk independente existe só offline (TB-007-A).
 - **Autorização financeira: nenhuma.** Sem SDK, credenciais, ordens, paper/demo conectado ou capital.
 
 ## Backlog (ordem do TB-011)
