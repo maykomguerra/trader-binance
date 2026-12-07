@@ -422,7 +422,7 @@ class PaperLoop:
         return {"schema": RUN_SCHEMA, "run_id": self.run_id,
                 "config": self.config.payload(self.filters),
                 "dataset_sha256": self.dataset_sha256,
-                "filters_verified_against_exchange": False,
+                "filters_verified_against_exchange": self.filters.verified_against_exchange,
                 "files": dict(FILES), "kill_switch_file": KILL_FILE,
                 "notice": "OFFLINE SIMULATION ONLY. Virtual capital; no orders, no credentials."}
 
