@@ -342,7 +342,7 @@ class PerpetualKlinesTest(Base):
 
 
 class JudgeModeTest(Base):
-    """D-046: 2025-01..2026-11 only with judge=True, only for the carry kinds."""
+    """D-046: 2025-01..2026-10 only with judge=True, only for the carry kinds."""
 
     def test_default_still_refuses_2025(self):
         for kind in ("spot_1h", "um_funding", "um_1h", "um_mark_1h"):
@@ -351,10 +351,10 @@ class JudgeModeTest(Base):
 
     def test_judge_allows_up_to_2026_11_and_refuses_after(self):
         for kind in ("spot_1h", "um_funding", "um_1h", "um_mark_1h"):
-            got = plan_public_files(kind, "BTCUSDT", "2025-01", "2026-11", judge=True)
-            self.assertEqual(len(got), 23)
+            got = plan_public_files(kind, "BTCUSDT", "2025-01", "2026-10", judge=True)
+            self.assertEqual(len(got), 22)
             with self.assertRaises(ValueError):
-                plan_public_files(kind, "BTCUSDT", "2026-11", "2026-12", judge=True)
+                plan_public_files(kind, "BTCUSDT", "2026-10", "2026-11", judge=True)
 
     def test_judge_not_for_metrics(self):
         with self.assertRaises(ValueError):

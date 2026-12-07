@@ -47,7 +47,7 @@ WARMUP_MS = 1_567_296_000_000          # 2019-09-01T00:00Z
 START_MS = 1_577_836_800_000           # 2020-01-01T00:00Z
 END_MS = SEALED_MS                     # measurement ends 2024-12-31 24:00
 JUDGE_START_MS = SEALED_MS             # judge (D-046): 2025-01-01 ..
-JUDGE_END_MS = 1_796_083_200_000       # .. 2026-11-30 24:00 (TB-010 section 6)
+JUDGE_END_MS = 1_793_491_200_000       # .. 2026-10-31 24:00 (Owner card 2026-12-07)
 LOOKBACK_30D_H = 30 * DAY_H
 GAP_LIMIT_H = 6
 MONDAY_OFFSET_MS = 4 * DAY_MS          # 1970-01-01 was a Thursday
@@ -166,7 +166,7 @@ def load_market(data_dir: Path, symbols: list[str] | None = None,
                 start_ms: int = WARMUP_MS, *, judge: bool = False) -> Market:
     """Spot 1h + funding (TB-010 panel) and perpetual/mark 1h on one grid.
 
-    ``judge=True`` reads 2025-01..2026-11 for the single Owner-approved judge
+    ``judge=True`` reads 2025-01..2026-10 for the single Owner-approved judge
     run (D-046); without it 2025+ is refused as before."""
     if symbols is None:
         fund = {p.name for p in (data_dir / "um_funding").iterdir() if p.is_dir()}

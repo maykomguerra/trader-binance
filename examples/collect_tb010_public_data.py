@@ -42,7 +42,7 @@ separate folder; the research folder never receives 2025+ files:
 
   python examples/collect_tb010_public_data.py collect --allow-public-download `
     --open-judge-tb-res003 --kind um_funding --symbols BTCUSDT,ETHUSDT `
-    --from 2024-10 --to 2026-11 --data-dir C:\\TraderBinanceData\\judge_tb_res003
+    --from 2024-10 --to 2026-10 --data-dir C:\\TraderBinanceData\\judge_tb_res003
 
 Missing upstream files (404: no futures for that symbol, or a period before
 the dataset existed) are listed in the report, not treated as failures.
@@ -195,7 +195,7 @@ def main() -> int:
     c.add_argument("--data-dir", type=Path, required=True)
     c.add_argument("--retries", type=int, default=5)
     c.add_argument("--open-judge-tb-res003", action="store_true",
-                   help="D-046: allow 2025-01..2026-11 (spot_1h, um_funding, um_1h, "
+                   help="D-046: allow 2025-01..2026-10 (spot_1h, um_funding, um_1h, "
                         "um_mark_1h) into a separate *judge* folder, once")
     args = p.parse_args()
     try:

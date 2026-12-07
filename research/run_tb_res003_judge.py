@@ -1,4 +1,4 @@
-"""TB-RES-003 judge: the 4 carry variants that passed, run ONCE on 2025-01..2026-11.
+"""TB-RES-003 judge: the 4 carry variants that passed, run ONCE on 2025-01..2026-10.
 
 Opened by the Owner (decision card, 2026-12-07; D-046). Criteria J1-J5 are
 fixed in docs/research/TB-RES-003-JUDGE-PROTOCOL.md BEFORE any 2025-2026 file
@@ -102,7 +102,7 @@ def main() -> int:
     d4_by_t = dict(zip(d4_panel.grid_ms[d4_res.times].tolist(), d4_res.strategy.tolist()))
     d4_ret = np.array([d4_by_t.get(int(t), np.nan) for t in market.grid_ms[hours]])
     report = {"study": STUDY, "family": FAMILY, "dataset_sha256": market.dataset_sha256,
-              "frozen_config_sha256": digest, "window": ["2025-01-01", "2026-11-30"],
+              "frozen_config_sha256": digest, "window": ["2025-01-01", "2026-10-31"],
               "decision_days": int(hours.size), "coverage": market.coverage,
               "btc_hold": {"total_return": float(btc_px[-1] / btc_px[0] - 1)},
               "d4_sma50_btc": {"total_return": float(np.nanprod(1 + d4_ret) - 1)},
@@ -149,7 +149,7 @@ def main() -> int:
               f"{row['execution_200_usdt']['metrics']['annualized_return']:+.4f}")
         if not args.no_ledger:
             append_trial(args.ledger, TrialRecord(
-                at, FAMILY, vid, (("judge", "2025-01..2026-11"), ("frozen", digest[:16])),
+                at, FAMILY, vid, (("judge", "2025-01..2026-10"), ("frozen", digest[:16])),
                 market.dataset_sha256, STUDY,
                 TrialOutcome.PASSED_GATES if verdict == "PASSED_JUDGE" else TrialOutcome.REJECTED,
                 f"TB-RES-003 judge, single run (D-046); {verdict}"))

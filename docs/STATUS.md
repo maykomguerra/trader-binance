@@ -88,5 +88,5 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 1. ~~TB-012-H1~~: pré-registrada (D-041) e executada uma vez; rejeitada e arquivada (D-042).
 2. TB-011-E: monitoramento (relatório JSON e página "Conta simulada").
 3. ~~TB-011-A~~ (D-038), ~~TB-011-B~~ (ledger), ~~TB-011-C~~ (corretora simulada) e ~~TB-011-D~~ (loop de paper trading) concluídas.
-4. ~~TB-RES-003 C1-0 a C1-4~~: executado; juiz 2025–2026 aprovado (D-046): coleta BTC/ETH e rodada única pendentes.
+4. ~~TB-RES-003 C1-0 a C1-4~~: executado; juiz 2025–2026 aprovado (D-046): janela fechada em 2026-10 pelo Owner (2026-11 não publicado); rodada única pendente.
 5. Paper trading para frente, Testnet/Demo (TB-008) ou nova família: só com decisão do Owner.

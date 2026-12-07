@@ -52,7 +52,7 @@ SEALED_FROM = "2025-01"
 # Judge period (TB-010 section 6): opened ONLY with ``judge=True``, for the
 # Owner-approved single judge run of TB-RES-003 (D-046, card of 2026-12-07).
 # Never later than JUDGE_LAST; nothing after it may be planned or read.
-JUDGE_LAST = "2026-11"
+JUDGE_LAST = "2026-10"  # Owner, card 2026-12-07: 2026-11 not yet published
 JUDGE_KINDS = ("spot_1h", "um_funding", "um_1h", "um_mark_1h")
 RECEIPT_SCHEMA = "TB-010-PUBLIC-FILE-RECEIPT/v1"
 KINDS = ("spot_1h", "um_funding", "um_metrics", "um_1h", "um_mark_1h")
