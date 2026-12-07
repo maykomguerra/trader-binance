@@ -1,0 +1,225 @@
+{
+  "breakeven": {
+    "c1_btc_always_l1": {
+      "costs_usdt": 47.962415570264184,
+      "funding_net_usdt": 4665.755399225433,
+      "gross_price_only_usdt": -4.0669132724459445,
+      "gross_price_plus_funding_usdt": 4661.688485952987,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -45.31070583167159,
+        "k_zero": -0.08479375411123696
+      },
+      "price_plus_funding": {
+        "k_target": 51.96870229968441,
+        "k_zero": 97.19461437724476
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "PASSED_GATES"
+    },
+    "c1_btc_always_l2": {
+      "costs_usdt": 57.628953565583714,
+      "funding_net_usdt": 5569.5041825632825,
+      "gross_price_only_usdt": -1.0655853751964308,
+      "gross_price_plus_funding_usdt": 5568.438597188086,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -37.658320005994966,
+        "k_zero": -0.018490451574550253
+      },
+      "price_plus_funding": {
+        "k_target": 58.985881180566516,
+        "k_zero": 96.62571073498692
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "PASSED_GATES"
+    },
+    "c1_btc_gated_l1": {
+      "costs_usdt": 315.91919052764,
+      "funding_net_usdt": 4399.005316055301,
+      "gross_price_only_usdt": 13.628385420971227,
+      "gross_price_plus_funding_usdt": 4412.633701476272,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -6.8229967308637445,
+        "k_zero": 0.0431388336941781
+      },
+      "price_plus_funding": {
+        "k_target": 7.101467017945552,
+        "k_zero": 13.967602582503476
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "REJECTED"
+    },
+    "c1_btc_gated_l2": {
+      "costs_usdt": 429.75312021180093,
+      "funding_net_usdt": 5818.227664881013,
+      "gross_price_only_usdt": 19.27168625237053,
+      "gross_price_plus_funding_usdt": 5837.499351133383,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -5.002575204797254,
+        "k_zero": 0.04484362147940336
+      },
+      "price_plus_funding": {
+        "k_target": 8.535959808080694,
+        "k_zero": 13.583378634357352
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "REJECTED"
+    },
+    "c1_btceth_always_l1": {
+      "costs_usdt": 59.063414698545884,
+      "funding_net_usdt": 5039.407904264743,
+      "gross_price_only_usdt": -7.889312520045582,
+      "gross_price_plus_funding_usdt": 5031.518591744697,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -36.859252267069195,
+        "k_zero": -0.13357359306623046
+      },
+      "price_plus_funding": {
+        "k_target": 48.46273478676789,
+        "k_zero": 85.18841346077085
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "PASSED_GATES"
+    },
+    "c1_btceth_always_l2": {
+      "costs_usdt": 70.15128785638129,
+      "funding_net_usdt": 6146.356202987374,
+      "gross_price_only_usdt": -9.67703959644993,
+      "gross_price_plus_funding_usdt": 6136.679163390924,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -31.058888521979345,
+        "k_zero": -0.1379452878507584
+      },
+      "price_plus_funding": {
+        "k_target": 56.55684015246256,
+        "k_zero": 87.47778338659114
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "PASSED_GATES"
+    },
+    "c1_btceth_gated_l1": {
+      "costs_usdt": 309.68494950398065,
+      "funding_net_usdt": 5236.1868918431865,
+      "gross_price_only_usdt": -0.6100422605158258,
+      "gross_price_plus_funding_usdt": 5235.576849582671,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -7.00632702798108,
+        "k_zero": -0.001969880233097942
+      },
+      "price_plus_funding": {
+        "k_target": 9.901782004214175,
+        "k_zero": 16.906139151962158
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "REJECTED"
+    },
+    "c1_btceth_gated_l2": {
+      "costs_usdt": 430.9901788379817,
+      "funding_net_usdt": 6697.541496488597,
+      "gross_price_only_usdt": -1.506611346683144,
+      "gross_price_plus_funding_usdt": 6696.034885141914,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -5.036427063853945,
+        "k_zero": -0.003495697629920961
+      },
+      "price_plus_funding": {
+        "k_target": 10.503466477447244,
+        "k_zero": 15.536397843671269
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "REJECTED"
+    },
+    "c1_top10_always_l1": {
+      "costs_usdt": 636.0739876645727,
+      "funding_net_usdt": 3718.4444346419623,
+      "gross_price_only_usdt": 47.09775631700873,
+      "gross_price_plus_funding_usdt": 3765.542190958971,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -3.336162576121901,
+        "k_zero": 0.07404446217009156
+      },
+      "price_plus_funding": {
+        "k_target": 2.5097680966520457,
+        "k_zero": 5.919975134944038
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "REJECTED"
+    },
+    "c1_top10_always_l2": {
+      "costs_usdt": 820.8183181568899,
+      "funding_net_usdt": 4288.763981020651,
+      "gross_price_only_usdt": -2467.480652534224,
+      "gross_price_plus_funding_usdt": 1821.2833284864269,
+      "identity_error_usdt": -1.1368683772161603e-13,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -5.648783098010938,
+        "k_zero": -3.0061227898456746
+      },
+      "price_plus_funding": {
+        "k_target": -0.4237973902712821,
+        "k_zero": 2.2188629178939814
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "REJECTED"
+    },
+    "c1_top10_gated_l1": {
+      "costs_usdt": 819.6625919263961,
+      "funding_net_usdt": 5089.688259193816,
+      "gross_price_only_usdt": -27.23005128117893,
+      "gross_price_plus_funding_usdt": 5062.458207912637,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -2.6796075147547884,
+        "k_zero": -0.033221049184618795
+      },
+      "price_plus_funding": {
+        "k_target": 3.5298844265961944,
+        "k_zero": 6.176270892166364
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "REJECTED"
+    },
+    "c1_top10_gated_l2": {
+      "costs_usdt": 1110.241431621126,
+      "funding_net_usdt": 6106.438739546019,
+      "gross_price_only_usdt": -2543.1695458077556,
+      "gross_price_plus_funding_usdt": 3563.2691937382633,
+      "identity_error_usdt": 0.0,
+      "method": "first_order_on_decomposition",
+      "price_only": {
+        "k_target": -4.2444043261250135,
+        "k_zero": -2.2906455059007578
+      },
+      "price_plus_funding": {
+        "k_target": 1.2556955311012337,
+        "k_zero": 3.209454351325489
+      },
+      "target_annual": 0.04,
+      "verdict_c1": "REJECTED"
+    }
+  },
+  "c1_verdicts_unchanged": true,
+  "decision": "D-047",
+  "kind": "POST_HOC_DIAGNOSTIC_NOT_A_GATE",
+  "source_dataset_sha256": "96e1575ca466900cc4192888fa5d9cd2a5d42d3391d7fc039cc630b9db1e7c74",
+  "study": "TB-RES-003"
+}
