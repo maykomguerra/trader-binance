@@ -86,7 +86,9 @@ Conforme a seção 5, a rodada usou a melhor e a pior variante por retorno base:
 - **Pior (`top10 always L2`):** 2,7% de recusas, +0,6% a.a.
 - **Aprovadas (não rodadas a 200 USDT, aritmética):** em `btc always L1`, o nocional do perpétuo é 200/2 = 100 USDT menos as taxas. Fica abaixo do mínimo de 100 e seria recusado. Em `L2`, o nocional é 133 USDT e passa. Em `btc+eth`, a fatia BTC tem 100 USDT e o mesmo limite. Na prática, **com 200 USDT só `btc always L2` caberia nos mínimos declarados**, com uma posição única de cerca de 133 USDT.
 
-## Proposta de decisão (D-046, aguarda o Owner)
+## Decisão (D-046)
+
+**Owner, 2026-12-07:** escolheu "Abrir o juiz uma vez" no cartão de decisão. Critérios no [protocolo do juiz](../research/TB-RES-003-JUDGE-PROTOCOL.md), escritos antes dos dados. Proposta original:
 
 1. **Registrar** a família C1 como **primeira evidência offline aprovada nos portões do programa** (4 variantes `ALWAYS` em BTC e BTC+ETH; `GATED` e `TOP10` arquivadas sem ajuste). `PASSED_GATES` não é autorização.
 2. **Próximo passo recomendado:** juiz 2025–2026 **uma única vez**, nas 4 variantes como estão, com coleta pública de funding, velas e mark price de 2025–2026. Abrir o juiz é decisão exclusiva do Owner (D-036). Se o juiz confirmar, aí sim faz sentido: (a) colocar o carry como segunda fonte no paper trading offline do TB-011; e (b) avaliar, em decisão separada, a mudança da D-001, a disponibilidade de futuros para conta no Brasil e um motor de risco de margem e de contraparte.

@@ -339,3 +339,40 @@ class PerpetualKlinesTest(Base):
         self.assertEqual(got[0].status, "DOWNLOADED_VERIFIED")
         receipt = (self.root / "um_1h" / "BTCUSDT" / (item.zip_name + ".receipt.json")).read_text()
         self.assertIn("HISTORICAL_DATA_ONLY_OFFLINE_CARRY_STUDY", receipt)
+
+
+class JudgeModeTest(Base):
+    """D-046: 2025-01..2026-11 only with judge=True, only for the carry kinds."""
+
+    def test_default_still_refuses_2025(self):
+        for kind in ("spot_1h", "um_funding", "um_1h", "um_mark_1h"):
+            with self.assertRaises(ValueError):
+                plan_public_files(kind, "BTCUSDT", "2025-01", "2025-01")
+
+    def test_judge_allows_up_to_2026_11_and_refuses_after(self):
+        for kind in ("spot_1h", "um_funding", "um_1h", "um_mark_1h"):
+            got = plan_public_files(kind, "BTCUSDT", "2025-01", "2026-11", judge=True)
+            self.assertEqual(len(got), 23)
+            with self.assertRaises(ValueError):
+                plan_public_files(kind, "BTCUSDT", "2026-11", "2026-12", judge=True)
+
+    def test_judge_not_for_metrics(self):
+        with self.assertRaises(ValueError):
+            plan_public_files("um_metrics", "BTCUSDT", "2025-01", "2025-01", judge=True)
+
+    def test_judge_file_read_only_in_judge_mode_and_receipt_marked(self):
+        host = FakeHost()
+        item = PublicFile("um_funding", "BTCUSDT", "2025-03")
+        host.add(item, f"{ms(2025, 3, 1)},8,0.0001\n")
+        with self.assertRaises(ValueError):
+            collect_public_files((item,), self.root, host, clock=CLOCK)
+        got = collect_public_files((item,), self.root, host, clock=CLOCK, judge=True)
+        self.assertEqual(got[0].status, "DOWNLOADED_VERIFIED")
+        folder = self.root / "um_funding" / "BTCUSDT"
+        self.assertIn("JUDGE_OPENED_BY_OWNER",
+                      (folder / (item.zip_name + ".receipt.json")).read_text())
+        z = folder / item.zip_name
+        with self.assertRaises(ValueError):
+            parse_funding(item, z, z.with_name(z.name + ".CHECKSUM"))
+        self.assertEqual(len(parse_funding(item, z, z.with_name(z.name + ".CHECKSUM"),
+                                           judge=True)), 1)

@@ -9,7 +9,7 @@ import unittest
 import numpy as np
 
 from research.tb_res003.carry import (
-    DAY_MS, HOUR_MS, SEALED_MS, CarryConfig, Market, build_signals, eligibility,
+    DAY_MS, HOUR_MS, JUDGE_END_MS, SEALED_MS, CarryConfig, Market, build_signals, eligibility,
     funding_signal, gate_states, hold_mask, metrics, simulate, top_members,
 )
 
@@ -170,6 +170,17 @@ class PointInTimeTest(unittest.TestCase):
         m = market(days=5, t0=SEALED_MS - 2 * DAY_MS)
         with self.assertRaises(ValueError):
             build_signals(m, BTC)
+
+    def test_judge_limit_allows_2025_2026_and_refuses_after(self):
+        m = market(days=60, t0=SEALED_MS + 10 * DAY_MS)
+        sig = build_signals(m, BTC, start_ms=SEALED_MS + 45 * DAY_MS,
+                            end_ms=int(m.grid_ms[-1]) + HOUR_MS, limit_ms=JUDGE_END_MS)
+        self.assertGreater(sig.hours.size, 0)
+        late = market(days=5, t0=JUDGE_END_MS - 2 * DAY_MS)
+        with self.assertRaises(ValueError):
+            build_signals(late, BTC, limit_ms=JUDGE_END_MS)
+        with self.assertRaises(ValueError):
+            build_signals(m, BTC, limit_ms=JUDGE_END_MS + 1)
 
 
 class UniverseAndGateTest(unittest.TestCase):

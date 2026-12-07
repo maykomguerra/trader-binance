@@ -37,6 +37,13 @@ the same symbol-months (historical data only; nothing is traded):
     --data-dir C:\\TraderBinanceData\\tb010
   (same with --kind um_mark_1h)
 
+TB-RES-003 judge (D-046, opened once by the Owner): BTC/ETH only, into a
+separate folder; the research folder never receives 2025+ files:
+
+  python examples/collect_tb010_public_data.py collect --allow-public-download `
+    --open-judge-tb-res003 --kind um_funding --symbols BTCUSDT,ETHUSDT `
+    --from 2024-10 --to 2026-11 --data-dir C:\\TraderBinanceData\\judge_tb_res003
+
 Missing upstream files (404: no futures for that symbol, or a period before
 the dataset existed) are listed in the report, not treated as failures.
 """
@@ -125,6 +132,8 @@ def carry_plan(args) -> int:
 
 
 def collect(args) -> int:
+    if args.open_judge_tb_res003 and "judge" not in args.data_dir.name.lower():
+        raise ValueError("judge files go only to a separate folder whose name contains 'judge'")
     if args.symbol_months:
         doc = json.loads(args.symbol_months.read_text(encoding="utf-8"))
         if doc.get("schema") != SCHEMA:
@@ -133,15 +142,18 @@ def collect(args) -> int:
     else:
         if not (args.symbols and args.first and args.last):
             raise ValueError("give --symbol-months or --symbols with --from and --to")
-        months = [p.period for p in plan_public_files("spot_1h", "BTCUSDT", args.first, args.last)]
+        months = [p.period for p in plan_public_files("spot_1h", "BTCUSDT", args.first, args.last,
+                                                      judge=args.open_judge_tb_res003)]
         wanted = {s.strip(): tuple(months) for s in args.symbols.split(",") if s.strip()}
     statuses: Counter[str] = Counter()
     missing: list[str] = []
     for n, (symbol, months) in enumerate(sorted(wanted.items()), 1):
-        planned = tuple(x for m in months for x in plan_public_files(args.kind, symbol, m, m))
+        planned = tuple(x for m in months for x in plan_public_files(
+            args.kind, symbol, m, m, judge=args.open_judge_tb_res003))
         for attempt in range(args.retries + 1):
             try:
-                got = collect_public_files(planned, args.data_dir, fetch)
+                got = collect_public_files(planned, args.data_dir, fetch,
+                                           judge=args.open_judge_tb_res003)
                 break
             except ValueError as exc:
                 if attempt == args.retries:
@@ -182,6 +194,9 @@ def main() -> int:
     c.add_argument("--to", dest="last")
     c.add_argument("--data-dir", type=Path, required=True)
     c.add_argument("--retries", type=int, default=5)
+    c.add_argument("--open-judge-tb-res003", action="store_true",
+                   help="D-046: allow 2025-01..2026-11 (spot_1h, um_funding, um_1h, "
+                        "um_mark_1h) into a separate *judge* folder, once")
     args = p.parse_args()
     try:
         if args.command == "carry-plan":
