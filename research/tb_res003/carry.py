@@ -46,6 +46,8 @@ SEALED_MS = 1_735_689_600_000          # 2025-01-01T00:00Z
 WARMUP_MS = 1_567_296_000_000          # 2019-09-01T00:00Z
 START_MS = 1_577_836_800_000           # 2020-01-01T00:00Z
 END_MS = SEALED_MS                     # measurement ends 2024-12-31 24:00
+JUDGE_START_MS = SEALED_MS             # judge (D-046): 2025-01-01 ..
+JUDGE_END_MS = 1_793_491_200_000       # .. 2026-10-31 24:00 (Owner card 2026-12-07)
 LOOKBACK_30D_H = 30 * DAY_H
 GAP_LIMIT_H = 6
 MONDAY_OFFSET_MS = 4 * DAY_MS          # 1970-01-01 was a Thursday
@@ -128,7 +130,7 @@ def _months_in(folder: Path, pattern: str, cut: int) -> set[str]:
     return {z.stem[cut:cut + 7] for z in folder.glob(pattern)}
 
 
-def _load_perp(data_dir: Path, kind: str, symbol: str
+def _load_perp(data_dir: Path, kind: str, symbol: str, judge: bool = False
                ) -> tuple[np.ndarray, np.ndarray, str, dict[str, int]]:
     """(open_ms, values[o,h,l,c]) of a um_1h / um_mark_1h folder, cached."""
     folder = data_dir / kind / symbol
@@ -146,7 +148,7 @@ def _load_perp(data_dir: Path, kind: str, symbol: str
     for z in zips:
         period = z.stem[len(symbol) + 4:]
         item = PublicFile(kind, symbol, period)
-        bars, d = parse_um_hourly(item, z, z.with_name(z.name + ".CHECKSUM"))
+        bars, d = parse_um_hourly(item, z, z.with_name(z.name + ".CHECKSUM"), judge=judge)
         for k, v in d.items():
             dropped[k] = dropped.get(k, 0) + v
         for b in bars:
@@ -161,17 +163,20 @@ def _load_perp(data_dir: Path, kind: str, symbol: str
 
 
 def load_market(data_dir: Path, symbols: list[str] | None = None,
-                start_ms: int = WARMUP_MS) -> Market:
-    """Spot 1h + funding (TB-010 panel) and perpetual/mark 1h on one grid."""
+                start_ms: int = WARMUP_MS, *, judge: bool = False) -> Market:
+    """Spot 1h + funding (TB-010 panel) and perpetual/mark 1h on one grid.
+
+    ``judge=True`` reads 2025-01..2026-10 for the single Owner-approved judge
+    run (D-046); without it 2025+ is refused as before."""
     if symbols is None:
         fund = {p.name for p in (data_dir / "um_funding").iterdir() if p.is_dir()}
         spot = {p.name for p in (data_dir / "spot_1h").iterdir() if p.is_dir()}
         perp = {p.name for p in (data_dir / "um_1h").iterdir() if p.is_dir()}
         symbols = sorted(fund & spot & perp)
-    panel = load_panel(data_dir, symbols=symbols, start_ms=start_ms)
+    panel = load_panel(data_dir, symbols=symbols, start_ms=start_ms, judge=judge)
     grid = panel.grid_ms
-    if grid[-1] >= SEALED_MS:
-        raise ValueError("BLOCKED: 2025+ data reached the market grid (judge is sealed)")
+    if grid[-1] >= (JUDGE_END_MS if judge else SEALED_MS):
+        raise ValueError("BLOCKED: data after the allowed period reached the market grid")
     T, S = grid.size, len(panel.symbols)
     arrays = {k: np.full((T, S), np.nan) for k in
               ("perp_open", "perp_close", "mark_open", "mark_high", "mark_close")}
@@ -185,7 +190,7 @@ def load_market(data_dir: Path, symbols: list[str] | None = None,
     for j, s in enumerate(panel.symbols):
         for kind, (fo, fc, fh) in (("um_1h", ("perp_open", "perp_close", None)),
                                    ("um_mark_1h", ("mark_open", "mark_close", "mark_high"))):
-            ms, vals, dg, dropped = _load_perp(data_dir, kind, s)
+            ms, vals, dg, dropped = _load_perp(data_dir, kind, s, judge)
             for k, v in dropped.items():
                 dropped_all[f"{kind}:{k}"] = dropped_all.get(f"{kind}:{k}", 0) + v
             if not ms.size:
@@ -325,17 +330,19 @@ class Signals:
     funding_day: np.ndarray    # (D, S)
 
 
-def _assert_sealed(market: Market) -> None:
-    if market.grid_ms.size and int(market.grid_ms[-1]) >= SEALED_MS:
+def _assert_sealed(market: Market, limit_ms: int = SEALED_MS) -> None:
+    if limit_ms not in (SEALED_MS, JUDGE_END_MS):
+        raise ValueError("limit must be the sealed boundary or the judge end")
+    if market.grid_ms.size and int(market.grid_ms[-1]) >= limit_ms:
         raise ValueError("BLOCKED: 2025+ data reached the study (judge 2025-2026 is sealed)")
     for fm in market.funding_ms:
-        if fm.size and int(fm[-1]) >= SEALED_MS:
+        if fm.size and int(fm[-1]) >= limit_ms:
             raise ValueError("BLOCKED: 2025+ funding reached the study (judge is sealed)")
 
 
 def build_signals(market: Market, cfg: CarryConfig, start_ms: int = START_MS,
-                  end_ms: int = END_MS) -> Signals:
-    _assert_sealed(market)
+                  end_ms: int = END_MS, limit_ms: int = SEALED_MS) -> Signals:
+    _assert_sealed(market, limit_ms)
     every = day_hours(market)
     elig = eligibility(market, every)
     sig = funding_signal(market, every)
@@ -399,9 +406,9 @@ def _ffill(a: np.ndarray) -> np.ndarray:
 
 
 def simulate(market: Market, cfg: CarryConfig, hours: np.ndarray, hold: np.ndarray,
-             end_ms: int = END_MS) -> SimResult:
+             end_ms: int = END_MS, limit_ms: int = SEALED_MS) -> SimResult:
     """Hour-accurate carry book over the decision hours (see module doc)."""
-    _assert_sealed(market)
+    _assert_sealed(market, limit_ms)
     T, S = market.spot_close.shape
     L = float(cfg.leverage)
     K = cfg.slices

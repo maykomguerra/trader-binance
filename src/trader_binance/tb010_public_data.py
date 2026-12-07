@@ -49,6 +49,11 @@ from .public_archive_collector import _forbid_temporary, _sidecar_digest, _stamp
 
 ARCHIVE_ROOT = "https://data.binance.vision/data/"
 SEALED_FROM = "2025-01"
+# Judge period (TB-010 section 6): opened ONLY with ``judge=True``, for the
+# Owner-approved single judge run of TB-RES-003 (D-046, card of 2026-12-07).
+# Never later than JUDGE_LAST; nothing after it may be planned or read.
+JUDGE_LAST = "2026-10"  # Owner, card 2026-12-07: 2026-11 not yet published
+JUDGE_KINDS = ("spot_1h", "um_funding", "um_1h", "um_mark_1h")
 RECEIPT_SCHEMA = "TB-010-PUBLIC-FILE-RECEIPT/v1"
 KINDS = ("spot_1h", "um_funding", "um_metrics", "um_1h", "um_mark_1h")
 UM_KLINE_KINDS = ("um_1h", "um_mark_1h")
@@ -196,8 +201,19 @@ def _months(first: str, last: str) -> list[str]:
     return out
 
 
+def _limit(kind: str, judge: bool) -> str:
+    """First refused month: 2025-01 normally; the month after JUDGE_LAST in
+    judge mode (only for JUDGE_KINDS)."""
+    if not judge:
+        return SEALED_FROM
+    if kind not in JUDGE_KINDS:
+        raise ValueError(f"judge mode is only for {JUDGE_KINDS}")
+    y, m = map(int, JUDGE_LAST.split("-"))
+    return f"{y + (m == 12):04d}-{m % 12 + 1:02d}"
+
+
 def plan_public_files(
-    kind: str, symbol: str, first_month: str, last_month: str,
+    kind: str, symbol: str, first_month: str, last_month: str, *, judge: bool = False,
 ) -> tuple[PublicFile, ...]:
     """Monthly files, or every day of the months for ``um_metrics``.
 
@@ -210,8 +226,9 @@ def plan_public_files(
     months = _months(first_month, last_month)
     if not months:
         raise ValueError("first month must not be after last month")
-    if months[-1] >= SEALED_FROM:
-        raise ValueError("2025+ is SEALED for the TB-010 judge; refusing to plan it")
+    if months[-1] >= _limit(kind, judge):
+        raise ValueError("2025+ is SEALED for the TB-010 judge; refusing to plan it"
+                         if not judge else f"judge mode ends at {JUDGE_LAST}")
     if kind != "um_metrics":
         return tuple(PublicFile(kind, symbol, m) for m in months)
     days: list[PublicFile] = []
@@ -261,11 +278,12 @@ def _csv_rows(zip_path: Path, checksum_path: Path) -> list[list[str]]:
         raise ValueError("malformed CSV") from exc
 
 
-def _check_period(item: PublicFile, zip_path: Path) -> None:
+def _check_period(item: PublicFile, zip_path: Path, judge: bool = False) -> None:
     if zip_path.name != item.zip_name:
         raise ValueError(f"expected {item.zip_name}")
-    if _period_of(item) >= SEALED_FROM:
-        raise ValueError("2025+ is SEALED for the TB-010 judge")
+    if _period_of(item) >= _limit(item.kind, judge):
+        raise ValueError("2025+ is SEALED for the TB-010 judge" if not judge
+                         else f"judge mode ends at {JUDGE_LAST}")
 
 
 def _month_bounds_ms(month: str) -> tuple[int, int]:
@@ -276,12 +294,19 @@ def _month_bounds_ms(month: str) -> tuple[int, int]:
             int((end - _EPOCH).total_seconds() * 1000))
 
 
-def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
-                 ) -> tuple[tuple[HourBar, ...], dict[str, int]]:
-    """Spot 1h monthly archive: 12 headerless columns, milliseconds, partial month ok."""
+def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path,
+                 *, judge: bool = False) -> tuple[tuple[HourBar, ...], dict[str, int]]:
+    """Spot 1h monthly archive: 12 headerless columns, partial month ok.
+
+    Times are milliseconds up to 2024-12. From 2025-01 (judge mode only) the
+    public Spot archives use MICROSECONDS (same change handled by
+    ``binance_spot_archive``); they are required there, checked to be whole
+    milliseconds at the open and converted, so every downstream rule is
+    unchanged."""
     if item.kind != "spot_1h":
         raise ValueError("not a spot_1h file")
-    _check_period(item, zip_path)
+    _check_period(item, zip_path, judge)
+    micros = item.period >= SEALED_FROM
     lo, hi = _month_bounds_ms(item.period)
     bars: list[HourBar] = []
     dropped = {name: 0 for name in HOURLY_ANOMALIES}
@@ -295,6 +320,10 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
                 raise ValueError("Spot kline must have exactly 12 headerless columns")
             opening = _uint(values[0], "open time")
             closing = _uint(values[6], "close time")
+            if micros:
+                if opening < 10**15 or closing < 10**15 or opening % 1000:
+                    raise ValueError("2025+ Spot archive must use microsecond timestamps")
+                opening, closing = opening // 1000, closing // 1000
             if (closing < opening and opening % _HOUR_MS == 0 and opening > previous
                     and lo <= opening < hi and values[8] == "0"
                     and _dec(values[5], "volume") == 0 and _dec(values[7], "quote volume") == 0):
@@ -341,12 +370,12 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
     return tuple(bars), {k: v for k, v in dropped.items() if v}
 
 
-def parse_funding(item: PublicFile, zip_path: Path, checksum_path: Path
-                  ) -> tuple[FundingRecord, ...]:
+def parse_funding(item: PublicFile, zip_path: Path, checksum_path: Path,
+                  *, judge: bool = False) -> tuple[FundingRecord, ...]:
     """USD-M funding monthly archive; header optional, rate is signed."""
     if item.kind != "um_funding":
         raise ValueError("not a um_funding file")
-    _check_period(item, zip_path)
+    _check_period(item, zip_path, judge)
     rows = _csv_rows(zip_path, checksum_path)
     if rows and tuple(rows[0]) == FUNDING_HEADER:
         rows = rows[1:]
@@ -369,8 +398,8 @@ def parse_funding(item: PublicFile, zip_path: Path, checksum_path: Path
     return tuple(out)
 
 
-def parse_um_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
-                    ) -> tuple[tuple[PerpBar, ...], dict[str, int]]:
+def parse_um_hourly(item: PublicFile, zip_path: Path, checksum_path: Path,
+                    *, judge: bool = False) -> tuple[tuple[PerpBar, ...], dict[str, int]]:
     """USD-M perpetual (``um_1h``) or mark price (``um_mark_1h``) 1h archive.
 
     Header optional but, when present, must be exactly ``UM_KLINE_HEADER``.
@@ -381,7 +410,7 @@ def parse_um_hourly(item: PublicFile, zip_path: Path, checksum_path: Path
     """
     if item.kind not in UM_KLINE_KINDS:
         raise ValueError("not a um_1h / um_mark_1h file")
-    _check_period(item, zip_path)
+    _check_period(item, zip_path, judge)
     rows = _csv_rows(zip_path, checksum_path)
     if rows and tuple(rows[0]) == UM_KLINE_HEADER:
         rows = rows[1:]
@@ -459,16 +488,16 @@ def parse_metrics(item: PublicFile, zip_path: Path, checksum_path: Path
     return tuple(out)
 
 
-def parse_file(item: PublicFile, zip_path: Path, checksum_path: Path
+def parse_file(item: PublicFile, zip_path: Path, checksum_path: Path, *, judge: bool = False
                ) -> tuple[int, dict[str, int]]:
     """(records, dropped anomalies) using the strict reader of the file's kind."""
     if item.kind == "spot_1h":
-        bars, dropped = parse_hourly(item, zip_path, checksum_path)
+        bars, dropped = parse_hourly(item, zip_path, checksum_path, judge=judge)
         return len(bars), dropped
     if item.kind == "um_funding":
-        return len(parse_funding(item, zip_path, checksum_path)), {}
+        return len(parse_funding(item, zip_path, checksum_path, judge=judge)), {}
     if item.kind in UM_KLINE_KINDS:
-        bars, dropped = parse_um_hourly(item, zip_path, checksum_path)
+        bars, dropped = parse_um_hourly(item, zip_path, checksum_path, judge=judge)
         return len(bars), dropped
     return len(parse_metrics(item, zip_path, checksum_path)), {}
 
@@ -492,6 +521,7 @@ def collect_public_files(
     *,
     clock: Callable[[], datetime] = lambda: datetime.now(timezone.utc),
     progress: Callable[[FileResult], None] | None = None,
+    judge: bool = False,
 ) -> tuple[FileResult, ...]:
     """Download or re-verify each file into data_dir/KIND/SYMBOL/.
 
@@ -504,8 +534,9 @@ def collect_public_files(
     root = _forbid_temporary(data_dir)
     results: list[FileResult] = []
     for item in planned:
-        if _period_of(item) >= SEALED_FROM:
-            raise ValueError("2025+ is SEALED for the TB-010 judge")
+        if _period_of(item) >= _limit(item.kind, judge):
+            raise ValueError("2025+ is SEALED for the TB-010 judge" if not judge
+                             else f"judge mode ends at {JUDGE_LAST}")
         folder = root / item.kind / item.symbol
         folder.mkdir(parents=True, exist_ok=True)
         zip_path = folder / item.zip_name
@@ -519,7 +550,7 @@ def collect_public_files(
             if (receipt.get("schema") != RECEIPT_SCHEMA or receipt.get("zip_sha256") != digest
                     or receipt.get("zip_url") != item.zip_url):
                 raise ValueError(f"{item.zip_name} does not match its receipt")
-            records, dropped = parse_file(item, zip_path, sum_path)
+            records, dropped = parse_file(item, zip_path, sum_path, judge=judge)
             result = FileResult(item, "ALREADY_PRESENT_REVERIFIED", records, digest,
                                 tuple(sorted(dropped.items())))
         else:
@@ -546,7 +577,7 @@ def collect_public_files(
             try:
                 _write_new(stage_zip, raw)
                 _write_new(stage_sum, sidecar)
-                records, dropped = parse_file(item, stage_zip, stage_sum)
+                records, dropped = parse_file(item, stage_zip, stage_sum, judge=judge)
                 receipt = {
                     "schema": RECEIPT_SCHEMA,
                     "kind": item.kind,
@@ -560,6 +591,7 @@ def collect_public_files(
                     "transport": "HTTPS_GET_PUBLIC_NO_CREDENTIALS",
                     "origin_authenticity": "UNSIGNED_SAME_HOST_SIDECAR",
                     "availability_model": "ASSUMED_AT_TIMESTAMP_NOT_OBSERVED",
+                    "period_class": "JUDGE_OPENED_BY_OWNER" if judge else "RESEARCH",
                     "usage": ("SPOT_DECISIONS" if item.kind == "spot_1h"
                               else "HISTORICAL_DATA_ONLY_OFFLINE_CARRY_STUDY"
                               if item.kind in UM_KLINE_KINDS

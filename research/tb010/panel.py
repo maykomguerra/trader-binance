@@ -60,7 +60,7 @@ def _digest(paths: list[Path]) -> str:
     return h.hexdigest()
 
 
-def _load_symbol_hours(data_dir: Path, symbol: str
+def _load_symbol_hours(data_dir: Path, symbol: str, judge: bool = False
                        ) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
     folder = data_dir / "spot_1h" / symbol
     items = _zip_items(folder, "spot_1h", symbol)
@@ -73,7 +73,7 @@ def _load_symbol_hours(data_dir: Path, symbol: str
     late: list[bool] = []
     rows: list[tuple[float, ...]] = []
     for item, z, s in items:
-        bars, _ = parse_hourly(item, z, s)
+        bars, _ = parse_hourly(item, z, s, judge=judge)
         for b in bars:
             open_ms.append(b.open_ms)
             late.append(b.available_ms > b.open_ms + HOUR_MS)
@@ -88,7 +88,8 @@ def _load_symbol_hours(data_dir: Path, symbol: str
     return ms, values, flags, digest
 
 
-def _load_funding(data_dir: Path, symbol: str) -> tuple[np.ndarray, np.ndarray, str]:
+def _load_funding(data_dir: Path, symbol: str, judge: bool = False
+                  ) -> tuple[np.ndarray, np.ndarray, str]:
     folder = data_dir / "um_funding" / symbol
     if not folder.is_dir():
         return np.zeros(0, np.int64), np.zeros(0), ""
@@ -96,7 +97,7 @@ def _load_funding(data_dir: Path, symbol: str) -> tuple[np.ndarray, np.ndarray, 
     at: list[int] = []
     rate: list[float] = []
     for item, z, s in items:
-        for r in parse_funding(item, z, s):
+        for r in parse_funding(item, z, s, judge=judge):
             at.append(r.available_ms)
             rate.append(float(r.rate))
     order = np.argsort(np.asarray(at, dtype=np.int64), kind="stable")
@@ -105,13 +106,14 @@ def _load_funding(data_dir: Path, symbol: str) -> tuple[np.ndarray, np.ndarray, 
 
 
 def load_panel(data_dir: Path, symbols: list[str] | None = None,
-               start_ms: int | None = None) -> Panel:
+               start_ms: int | None = None, *, judge: bool = False) -> Panel:
+    """``judge=True`` only for an Owner-approved judge run (2025-01..2026-11)."""
     hourly_root = data_dir / "spot_1h"
     names = sorted(p.name for p in hourly_root.iterdir() if p.is_dir()) if symbols is None else sorted(symbols)
     loaded = {}
     digests = []
     for s in names:
-        ms, values, late, d = _load_symbol_hours(data_dir, s)
+        ms, values, late, d = _load_symbol_hours(data_dir, s, judge)
         if ms.size:
             loaded[s] = (ms, values, late)
             digests.append(f"spot_1h {s} {d}")
@@ -133,7 +135,7 @@ def load_panel(data_dir: Path, symbols: list[str] | None = None,
         for k, f in enumerate(FIELDS):
             data[f][idx, j] = values[keep, k]
         late_grid[idx, j] = late[keep]
-        fm, fr, fd = _load_funding(data_dir, s)
+        fm, fr, fd = _load_funding(data_dir, s, judge)
         f_ms.append(fm)
         f_rate.append(fr)
         if fd:

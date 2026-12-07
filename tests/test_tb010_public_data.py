@@ -339,3 +339,69 @@ class PerpetualKlinesTest(Base):
         self.assertEqual(got[0].status, "DOWNLOADED_VERIFIED")
         receipt = (self.root / "um_1h" / "BTCUSDT" / (item.zip_name + ".receipt.json")).read_text()
         self.assertIn("HISTORICAL_DATA_ONLY_OFFLINE_CARRY_STUDY", receipt)
+
+
+class JudgeModeTest(Base):
+    """D-046: 2025-01..2026-10 only with judge=True, only for the carry kinds."""
+
+    def test_default_still_refuses_2025(self):
+        for kind in ("spot_1h", "um_funding", "um_1h", "um_mark_1h"):
+            with self.assertRaises(ValueError):
+                plan_public_files(kind, "BTCUSDT", "2025-01", "2025-01")
+
+    def test_judge_allows_up_to_2026_11_and_refuses_after(self):
+        for kind in ("spot_1h", "um_funding", "um_1h", "um_mark_1h"):
+            got = plan_public_files(kind, "BTCUSDT", "2025-01", "2026-10", judge=True)
+            self.assertEqual(len(got), 22)
+            with self.assertRaises(ValueError):
+                plan_public_files(kind, "BTCUSDT", "2026-10", "2026-11", judge=True)
+
+    def test_judge_not_for_metrics(self):
+        with self.assertRaises(ValueError):
+            plan_public_files("um_metrics", "BTCUSDT", "2025-01", "2025-01", judge=True)
+
+    def test_judge_file_read_only_in_judge_mode_and_receipt_marked(self):
+        host = FakeHost()
+        item = PublicFile("um_funding", "BTCUSDT", "2025-03")
+        host.add(item, f"{ms(2025, 3, 1)},8,0.0001\n")
+        with self.assertRaises(ValueError):
+            collect_public_files((item,), self.root, host, clock=CLOCK)
+        got = collect_public_files((item,), self.root, host, clock=CLOCK, judge=True)
+        self.assertEqual(got[0].status, "DOWNLOADED_VERIFIED")
+        folder = self.root / "um_funding" / "BTCUSDT"
+        self.assertIn("JUDGE_OPENED_BY_OWNER",
+                      (folder / (item.zip_name + ".receipt.json")).read_text())
+        z = folder / item.zip_name
+        with self.assertRaises(ValueError):
+            parse_funding(item, z, z.with_name(z.name + ".CHECKSUM"))
+        self.assertEqual(len(parse_funding(item, z, z.with_name(z.name + ".CHECKSUM"),
+                                           judge=True)), 1)
+
+
+class JudgeSpotMicrosecondsTest(Base):
+    """From 2025-01 the public Spot archives use microseconds (judge mode only)."""
+
+    def _write(self, item, text):
+        self.root.mkdir(parents=True, exist_ok=True)
+        raw = zipped(item.zip_name, text)
+        z = self.root / item.zip_name
+        z.write_bytes(raw)
+        c = self.root / (item.zip_name + ".CHECKSUM")
+        c.write_text(f"{hashlib.sha256(raw).hexdigest()}  {item.zip_name}\n")
+        return z, c
+
+    def test_microseconds_converted_like_milliseconds(self):
+        item = PublicFile("spot_1h", "BTCUSDT", "2025-01")
+        base = ms(2025, 1, 1)
+        rows = [f"{(base + i * H) * 1000},100,102,99,101,10.5,{(base + i * H + H) * 1000 - 1},"
+                f"1050.0,42,6.0,600.0,0" for i in range(3)]
+        bars, dropped = parse_hourly(item, *self._write(item, "\n".join(rows) + "\n"), judge=True)
+        self.assertEqual([b.open_ms for b in bars], [base, base + H, base + 2 * H])
+        self.assertEqual(bars[0].available_ms, base + H)
+        self.assertEqual(dropped, {})
+
+    def test_milliseconds_in_2025_refused(self):
+        item = PublicFile("spot_1h", "BTCUSDT", "2025-02")
+        z, c = self._write(item, hourly_csv(2025, 2, 2))
+        with self.assertRaises(ValueError):
+            parse_hourly(item, z, c, judge=True)
