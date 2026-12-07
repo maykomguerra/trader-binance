@@ -14,6 +14,8 @@ O programa TB-010 limitava o juiz a 3 finalistas; aqui são 4 por decisão expre
 - **Dados:** só BTCUSDT e ETHUSDT, arquivos públicos anônimos do `data.binance.vision`, em pasta separada (`C:\TraderBinanceData\judge_tb_res003`). Spot 1h de 2024-07 a 2026-11, para o aquecimento da SMA 50 do D4. Funding, velas 1h do perpétuo e mark price 1h de 2024-10 a 2026-11, para os 30 dias de elegibilidade. O leitor aceita 2025–2026 só com `judge=True` e recusa qualquer mês depois de 2026-11. A pasta de pesquisa continua recusando 2025+.
 - Capital virtual de 10.000 USDT; a execução com 200 USDT é relatada à parte.
 
+**Correção de formato (2026-12-07, antes de qualquer cálculo):** a primeira tentativa de coleta parou no arquivo Spot BTCUSDT de 2025-01, porque desde 2025 os arquivos Spot públicos usam microssegundos e o leitor do TB-010 aceitava só milissegundos. Nenhum arquivo de 2025–2026 foi gravado nem lido pelo avaliador. O leitor passou a exigir microssegundos a partir de 2025-01 e a convertê-los, como já fazia o `binance_spot_archive`, com testes. Variantes, regras, custos e critérios não mudaram, e o hash `53c4dde5…2072` continua o mesmo.
+
 ## Critérios (todos obrigatórios por variante, fixados antes dos dados)
 
 | | Critério | Origem |

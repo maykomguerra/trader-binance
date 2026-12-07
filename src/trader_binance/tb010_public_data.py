@@ -296,10 +296,17 @@ def _month_bounds_ms(month: str) -> tuple[int, int]:
 
 def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path,
                  *, judge: bool = False) -> tuple[tuple[HourBar, ...], dict[str, int]]:
-    """Spot 1h monthly archive: 12 headerless columns, milliseconds, partial month ok."""
+    """Spot 1h monthly archive: 12 headerless columns, partial month ok.
+
+    Times are milliseconds up to 2024-12. From 2025-01 (judge mode only) the
+    public Spot archives use MICROSECONDS (same change handled by
+    ``binance_spot_archive``); they are required there, checked to be whole
+    milliseconds at the open and converted, so every downstream rule is
+    unchanged."""
     if item.kind != "spot_1h":
         raise ValueError("not a spot_1h file")
     _check_period(item, zip_path, judge)
+    micros = item.period >= SEALED_FROM
     lo, hi = _month_bounds_ms(item.period)
     bars: list[HourBar] = []
     dropped = {name: 0 for name in HOURLY_ANOMALIES}
@@ -313,6 +320,10 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path,
                 raise ValueError("Spot kline must have exactly 12 headerless columns")
             opening = _uint(values[0], "open time")
             closing = _uint(values[6], "close time")
+            if micros:
+                if opening < 10**15 or closing < 10**15 or opening % 1000:
+                    raise ValueError("2025+ Spot archive must use microsecond timestamps")
+                opening, closing = opening // 1000, closing // 1000
             if (closing < opening and opening % _HOUR_MS == 0 and opening > previous
                     and lo <= opening < hi and values[8] == "0"
                     and _dec(values[5], "volume") == 0 and _dec(values[7], "quote volume") == 0):

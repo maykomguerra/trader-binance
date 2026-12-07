@@ -376,3 +376,32 @@ class JudgeModeTest(Base):
             parse_funding(item, z, z.with_name(z.name + ".CHECKSUM"))
         self.assertEqual(len(parse_funding(item, z, z.with_name(z.name + ".CHECKSUM"),
                                            judge=True)), 1)
+
+
+class JudgeSpotMicrosecondsTest(Base):
+    """From 2025-01 the public Spot archives use microseconds (judge mode only)."""
+
+    def _write(self, item, text):
+        self.root.mkdir(parents=True, exist_ok=True)
+        raw = zipped(item.zip_name, text)
+        z = self.root / item.zip_name
+        z.write_bytes(raw)
+        c = self.root / (item.zip_name + ".CHECKSUM")
+        c.write_text(f"{hashlib.sha256(raw).hexdigest()}  {item.zip_name}\n")
+        return z, c
+
+    def test_microseconds_converted_like_milliseconds(self):
+        item = PublicFile("spot_1h", "BTCUSDT", "2025-01")
+        base = ms(2025, 1, 1)
+        rows = [f"{(base + i * H) * 1000},100,102,99,101,10.5,{(base + i * H + H) * 1000 - 1},"
+                f"1050.0,42,6.0,600.0,0" for i in range(3)]
+        bars, dropped = parse_hourly(item, *self._write(item, "\n".join(rows) + "\n"), judge=True)
+        self.assertEqual([b.open_ms for b in bars], [base, base + H, base + 2 * H])
+        self.assertEqual(bars[0].available_ms, base + H)
+        self.assertEqual(dropped, {})
+
+    def test_milliseconds_in_2025_refused(self):
+        item = PublicFile("spot_1h", "BTCUSDT", "2025-02")
+        z, c = self._write(item, hourly_csv(2025, 2, 2))
+        with self.assertRaises(ValueError):
+            parse_hourly(item, z, c, judge=True)
