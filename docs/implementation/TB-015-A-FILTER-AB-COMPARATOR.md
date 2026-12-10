@@ -1,7 +1,7 @@
 # TB-015-A — Comparador A/B de filtro (offline, sem IA)
 
 **Origem:** [TB-RES-008](../research/TB-RES-008-AI-TRADING-DESK-20-REPOS-STUDY.md), seções 4 e 6; início aprovado pelo Architecture Owner em 2026-12-10.
-**Estado:** IMPLEMENTED (testes sintéticos no CI). Demonstração em 2024 na máquina do Owner ainda não rodada. Não muda a frente atual (rodada única da F2).
+**Estado:** IMPLEMENTED (testes sintéticos no CI); RUNTIME_VALIDATED offline na [demonstração 2024](../validation/TB-015-A-FILTER-AB-2024-DEMO-RESULT.md). Não muda a frente atual (rodada única da F2).
 
 ## Objetivo
 
@@ -52,7 +52,7 @@ Nenhum código externo. Reaproveita `paper_loop.py` (o braço B é o mesmo loop 
 
 UI: `FilterAbPanel.test.tsx` (sem rede, lista e detalhe das puladas, recusa de arquivo inválido ou A filtrado).
 
-## Demonstração em 2024 (pendente, máquina do Owner)
+## Demonstração em 2024 ([resultado](../validation/TB-015-A-FILTER-AB-2024-DEMO-RESULT.md))
 
 ```powershell
 $env:PYTHONPATH = "src"
