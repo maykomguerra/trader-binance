@@ -2,7 +2,7 @@
 
 Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir, não acrescentar). Histórico detalhado: [docs/history/CHECKPOINTS.md](history/CHECKPOINTS.md). Progresso por item: [Painel Mestre #1](https://github.com/maykomguerra/trader-binance/issues/1). Confirme sempre o HEAD remoto de `develop` ao vivo.
 
-**Atualizado em:** 2026-12-07 (pré-registro da F2, D-050).
+**Atualizado em:** 2026-12-10 (TB-015-A, comparador A/B de filtro).
 
 ## Frente única atual
 
@@ -74,10 +74,11 @@ Página curta de estado. **Atualizar no mesmo PR que muda o estado** (substituir
 | TB-008-A | Binance somente leitura: `exchangeInfo`/`time` públicos em `data-api.binance.vision` pela CLI com opt-in, snapshot verificado de filtros para a corretora simulada e relatório declarado × real | RUNTIME_VALIDATED (somente leitura, máquina do Owner, 2026-12-07): 26 campos iguais, 2 declarados mais restritivos (`MARKET_LOT_SIZE.maxQty`), 0 mais frouxos | [plano](implementation/TB-008-A-PUBLIC-READ-ONLY-PLAN.md), [doc](implementation/TB-008-A-PUBLIC-EXCHANGE-INFO-READ-ONLY.md), [resultado](validation/TB-008-A-EXCHANGE-INFO-PUBLIC-RUNTIME-RESULT.md) |
 | TB-RES-007 | Planejamento depois de carry e F1: candidatas restantes (freio por funding alto, sobrerreação, memecoins/MAX, stablecoins, ML); recomenda F2 (freio por funding) com juiz para frente; rascunho de pré-registro TB-014-F2 | DOCUMENTED (proposta; nada rodado; N continua 89) | [estudo](research/TB-RES-007-NEXT-SPOT-FAMILY-AFTER-F1.md) |
 | TB-RES-008 | Estudo do post "20 repositórios + IA": o que é cada um, licença, atividade e utilidade real; A/B de filtro de IA (mesma regra com e sem filtro) só para frente por causa da memorização dos modelos; recomenda o comparador A/B de filtro (TB-015-A) | DOCUMENTED (proposta; nada instalado nem rodado; N continua 89) | [estudo](research/TB-RES-008-AI-TRADING-DESK-20-REPOS-STUDY.md) |
+| TB-015-A | Comparador A/B de filtro: mesma regra sozinha × com filtro que só veta, operação por operação; recusa manifestos diferentes; custo das decisões em valor fixo e na carteira; nulo de pulo aleatório; aba "A/B de filtro" na Conta simulada | IMPLEMENTED (testes sintéticos); demonstração 2024 com D4 `sma50` (rejeitado, D-034) pendente na máquina do Owner; sem IA, N continua 89 | [doc](implementation/TB-015-A-FILTER-AB-COMPARATOR.md) |
 | TB-014-F2 | Pré-registro: freio por funding alto (percentil 90 da própria série) no BTC Spot; 1 principal + 1 controle (D4 × freio); N = 91; 7 portões com White's Reality Check; juiz para frente | IMPLEMENTED (código `research/tb014/` e `run_tb014_f2.py`, 16 testes sintéticos); não executado em dados reais | [pré-registro](research/TB-014-F2-FUNDING-BRAKE-PREREGISTRATION.md), [doc](implementation/TB-014-F2-FUNDING-BRAKE-CODE.md) |
 | TB-008 | Requisitos para operar via APIs Binance Spot (Testnet × Demo, Brasil) | DOCUMENTED (proposta) | [PR #14](https://github.com/maykomguerra/trader-binance/pull/14), [estudo](research/TB-008-BINANCE-SPOT-API-REQUIREMENTS.md) |
 
-**Testes:** 478 testes Python do núcleo (stdlib `unittest`) + 125 da pesquisa TB-010/TB-011-A/TB-012-H1/TB-RES-003/TB-013-F1/TB-RES-006/TB-014-F2 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
+**Testes:** 491 testes Python do núcleo (stdlib `unittest`) + 125 da pesquisa TB-010/TB-011-A/TB-012-H1/TB-RES-003/TB-013-F1/TB-RES-006/TB-014-F2 (numpy) + testes/typecheck/build da UI, no CI de todo PR para `develop`.
 
 ## Limites que continuam valendo
 

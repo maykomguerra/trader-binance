@@ -113,6 +113,9 @@ def build_paper_report(run_dir: Path) -> dict[str, object]:
         "status": status, "last_tick_utc": summary.get("last_tick_utc"),
         "integrity": integrity, "limits": list(LIMITS),
     }
+    if "entry_filter" in cfg:  # TB-015-A arm B; absent otherwise (TB-011 reports unchanged)
+        report["run"]["entry_filter"] = cfg["entry_filter"]
+        report["run"]["entry_filter_status"] = cfg["entry_filter_status"]
     kill = summary.get("kill_switch") or {"engaged": False, "causes": []}
     kill_report = {"engaged": bool(kill.get("engaged")), "causes": list(kill.get("causes", [])),
                    "exits_only": bool(kill.get("exits_only")), "halted": bool(kill.get("halted")),
