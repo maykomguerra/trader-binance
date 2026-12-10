@@ -55,6 +55,7 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Iterable, Mapping, Protocol
 
+from .entry_filters import ENTRY_FILTERS, FilterDecision
 from .daily_journal import DailyRecord, DayOutcome, _line as _journal_line, verify_journal
 from .ledger import FinancialLedger, Side
 from .market import Candle, SpotSymbol
@@ -95,6 +96,7 @@ DATA_INCOMPLETE_DAY = "DATA_INCOMPLETE_DAY"
 KILL_SWITCH_ACTIVE = "KILL_SWITCH_ACTIVE"
 LAST_TICK_NO_ENTRY = "LAST_TICK_NO_ENTRY"
 POSITION_BELOW_MINIMUM = "POSITION_BELOW_MINIMUM"
+FILTER_VETO = "FILTER_VETO"  # TB-015-A: the entry filter vetoed an entry
 
 
 class PaperIntegrityError(RuntimeError):
@@ -243,10 +245,13 @@ class PaperConfig:
     symbols: tuple[str, ...] = ("BTCUSDT", "ETHUSDT")
     policy: RiskPolicy = field(default_factory=RiskPolicy)
     atr_days: int = 20
+    entry_filter: str | None = None  # TB-015-A: veto-only filter (arm B of an A/B)
 
     def __post_init__(self) -> None:
         if self.strategy not in STRATEGIES:
             raise ValueError(f"strategy must be one of {sorted(STRATEGIES)}")
+        if self.entry_filter is not None and self.entry_filter not in ENTRY_FILTERS:
+            raise ValueError(f"entry_filter must be one of {sorted(ENTRY_FILTERS)}")
         for name in ("start", "end"):
             t = getattr(self, name)
             if not isinstance(t, datetime) or t.tzinfo is None:
@@ -268,7 +273,7 @@ class PaperConfig:
             raise ValueError("atr_days must equal the policy ATR period")
 
     def payload(self, filters: DeclaredFilters) -> dict[str, object]:
-        return {
+        data: dict[str, object] = {
             "strategy": self.strategy, "strategy_status": STRATEGIES[self.strategy].status,
             "start_utc": _stamp(self.start), "end_utc_exclusive": _stamp(self.end),
             "capital_virtual_quote": str(self.capital), "symbols": list(self.symbols),
@@ -278,6 +283,10 @@ class PaperConfig:
             "fee_bps": str(filters.costs.taker_fee_bps),
             "slippage_bps": str(filters.costs.slippage_bps),
         }
+        if self.entry_filter is not None:  # absent without a filter: arm A is unchanged
+            data["entry_filter"] = self.entry_filter
+            data["entry_filter_status"] = ENTRY_FILTERS[self.entry_filter].status
+        return data
 
     def run_id(self, filters: DeclaredFilters) -> str:
         return "paper-" + _sha(_canonical(self.payload(filters)))[:16]
@@ -359,6 +368,8 @@ class PaperLoop:
         self.config = config
         self.filters = filters
         self.strategy = STRATEGIES[config.strategy]
+        self.entry_filter = None if config.entry_filter is None \
+            else ENTRY_FILTERS[config.entry_filter]
         for symbol in getattr(self.strategy, "assets", ()):
             if symbol not in config.symbols:
                 raise ValueError(f"{config.strategy} needs {symbol} in symbols")
@@ -755,6 +766,11 @@ class PaperLoop:
             if tick == cfg.end:
                 reasons.add(LAST_TICK_NO_ENTRY)
                 continue
+            if self.entry_filter is not None and not self._filter(symbol, history, actions):
+                reasons.add(FILTER_VETO)
+                actions.append({"type": "ENTRY_SKIPPED", "symbol": symbol,
+                                "reason": FILTER_VETO})
+                continue
             bar = present[symbol]
             rules = self.engines[symbol].rules
             with localcontext() as ctx:
@@ -790,6 +806,24 @@ class PaperLoop:
                                           bar.close, decision.stop_price))
         if not any(a["type"] in ("ENTRY", "STRATEGY_EXIT") for a in actions):
             reasons.add(NO_NEW_ENTRY_INTENT)
+
+    def _filter(self, symbol: str, history: Mapping[str, tuple[DailyBar, ...]],
+                actions: list) -> bool:
+        """Ask the entry filter; its decision and input hash go to the tick log.
+        An exception or a malformed answer is a veto (fail closed)."""
+        name = self.config.entry_filter
+        try:
+            verdict = self.entry_filter.decide(symbol, history)
+            if not isinstance(verdict, FilterDecision):
+                raise TypeError("filter must return FilterDecision")
+            row = {"allow": verdict.allow, "reason": verdict.reason,
+                   "input_sha256": verdict.input_sha256,
+                   "input_summary": verdict.input_summary[:200]}
+        except Exception as exc:  # any filter failure is a veto
+            row = {"allow": False, "reason": "FILTER_ERROR", "input_sha256": None,
+                   "input_summary": f"{type(exc).__name__}: {exc}"[:200]}
+        actions.append({"type": "FILTER", "symbol": symbol, "filter": name, **row})
+        return row["allow"]
 
     def _dust(self) -> set[str]:
         """Held symbols whose latest order is a SELL refused by a minimum filter."""
@@ -860,7 +894,7 @@ class PaperLoop:
                 with localcontext() as ctx:
                     ctx.prec = PRECISION
                     btc = str(+(last_btc.close / start_btc.close - 1))
-        return {
+        data = {
             "schema": SUMMARY_SCHEMA, "run_id": self.run_id, "status": status,
             "strategy": self.config.strategy, "strategy_status": self.strategy.status,
             "capital_virtual_quote": str(self.config.capital),
@@ -893,6 +927,19 @@ class PaperLoop:
                        "ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED", "NO_PARTIAL_FILLS_NO_BOOK",
                        "EXERCISE_STRATEGIES_NOT_CANDIDATES", "NO_TRADING_AUTHORIZATION"],
         }
+        if self.entry_filter is not None:
+            data["entry_filter"] = {"name": self.config.entry_filter,
+                                    "status": self.entry_filter.status,
+                                    "decisions": dict(sorted(self._filter_counts().items()))}
+        return data
+
+    def _filter_counts(self) -> Counter:
+        counts: Counter[str] = Counter()
+        for line in self._path("ticks").read_text(encoding="utf-8").splitlines():
+            for action in json.loads(line)["actions"]:
+                if action["type"] == "FILTER":
+                    counts["ALLOW" if action["allow"] else "VETO"] += 1
+        return counts
 
     def _write_summary(self, status: str, data: dict[str, object] | None = None
                        ) -> dict[str, object]:

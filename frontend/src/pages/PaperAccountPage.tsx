@@ -4,6 +4,7 @@ import {
   type PaperBundle, type PaperOrderRow, type PaperReport,
 } from "../data/paper-account";
 import { StatePanel } from "../components/StatePanel";
+import { FilterAbPanel } from "./FilterAbPanel";
 
 /** TB-011-E: "Conta simulada". Shows the account report of an offline paper
  * run. Every value is SIMULATED (virtual capital); nothing here can send an
@@ -260,6 +261,7 @@ export function PaperAccountPage() {
   const [loaded, setLoaded] = useState<{ name: string; bundle: PaperBundle } | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [index, setIndex] = useState(0);
+  const [view, setView] = useState<"ACCOUNT" | "AB">("ACCOUNT");
 
   const bundle = loaded?.bundle ?? (fixture.ok ? fixture.bundle : null);
   const report = bundle?.accounts[Math.min(index, bundle.accounts.length - 1)] ?? null;
@@ -305,6 +307,12 @@ export function PaperAccountPage() {
         </div>
       </section>
 
+      <div className="paper-tabs" role="tablist" aria-label="Vistas da conta simulada">
+        <button type="button" role="tab" aria-selected={view === "ACCOUNT"} className={view === "ACCOUNT" ? "paper-tab paper-tab-active" : "paper-tab"} onClick={() => setView("ACCOUNT")}>Conta</button>
+        <button type="button" role="tab" aria-selected={view === "AB"} className={view === "AB" ? "paper-tab paper-tab-active" : "paper-tab"} onClick={() => setView("AB")}>A/B de filtro</button>
+      </div>
+
+      {view === "AB" ? <FilterAbPanel /> : (<>
       <section className="data-panel paper-panel paper-source" aria-label="Origem do relatório">
         <div>
           <p className="eyebrow">Origem</p>
@@ -344,6 +352,7 @@ export function PaperAccountPage() {
           <AccountView report={report} />
         </>
       )}
+      </>)}
     </div>
   );
 }
