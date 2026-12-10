@@ -16,6 +16,8 @@ next tick on only exits are allowed. Clear it (after removing the file) with
 
 --verification-200 repeats the same run with 200 USDT virtual in
 <run-dir>-200usdt and prints how many orders the exchange minimums refuse.
+--capital-scenario NAME (repeatable; TB-017-A, e.g. INITIAL_100) does the same
+with a named scenario in <run-dir>-<name in lower case>.
 
 Offline only: no download, API, credentials, orders or real capital.
 """
@@ -24,6 +26,7 @@ from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
 
+from trader_binance.capital_scenario import CAPITAL_SCENARIOS, get_capital_scenario
 from trader_binance.paper_broker import load_declared_filters
 from trader_binance.paper_loop import (
     STRATEGIES, PaperConfig, PaperIntegrityError, load_hourly_candles, run_paper,
@@ -63,6 +66,9 @@ def main() -> int:
     p.add_argument("--until", default=None, help="pause after this tick (YYYY-MM-DD)")
     p.add_argument("--clear-kill-switch", action="store_true")
     p.add_argument("--verification-200", action="store_true")
+    p.add_argument("--capital-scenario", action="append", default=[],
+                   choices=sorted(CAPITAL_SCENARIOS),
+                   help="extra run with a named capital scenario (TB-017-A)")
     p.add_argument("--filters", type=Path,
                    default=ROOT / "config" / "binance_spot_filters_declared.json")
     args = p.parse_args()
@@ -79,6 +85,10 @@ def main() -> int:
         if args.verification_200:
             runs.append(("200 USDT", Decimal("200"),
                          args.run_dir.with_name(args.run_dir.name + "-200usdt")))
+        for name in dict.fromkeys(args.capital_scenario):
+            scenario = get_capital_scenario(name)
+            runs.append((f"{name} {scenario.capital_quote} USDT", scenario.capital_quote,
+                         args.run_dir.with_name(f"{args.run_dir.name}-{name.lower()}")))
         for label, capital, run_dir in runs:
             cfg = PaperConfig(args.strategy, start, end, capital=capital)
             summary = run_paper(cfg, filters, candles, run_dir, until=until,

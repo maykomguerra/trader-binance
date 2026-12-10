@@ -8,7 +8,7 @@ Plataforma própria e auditável para análise e trading automatizado de criptom
 
 ### Princípio financeiro do Architecture Owner
 
-**Não adicionar dinheiro durante o desenvolvimento.** Após validação offline e autorização específica, testar robôs com saldo virtual em ambiente Demo/Spot Testnet compatível. Validar comportamento, desconexões, limites, perdas, taxas e estabilidade; lucro hipotético não é garantia de lucro real. Somente depois de aprovação técnica e **autorização financeira separada** considerar aporte real de aproximadamente USD 200.
+**Não adicionar dinheiro durante o desenvolvimento.** Após validação offline e autorização específica, testar robôs com saldo virtual em ambiente Demo/Spot Testnet compatível. Validar comportamento, desconexões, limites, perdas, taxas e estabilidade; lucro hipotético não é garantia de lucro real. Somente depois de aprovação técnica e **autorização financeira separada** considerar aporte real de aproximadamente USD 100 (D-053; antes USD 200).
 
 ## Repositórios e autonomia
 

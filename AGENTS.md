@@ -43,7 +43,7 @@
 
 **Diretriz documental do Owner, 2026-11-08:** antes de criar novo algoritmo, simulador, Risk, ledger, monitoramento ou conector, consultar [TB-REUSE-001](docs/research/TB-REUSE-001-EXTERNAL-CODE-AND-RESULTS.md), [TB-001](docs/architecture/TB-001-REUSE-INVENTORY.md) e código existente no Trader Binance/CODEX Trader no HEAD atual. Escolher o **menor delta seguro**: reuso direto, adaptação, referência ou reimplementação somente quando justificada. Registrar SHA de origem, arquivo, licença, dependências, defeitos conhecidos, testes a portar e aceite no destino. Não repetir estratégia rejeitada sem hipótese nova e documentada.
 
-Não tomar estrelas, CI ou lucro histórico alegado como prova de rentabilidade. Rejeitar look-ahead/repaint, backtest sem custos e parâmetros incompatíveis com Spot ~USD 200. Componentes externos no estudo são **candidatos**, não licença para copiar código sem escopo de implementação e nem autoridade operacional.
+Não tomar estrelas, CI ou lucro histórico alegado como prova de rentabilidade. Rejeitar look-ahead/repaint, backtest sem custos e parâmetros incompatíveis com Spot ~USD 100 (D-053). Componentes externos no estudo são **candidatos**, não licença para copiar código sem escopo de implementação e nem autoridade operacional.
 
 ## Ciclo de uma tarefa
 
