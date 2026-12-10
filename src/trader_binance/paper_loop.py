@@ -72,6 +72,14 @@ RUN_SCHEMA = "TB-PAPER-RUN/v1"
 TICK_SCHEMA = "TB-PAPER-TICK-LOG/v1"
 SUMMARY_SCHEMA = "TB-PAPER-SUMMARY/v1"
 SEALED_FROM = datetime(2025, 1, 1, tzinfo=timezone.utc)  # D-036: 2025-2026 sealed
+# TB-016-A forward window (D-050, D-052): ticks from 2026-11-01; the only
+# earlier candles a FORWARD run may read are the 2026-09/10 warmup (D-052).
+FORWARD_FROM = datetime(2026, 11, 1, tzinfo=timezone.utc)
+SEEN_WARMUP_FROM = datetime(2026, 9, 1, tzinfo=timezone.utc)
+WINDOWS = ("HISTORICAL", "FORWARD")
+WARMUP_DATA = ("NONE", "SEEN_2026-09_2026-10_D-052")
+SEGMENTS_FILE = "data_segments.jsonl"
+SEGMENT_SCHEMA = "TB-PAPER-FORWARD-DATA-SEGMENT/v1"
 HOUR = timedelta(hours=1)
 DAY = timedelta(days=1)
 PRECISION = 34
@@ -246,6 +254,8 @@ class PaperConfig:
     policy: RiskPolicy = field(default_factory=RiskPolicy)
     atr_days: int = 20
     entry_filter: str | None = None  # TB-015-A: veto-only filter (arm B of an A/B)
+    window: str = "HISTORICAL"  # TB-016-A: "FORWARD" = public candles after the judge
+    warmup_data: str = "NONE"  # FORWARD only: candles allowed before FORWARD_FROM
 
     def __post_init__(self) -> None:
         if self.strategy not in STRATEGIES:
@@ -262,8 +272,17 @@ class PaperConfig:
             object.__setattr__(self, name, t)
         if not self.start < self.end:
             raise ValueError("start must be before end")
-        if self.end > SEALED_FROM:
-            raise ValueError("2025 onwards is SEALED (D-036); end must be <= 2025-01-01")
+        if self.window not in WINDOWS:
+            raise ValueError(f"window must be one of {WINDOWS}")
+        if self.warmup_data not in WARMUP_DATA:
+            raise ValueError(f"warmup_data must be one of {WARMUP_DATA}")
+        if self.window == "HISTORICAL":
+            if self.end > SEALED_FROM:
+                raise ValueError("2025 onwards is SEALED (D-036); end must be <= 2025-01-01")
+            if self.warmup_data != "NONE":
+                raise ValueError("warmup_data is only for FORWARD runs")
+        elif self.start < FORWARD_FROM:
+            raise ValueError("a FORWARD run starts on or after 2026-11-01 (D-050)")
         if not isinstance(self.capital, Decimal) or not self.capital.is_finite() \
                 or self.capital <= 0:
             raise ValueError("capital must be a positive Decimal")
@@ -283,6 +302,9 @@ class PaperConfig:
             "fee_bps": str(filters.costs.taker_fee_bps),
             "slippage_bps": str(filters.costs.slippage_bps),
         }
+        if self.window == "FORWARD":  # absent in HISTORICAL runs: their run_id is unchanged
+            data["window"] = self.window
+            data["warmup_data"] = self.warmup_data
         if self.entry_filter is not None:  # absent without a filter: arm A is unchanged
             data["entry_filter"] = self.entry_filter
             data["entry_filter_status"] = ENTRY_FILTERS[self.entry_filter].status
@@ -381,6 +403,10 @@ class PaperLoop:
         self.faults = faults
         self.engines = {s: RiskEngine(config.policy, filters.symbols[s].to_risk_rules())
                         for s in config.symbols}
+        self._candles_in = candles
+        earliest = None
+        if config.window == "FORWARD":
+            earliest = SEEN_WARMUP_FROM if config.warmup_data != "NONE" else FORWARD_FROM
         self._bars: dict[str, dict[datetime, Candle]] = {}
         first_close: datetime | None = None
         for symbol in config.symbols:
@@ -389,6 +415,9 @@ class PaperLoop:
             for c in series:
                 if c.pair.symbol != symbol or c.timeframe != HOUR or not c.closed:
                     raise ValueError(f"{symbol}: candles must be closed 1h candles of the symbol")
+                if earliest is not None and c.open_time < earliest:
+                    raise ValueError(f"{symbol}: FORWARD run refuses candles before "
+                                     f"{_stamp(earliest)} (D-050/D-052)")
                 if c.close_time > config.end:
                     continue  # never read past the configured end
                 if c.close_time in by_close:
@@ -474,6 +503,7 @@ class PaperLoop:
                 raise PaperIntegrityError("files written without a committed tick")
             return self
         last = json.loads(lines[-1])
+        self._verify_segments()
         if last["heads"] != self._heads(include_ticks=False):
             raise PaperIntegrityError("run files do not match the last committed tick "
                                       "(interrupted mid-tick?); start a new run directory")
@@ -492,6 +522,45 @@ class PaperLoop:
                 continue
             self._accumulate(day, data["entries"], data["exits"], data["reasons"])
         return self
+
+    # --- forward data segments (TB-016-A) ---------------------------------------
+
+    def _segment_digest(self, through: datetime) -> str:
+        from .forward_public_data import candles_digest
+        return candles_digest({s: tuple(self._candles_in.get(s, ()))
+                               for s in self.config.symbols}, through)
+
+    def _verify_segments(self) -> None:
+        """FORWARD: the candles already processed must be byte-for-byte the
+        same content as when they were processed; a revision upstream (or a
+        swapped file) halts the run (INTEGRITY)."""
+        path = self.run_dir / SEGMENTS_FILE
+        if self.config.window != "FORWARD" or not path.exists():
+            return
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            seg = json.loads(line)
+            through = datetime.strptime(seg["through_tick_utc"], _FORMAT).replace(
+                tzinfo=timezone.utc)
+            if seg.get("schema") != SEGMENT_SCHEMA or seg.get("n") != n \
+                    or self._segment_digest(through) != seg["candles_sha256"]:
+                raise PaperIntegrityError(
+                    f"forward candles through {seg['through_tick_utc']} changed since "
+                    "they were processed; start a new run directory")
+
+    def _append_segment(self) -> None:
+        if self.config.window != "FORWARD" or self._last_tick is None:
+            return
+        path = self.run_dir / SEGMENTS_FILE
+        lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+        stamp = _stamp(self._last_tick)
+        if lines and json.loads(lines[-1])["through_tick_utc"] == stamp:
+            return
+        seg = {"schema": SEGMENT_SCHEMA, "n": len(lines) + 1, "through_tick_utc": stamp,
+               "candles_sha256": self._segment_digest(self._last_tick)}
+        with path.open("a", encoding="utf-8", newline="\n") as fh:
+            fh.write(_canonical(seg) + "\n")
+            fh.flush()
+            os.fsync(fh.fileno())
 
     def _heads(self, *, include_ticks: bool = True) -> dict[str, str]:
         heads = {"ledger": self.ledger.head_sha256, "orders": self.broker.head_sha256,
@@ -579,6 +648,7 @@ class PaperLoop:
                 tick += HOUR
             if self._last_tick == self.config.end:
                 status = "COMPLETE"
+            self._append_segment()
         except PaperIntegrityError as exc:
             self._write_summary("HALTED_INTEGRITY", self._halt_summary(str(exc)))
             raise
