@@ -1,6 +1,6 @@
 # TB-018-S1 — Pré-registro: freio do BTC por liquidez de stablecoins
 
-**Data:** 2026-12-10 · **Estado:** DOCUMENTED (pré-registro, D-054). Fixado **antes** de qualquer dado de stablecoin ser baixado ou lido. Não autoriza operar e não muda o TB-016-A.
+**Data:** 2026-12-10 · **Estado:** DOCUMENTED (pré-registro, D-054). Fixado **antes** de qualquer dado de stablecoin ser baixado ou lido. Não autoriza operar e não muda o TB-016-A. **Resultado:** reprovada no portão 0 em 2026-12-10, arquivada sem consumir N ([resultado](../validation/TB-018-S1-GATE0-DATA-QUALITY-RESULT.md), D-055).
 **Origem:** [TB-RES-009](TB-RES-009-NEXT-SPOT-FAMILY-AFTER-F2.md), aceita pelo Owner em 2026-12-10 (S1 e nova fonte pública de dado).
 **N:** 91 hoje. Passa a 93 **só** quando a rodada de retorno (portões 1–8) for executada. O portão 0 (dado) não olha retorno e não conta.
 
