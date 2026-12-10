@@ -1,6 +1,6 @@
 # TB-014-F2 — Código do freio por funding e testes sintéticos
 
-**Data:** 2026-12-07 · **Estado:** IMPLEMENTED (só dados sintéticos). **Não executado em dados reais.** A rodada única do [pré-registro TB-014-F2](../research/TB-014-F2-FUNDING-BRAKE-PREREGISTRATION.md) (D-050) é o próximo passo, na máquina do Owner, quando ele pedir.
+**Data:** 2026-12-07 · **Estado:** IMPLEMENTED. Rodada única do [pré-registro TB-014-F2](../research/TB-014-F2-FUNDING-BRAKE-PREREGISTRATION.md) (D-050) feita em 2026-12-10 na máquina do Owner: principal **REJEITADA** ([resultado](../validation/TB-014-F2-FUNDING-BRAKE-2020-2024-RESULT.md), D-051).
 
 ## O que foi feito
 
@@ -35,12 +35,12 @@ $env:PYTHONPATH = "src;."
 python research/run_tb014_f2.py `
   --universe-manifest docs/research/data/TB-006-F-UNIVERSE-LISTING.json `
   --data-dir C:\TraderBinanceData\xs_universe_1d `
-  --funding-dir C:\TraderBinanceData `
+  --funding-dir C:\TraderBinanceData\tb010 `
   --ledger docs/research/ledger/TB-RESEARCH-TRIALS.jsonl `
   --out C:\TraderBinanceData\reports\tb014-f2.json
 ```
 
-`--funding-dir` é a pasta que contém `um_funding/BTCUSDT/*.zip`. Tempo esperado: minutos (1.000 simulações do nulo e 2.000 sorteios do Reality Check).
+`--funding-dir` é a pasta que contém `um_funding/BTCUSDT/*.zip`; na máquina do Owner, `C:\TraderBinanceData\tb010` (corrigido em 2026-12-10: a versão anterior deste doc apontava para `C:\TraderBinanceData`, e uma tentativa parou em BLOCKED antes de calcular ou gravar no ledger). Tempo real: 918 s. Tempo esperado: minutos (1.000 simulações do nulo e 2.000 sorteios do Reality Check).
 
 ## Limites
 
