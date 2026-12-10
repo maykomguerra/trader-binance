@@ -51,6 +51,8 @@ jobs:
           PYTHONPATH=src:. python research/audit_tb010_f.py --help > /dev/null
           PYTHONPATH=src:. python research/run_tb013_f1.py --help > /dev/null
           PYTHONPATH=src:. python research/run_tb014_f2.py --help > /dev/null
+          PYTHONPATH=src:. python research/run_tb018_gate0.py --help > /dev/null
+          PYTHONPATH=src:. python examples/collect_stablecoin_supply.py --help > /dev/null
       - name: Check generated frontend artifact against Python calculations
         run: python examples/export_offline_dashboard.py --check
       - name: Check TB-011-E simulated-account fixture against the paper loop (synthetic)
