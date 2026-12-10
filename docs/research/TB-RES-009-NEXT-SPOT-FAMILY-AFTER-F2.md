@@ -1,6 +1,6 @@
 # TB-RES-009 — Próxima família Spot depois da F2
 
-**Data:** 2026-12-10 · **Estado:** DOCUMENTED (planejamento). Não é decisão nem pré-registro válido; a seção 6 é um **rascunho** que só vale com o aceite do Owner e o commit antes de qualquer dado. Não muda a frente única (TB-016-A) e não autoriza operar.
+**Data:** 2026-12-10 · **Estado:** DOCUMENTED (planejamento). S1 e a nova fonte de dado **aceitas pelo Owner em 2026-12-10 (D-054)**; o pré-registro válido é o [TB-018-S1](TB-018-S1-STABLECOIN-LIQUIDITY-PREREGISTRATION.md), que substitui o rascunho da seção 6 (mesmas regras, com fontes, folga de publicação e portão 0 detalhados). Não muda a frente única (TB-016-A) e não autoriza operar.
 **Base:** `trader-binance/develop@6e85a3b`; D-001 a D-053; ledger N = 91; [TB-RES-005](TB-RES-005-NEXT-SPOT-FAMILY-PLAN.md), [TB-RES-007](TB-RES-007-NEXT-SPOT-FAMILY-AFTER-F1.md), [TB-RES-004](TB-RES-004-MULTI-STRATEGY-EVIDENCE-STUDY.md), [TB-017-A](TB-017-A-CAPITAL-100-USDT-STUDY.md); fichas e estudos dos livros (pasta do projeto, fora do Git).
 **O que não foi feito:** nenhum dado de mercado lido ou calculado, nenhuma tentativa no ledger, nenhum código, nenhum acesso à Binance, nenhuma credencial. Só busca bibliográfica para conferir as fontes da seção 4.
 
