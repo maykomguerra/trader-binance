@@ -306,12 +306,18 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path,
     if item.kind != "spot_1h":
         raise ValueError("not a spot_1h file")
     _check_period(item, zip_path, judge)
-    micros = item.period >= SEALED_FROM
     lo, hi = _month_bounds_ms(item.period)
+    return parse_hourly_rows(_csv_rows(zip_path, checksum_path), lo, hi,
+                             micros=item.period >= SEALED_FROM)
+
+
+def parse_hourly_rows(rows: list[list[str]], lo: int, hi: int, *, micros: bool
+                      ) -> tuple[tuple[HourBar, ...], dict[str, int]]:
+    """Rows of a Spot 1h archive covering [lo, hi) ms (a month, or a day for
+    the forward daily files of TB-016-A); same strict rules as `parse_hourly`."""
     bars: list[HourBar] = []
     dropped = {name: 0 for name in HOURLY_ANOMALIES}
     previous, truncated = -1, False
-    rows = _csv_rows(zip_path, checksum_path)
     if not rows:
         raise ValueError("archive has no candles")
     for values in rows:
@@ -344,7 +350,7 @@ def parse_hourly(item: PublicFile, zip_path: Path, checksum_path: Path,
             if opening <= previous:
                 raise ValueError("timestamps not strictly increasing")
             if not lo <= opening < hi:
-                raise ValueError("candle outside the archive month")
+                raise ValueError("candle outside the archive period")
             o, h, low, c = (_dec(values[i], "OHLC") for i in (1, 2, 3, 4))
             base, quote = _dec(values[5], "volume"), _dec(values[7], "quote volume")
             trades = _uint(values[8], "trades")
