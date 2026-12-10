@@ -1,0 +1,684 @@
+{
+  "benchmarks": {
+    "btc_buy_and_hold": {
+      "sharpe_annualized": "0.912655",
+      "sum_net_change_quote": "867.10290444355699220000000"
+    },
+    "equal_weight_universe": {
+      "sharpe_annualized": "0.488207",
+      "sum_net_change_quote": "634.42576837537740105763305"
+    }
+  },
+  "costs_bps": {
+    "fee": "10",
+    "slippage": "5"
+  },
+  "dataset_sha256": "eb80468728fd3a9feb02c290ff76251a2bd1b19207bf70fa86fbd0ad42278c34",
+  "dropped_candles": {
+    "by_archive": {
+      "AGIXUSDT-1d-2024-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "AIONUSDT-1d-2023-02.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "AKROUSDT-1d-2024-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "ANCUSDT-1d-2022-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "ANTUSDT-1d-2024-02.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "ANYUSDT-1d-2022-03.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "AUTOUSDT-1d-2023-04.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BCCUSDT-1d-2018-11.zip": {
+        "TRUNCATED_CANDLE": 2
+      },
+      "BCHABCUSDT-1d-2019-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BCHSVUSDT-1d-2019-04.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BEAMUSDT-1d-2023-01.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BETHUSDT-1d-2023-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BLZUSDT-1d-2024-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BNXUSDT-1d-2023-02.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BONDUSDT-1d-2024-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BTCSTUSDT-1d-2021-03.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BTCSTUSDT-1d-2022-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BTGUSDT-1d-2022-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BTSUSDT-1d-2023-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BTTUSDT-1d-2022-01.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "BZRXUSDT-1d-2021-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "COCOSUSDT-1d-2021-01.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "COCOSUSDT-1d-2023-05.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "CVCUSDT-1d-2022-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "CVPUSDT-1d-2024-08.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "DNTUSDT-1d-2022-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "DOCKUSDT-1d-2024-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "DREPUSDT-1d-2021-03.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "DREPUSDT-1d-2024-04.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "EPSUSDT-1d-2022-05.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "EPXUSDT-1d-2024-08.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "ERDUSDT-1d-2020-08.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "FORUSDT-1d-2024-08.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "FRONTUSDT-1d-2024-08.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "FTTUSDT-1d-2022-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "GALUSDT-1d-2024-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "GFTUSDT-1d-2024-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "GTOUSDT-1d-2022-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "GXSUSDT-1d-2022-04.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "HCUSDT-1d-2020-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "HNTUSDT-1d-2022-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "IRISUSDT-1d-2024-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "KEEPUSDT-1d-2022-02.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "KEYUSDT-1d-2023-02.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "KEYUSDT-1d-2024-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "KLAYUSDT-1d-2024-10.zip": {
+        "GHOST_ROW_AFTER_TRUNCATION": 2,
+        "TRUNCATED_CANDLE": 1
+      },
+      "KP3RUSDT-1d-2024-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "LENDUSDT-1d-2020-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "LOOMUSDT-1d-2024-08.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "LUNAUSDT-1d-2022-05.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "MATICUSDT-1d-2024-09.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "MCOUSDT-1d-2020-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "MCUSDT-1d-2023-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "MDXUSDT-1d-2024-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "MFTUSDT-1d-2023-01.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "MIRUSDT-1d-2022-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "MITHUSDT-1d-2022-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "MOBUSDT-1d-2024-04.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "MULTIUSDT-1d-2024-02.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "NANOUSDT-1d-2022-01.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "NBSUSDT-1d-2022-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "NEBLUSDT-1d-2023-04.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "NPXSUSDT-1d-2021-04.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "NUUSDT-1d-2022-02.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "OAXUSDT-1d-2024-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "OCEANUSDT-1d-2024-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "OMGUSDT-1d-2024-06.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "OOKIUSDT-1d-2024-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "ORNUSDT-1d-2024-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "PERLUSDT-1d-2023-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "PLAUSDT-1d-2024-02.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "PNTUSDT-1d-2024-04.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "POLSUSDT-1d-2024-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "POLYUSDT-1d-2022-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "QUICKUSDT-1d-2023-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "RAMPUSDT-1d-2022-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "REEFUSDT-1d-2024-08.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "RENUSDT-1d-2024-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "REPUSDT-1d-2022-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "RGTUSDT-1d-2022-03.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "RNDRUSDT-1d-2024-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "SCRUSDT-1d-2024-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "SRMUSDT-1d-2022-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "STORMUSDT-1d-2020-06.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "STRATUSDT-1d-2020-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "STRAXUSDT-1d-2024-03.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "SUNUSDT-1d-2021-06.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "TCTUSDT-1d-2022-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "TOMOUSDT-1d-2023-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "TORNUSDT-1d-2022-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "TRIBEUSDT-1d-2022-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "TVKUSDT-1d-2023-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "UNFIUSDT-1d-2024-11.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "USUALUSDT-1d-2024-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "VENUSDT-1d-2018-07.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "VENUSDT-1d-2018-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "VGXUSDT-1d-2024-08.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "VIDTUSDT-1d-2022-10.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "WAVESUSDT-1d-2024-06.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "WNXMUSDT-1d-2024-06.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "WRXUSDT-1d-2024-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "WTCUSDT-1d-2023-12.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "XEMUSDT-1d-2024-06.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "XMRUSDT-1d-2024-02.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "XZCUSDT-1d-2021-01.zip": {
+        "TRUNCATED_CANDLE": 1
+      },
+      "YFIIUSDT-1d-2023-08.zip": {
+        "TRUNCATED_CANDLE": 1
+      }
+    },
+    "totals": {
+      "GHOST_ROW_AFTER_TRUNCATION": 2,
+      "TRUNCATED_CANDLE": 107
+    }
+  },
+  "eligible_at_first_rebalance": 34,
+  "end_utc_exclusive": "2024-12-30",
+  "limits": [
+    "ARCHIVE_COMPLETENESS_UNVERIFIED",
+    "UNVERIFIED_SIDECAR_ORIGIN",
+    "ASSUMED_AT_BAR_CLOSE_NOT_OBSERVED",
+    "DECLARED_SYMBOL_RULES_NOT_HISTORICAL",
+    "DELISTING_EXIT_PENALTY_ASSUMED",
+    "SEGMENTS_RESET_CASH_NOT_COMPOUNDED",
+    "IDEALIZED_NEXT_OPEN_FILLS",
+    "NOT_A_PROFITABILITY_CLAIM",
+    "NO_TRADING_AUTHORIZATION"
+  ],
+  "pbo": "0.719891",
+  "risk_audit_head_sha256": {
+    "xsmom_f14_k3": "f250617a61aaa82fdbfc1bf8d8fc6b557724448ef0c4d1ba12cafa5474d33174",
+    "xsmom_f14_k5": "0dff949a446bb08a3a45fa782cafdbb8b93c54a79a582c9050564812b5064ec2",
+    "xsmom_f28_k3": "9c6fcdd33b3fc91a89bd871e7de2bf37630297cefe3578cdb7955d6419f9c3ad",
+    "xsmom_f28_k5": "712800e64968c1ba26436540114fbfeca7b8cccacc836bcfc4c9041c573fa748",
+    "xsmom_f7_k3": "eda2b947eb0f81fc9c6ef1e79124685e4c67f3caa920495989aca16a35197284",
+    "xsmom_f7_k5": "d72d52e52b02bb12d17a6d2cc5f72b022c466c645b54fc4ccc4c43d5e3b32207"
+  },
+  "risk_policy_sha256": "956625bb7128d60fe1bcaf10e868e62a6cef20940b2b696e216390d051734260",
+  "schema": "TB-006-F-XS-MOMENTUM-STUDY/v1",
+  "segment_days": 91,
+  "segments": 22,
+  "status": "COMPLETE_OFFLINE_RESEARCH_NOT_AUTHORIZATION",
+  "study_start_utc": "2019-07-08",
+  "symbols_in_panel": 470,
+  "trials_for_deflation": 28,
+  "universe_manifest": "docs\\research\\data\\TB-006-F-UNIVERSE-LISTING.json",
+  "variants": [
+    {
+      "buys": 466,
+      "deflated_sharpe": "0.621782",
+      "entries_not_executed": {
+        "RISK_BELOW_EXCHANGE_MINIMUM": 105,
+        "RISK_MONTHLY_LIMIT_REACHED": 74,
+        "RISK_NON_POSITIVE_STOP": 2
+      },
+      "entries_reduced_by_risk": 464,
+      "family": "xs_momentum",
+      "fees_quote": "22.39345190311451188430045",
+      "forced_no_bar_exits": 0,
+      "gates": {
+        "10_sealed_2025_holdout": "NOT_EVALUATED",
+        "1_data_before_sealed_2025": "PASS",
+        "2_fixed_parameter_oos_segments": "PASS",
+        "3_costs_and_adverse_stress": "PASS",
+        "4_beats_btc_and_equal_weight_sharpe": "FAIL",
+        "5_deflated_sharpe_ge_0.95": "FAIL",
+        "6_pbo_lt_0.25": "FAIL",
+        "7_positive_in_2_of_3_regimes": "PASS",
+        "8_at_least_30_oos_buys": "PASS",
+        "9_all_grid_neighbors_positive": "PASS"
+      },
+      "params": {
+        "formation_days": "7",
+        "rebalance": "weekly_sunday_close",
+        "top_k": "3",
+        "universe": "20"
+      },
+      "positive_segments": 11,
+      "probabilistic_sharpe": "0.803818",
+      "regime_sums_quote": {
+        "bear": "-59.77663537002201602401295",
+        "bull": "89.08069186941482104538700",
+        "range": "30.60550861238636026140340"
+      },
+      "risk_stop_exits": 95,
+      "segments": 22,
+      "sells": 436,
+      "sharpe_annualized": "0.361779",
+      "stress_sum_net_change_quote": {
+        "adverse": "63.31926492975410873251130",
+        "severe": "-1.28717886685638629568020"
+      },
+      "sum_net_change_quote": "119.32031612587426030964955",
+      "turnover_x_initial_cash_per_segment": "5.089421",
+      "variant_id": "xsmom_f7_k3",
+      "verdict": "REJECTED",
+      "worst_segment_drawdown_pct": "20.27822858344563251151188277"
+    },
+    {
+      "buys": 452,
+      "deflated_sharpe": "0.621797",
+      "entries_not_executed": {
+        "RISK_BELOW_EXCHANGE_MINIMUM": 426,
+        "RISK_MONTHLY_LIMIT_REACHED": 124,
+        "RISK_NON_POSITIVE_STOP": 3
+      },
+      "entries_reduced_by_risk": 435,
+      "family": "xs_momentum",
+      "fees_quote": "20.83829986902462102396935",
+      "forced_no_bar_exits": 0,
+      "gates": {
+        "10_sealed_2025_holdout": "NOT_EVALUATED",
+        "1_data_before_sealed_2025": "PASS",
+        "2_fixed_parameter_oos_segments": "PASS",
+        "3_costs_and_adverse_stress": "PASS",
+        "4_beats_btc_and_equal_weight_sharpe": "FAIL",
+        "5_deflated_sharpe_ge_0.95": "FAIL",
+        "6_pbo_lt_0.25": "FAIL",
+        "7_positive_in_2_of_3_regimes": "PASS",
+        "8_at_least_30_oos_buys": "PASS",
+        "9_all_grid_neighbors_positive": "PASS"
+      },
+      "params": {
+        "formation_days": "7",
+        "rebalance": "weekly_sunday_close",
+        "top_k": "5",
+        "universe": "20"
+      },
+      "positive_segments": 11,
+      "probabilistic_sharpe": "0.803701",
+      "regime_sums_quote": {
+        "bear": "-58.06310670010140001997225",
+        "bull": "109.06650141534901839376450",
+        "range": "0.96022445071947583259400"
+      },
+      "risk_stop_exits": 91,
+      "segments": 22,
+      "sells": 419,
+      "sharpe_annualized": "0.361906",
+      "stress_sum_net_change_quote": {
+        "adverse": "63.43119964605794280605900",
+        "severe": "-14.32052825840294278326100"
+      },
+      "sum_net_change_quote": "131.33848143714674745148065",
+      "turnover_x_initial_cash_per_segment": "4.735977",
+      "variant_id": "xsmom_f7_k5",
+      "verdict": "REJECTED",
+      "worst_segment_drawdown_pct": "22.99201957421878034787672652"
+    },
+    {
+      "buys": 396,
+      "deflated_sharpe": "0.683924",
+      "entries_not_executed": {
+        "RISK_BELOW_EXCHANGE_MINIMUM": 86,
+        "RISK_MONTHLY_LIMIT_REACHED": 65,
+        "RISK_NON_POSITIVE_STOP": 3
+      },
+      "entries_reduced_by_risk": 395,
+      "family": "xs_momentum",
+      "fees_quote": "17.99743621317568796233625",
+      "forced_no_bar_exits": 0,
+      "gates": {
+        "10_sealed_2025_holdout": "NOT_EVALUATED",
+        "1_data_before_sealed_2025": "PASS",
+        "2_fixed_parameter_oos_segments": "PASS",
+        "3_costs_and_adverse_stress": "PASS",
+        "4_beats_btc_and_equal_weight_sharpe": "FAIL",
+        "5_deflated_sharpe_ge_0.95": "FAIL",
+        "6_pbo_lt_0.25": "FAIL",
+        "7_positive_in_2_of_3_regimes": "FAIL",
+        "8_at_least_30_oos_buys": "PASS",
+        "9_all_grid_neighbors_positive": "PASS"
+      },
+      "params": {
+        "formation_days": "14",
+        "rebalance": "weekly_sunday_close",
+        "top_k": "3",
+        "universe": "20"
+      },
+      "positive_segments": 13,
+      "probabilistic_sharpe": "0.847323",
+      "regime_sums_quote": {
+        "bear": "-62.36917047287102168016480",
+        "bull": "177.86040489931551403239890",
+        "range": "-43.95420049757046727208445"
+      },
+      "risk_stop_exits": 96,
+      "segments": 22,
+      "sells": 370,
+      "sharpe_annualized": "0.432637",
+      "stress_sum_net_change_quote": {
+        "adverse": "125.21591562380993912287980",
+        "severe": "57.05715569551018891384160"
+      },
+      "sum_net_change_quote": "155.96231325369670565541375",
+      "turnover_x_initial_cash_per_segment": "4.090326",
+      "variant_id": "xsmom_f14_k3",
+      "verdict": "REJECTED",
+      "worst_segment_drawdown_pct": "20.95781639866627205414120035"
+    },
+    {
+      "buys": 373,
+      "deflated_sharpe": "0.752253",
+      "entries_not_executed": {
+        "RISK_BELOW_EXCHANGE_MINIMUM": 403,
+        "RISK_MONTHLY_LIMIT_REACHED": 146,
+        "RISK_NON_POSITIVE_STOP": 3
+      },
+      "entries_reduced_by_risk": 363,
+      "family": "xs_momentum",
+      "fees_quote": "16.33617253671078627777300",
+      "forced_no_bar_exits": 0,
+      "gates": {
+        "10_sealed_2025_holdout": "NOT_EVALUATED",
+        "1_data_before_sealed_2025": "PASS",
+        "2_fixed_parameter_oos_segments": "PASS",
+        "3_costs_and_adverse_stress": "PASS",
+        "4_beats_btc_and_equal_weight_sharpe": "FAIL",
+        "5_deflated_sharpe_ge_0.95": "FAIL",
+        "6_pbo_lt_0.25": "FAIL",
+        "7_positive_in_2_of_3_regimes": "FAIL",
+        "8_at_least_30_oos_buys": "PASS",
+        "9_all_grid_neighbors_positive": "PASS"
+      },
+      "params": {
+        "formation_days": "14",
+        "rebalance": "weekly_sunday_close",
+        "top_k": "5",
+        "universe": "20"
+      },
+      "positive_segments": 12,
+      "probabilistic_sharpe": "0.889810",
+      "regime_sums_quote": {
+        "bear": "-54.98261815303394439645140",
+        "bull": "193.78919143162628078167390",
+        "range": "-40.94449255962718885685230"
+      },
+      "risk_stop_exits": 95,
+      "segments": 22,
+      "sells": 342,
+      "sharpe_annualized": "0.519543",
+      "stress_sum_net_change_quote": {
+        "adverse": "122.41726298234118455623330",
+        "severe": "48.88353094254817239753980"
+      },
+      "sum_net_change_quote": "178.22898972881719301212700",
+      "turnover_x_initial_cash_per_segment": "3.712766",
+      "variant_id": "xsmom_f14_k5",
+      "verdict": "REJECTED",
+      "worst_segment_drawdown_pct": "20.46151373362917969147788963"
+    },
+    {
+      "buys": 318,
+      "deflated_sharpe": "0.450262",
+      "entries_not_executed": {
+        "RISK_BELOW_EXCHANGE_MINIMUM": 88,
+        "RISK_MONTHLY_LIMIT_REACHED": 123,
+        "RISK_NON_POSITIVE_STOP": 1
+      },
+      "entries_reduced_by_risk": 317,
+      "family": "xs_momentum",
+      "fees_quote": "13.31640881622468743841580",
+      "forced_no_bar_exits": 0,
+      "gates": {
+        "10_sealed_2025_holdout": "NOT_EVALUATED",
+        "1_data_before_sealed_2025": "PASS",
+        "2_fixed_parameter_oos_segments": "PASS",
+        "3_costs_and_adverse_stress": "PASS",
+        "4_beats_btc_and_equal_weight_sharpe": "FAIL",
+        "5_deflated_sharpe_ge_0.95": "FAIL",
+        "6_pbo_lt_0.25": "FAIL",
+        "7_positive_in_2_of_3_regimes": "FAIL",
+        "8_at_least_30_oos_buys": "PASS",
+        "9_all_grid_neighbors_positive": "PASS"
+      },
+      "params": {
+        "formation_days": "28",
+        "rebalance": "weekly_sunday_close",
+        "top_k": "3",
+        "universe": "20"
+      },
+      "positive_segments": 11,
+      "probabilistic_sharpe": "0.661517",
+      "regime_sums_quote": {
+        "bear": "-72.95712410103832396476585",
+        "bull": "114.56702850606143054657325",
+        "range": "-78.69918903707580473079485"
+      },
+      "risk_stop_exits": 91,
+      "segments": 22,
+      "sells": 289,
+      "sharpe_annualized": "0.177371",
+      "stress_sum_net_change_quote": {
+        "adverse": "18.53765388030218646611950",
+        "severe": "-32.70684653210201869767460"
+      },
+      "sum_net_change_quote": "40.89264036927779779698420",
+      "turnover_x_initial_cash_per_segment": "3.026457",
+      "variant_id": "xsmom_f28_k3",
+      "verdict": "REJECTED",
+      "worst_segment_drawdown_pct": "23.42403162557636321977577981"
+    },
+    {
+      "buys": 310,
+      "deflated_sharpe": "0.636537",
+      "entries_not_executed": {
+        "RISK_BELOW_EXCHANGE_MINIMUM": 334,
+        "RISK_MONTHLY_LIMIT_REACHED": 223,
+        "RISK_NON_POSITIVE_STOP": 1
+      },
+      "entries_reduced_by_risk": 304,
+      "family": "xs_momentum",
+      "fees_quote": "12.06260904185859065186970",
+      "forced_no_bar_exits": 0,
+      "gates": {
+        "10_sealed_2025_holdout": "NOT_EVALUATED",
+        "1_data_before_sealed_2025": "PASS",
+        "2_fixed_parameter_oos_segments": "PASS",
+        "3_costs_and_adverse_stress": "PASS",
+        "4_beats_btc_and_equal_weight_sharpe": "FAIL",
+        "5_deflated_sharpe_ge_0.95": "FAIL",
+        "6_pbo_lt_0.25": "FAIL",
+        "7_positive_in_2_of_3_regimes": "FAIL",
+        "8_at_least_30_oos_buys": "PASS",
+        "9_all_grid_neighbors_positive": "PASS"
+      },
+      "params": {
+        "formation_days": "28",
+        "rebalance": "weekly_sunday_close",
+        "top_k": "5",
+        "universe": "20"
+      },
+      "positive_segments": 13,
+      "probabilistic_sharpe": "0.813577",
+      "regime_sums_quote": {
+        "bear": "-58.82136817844982540164530",
+        "bull": "130.33047125399667190623325",
+        "range": "-58.21998346429717048889125"
+      },
+      "risk_stop_exits": 99,
+      "segments": 22,
+      "sells": 274,
+      "sharpe_annualized": "0.379178",
+      "stress_sum_net_change_quote": {
+        "adverse": "92.34472653613250876700980",
+        "severe": "52.93254125680724097746800"
+      },
+      "sum_net_change_quote": "122.54840111465355023413030",
+      "turnover_x_initial_cash_per_segment": "2.741502",
+      "variant_id": "xsmom_f28_k5",
+      "verdict": "REJECTED",
+      "worst_segment_drawdown_pct": "22.61124015129483865672293639"
+    }
+  ],
+  "virtual_cash_per_segment_quote": "200"
+}

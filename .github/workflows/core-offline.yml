@@ -10,8 +10,11 @@ on:
       - "src/**"
       - "tests/**"
       - "frontend/src/generated/tb004-indicators.json"
+      - "frontend/src/generated/tb011-paper-account.json"
       - "pyproject.toml"
       - "examples/**"
+      - "research/**"
+      - "docs/research/ledger/**"
       - ".github/workflows/core-offline.yml"
   workflow_dispatch:
 
@@ -32,13 +35,28 @@ jobs:
       - name: Lint (ruff — erros reais, ver pyproject.toml)
         run: |
           python -m pip install --disable-pip-version-check -q "ruff==0.16.9"
-          ruff check src tests examples
+          ruff check src tests examples research
       - name: Python syntax
         run: python -m compileall -q src tests
       - name: Unit tests (stdlib; no SDK and no test broker)
         run: python -m unittest discover -s tests -p "test_*.py" -v
+      - name: TB-010 research tests (numpy, outside src; D-025)
+        run: |
+          python -m pip install --disable-pip-version-check -q -r research/requirements.txt
+          PYTHONPATH=src:. python -m unittest discover -s research/tests -t . -p "test_*.py" -v
+          PYTHONPATH=src:. python research/run_tb010_d1.py --help > /dev/null
+          PYTHONPATH=src:. python research/run_tb010_d1b.py --help > /dev/null
+          PYTHONPATH=src:. python research/run_tb010_d2.py --help > /dev/null
+          PYTHONPATH=src:. python research/run_tb010_d4.py --help > /dev/null
+          PYTHONPATH=src:. python research/audit_tb010_f.py --help > /dev/null
+          PYTHONPATH=src:. python research/run_tb013_f1.py --help > /dev/null
+          PYTHONPATH=src:. python research/run_tb014_f2.py --help > /dev/null
       - name: Check generated frontend artifact against Python calculations
         run: python examples/export_offline_dashboard.py --check
+      - name: Check TB-011-E simulated-account fixture against the paper loop (synthetic)
+        run: python examples/export_paper_report.py --fixture --check
+      - name: Check TB-015-A filter A/B fixture against the paper loop (synthetic)
+        run: python examples/compare_filter_ab.py --fixture --check
       - name: Run deterministic historical replay example
         run: python examples/offline_historical_replay.py
       - name: Run offline Spot fee/slippage simulation example
@@ -57,10 +75,18 @@ jobs:
         run: python examples/offline_multi_archive_demo.py
       - name: Run retrospective external-input research on generated offline fixtures
         run: python examples/offline_external_research_demo.py
+      - name: Run TB-009 confluence funnel demo (synthetic, offline)
+        run: python examples/offline_confluence_funnel_demo.py
       - name: TB-005-L CLIs parse (no network in CI)
         run: |
           python examples/collect_binance_spot_history.py --help > /dev/null
           python examples/research_collected_spot_history.py --help > /dev/null
+          python examples/research_strategy_library.py --help > /dev/null
+          python examples/list_xs_momentum_universe.py --help > /dev/null
+          python examples/collect_xs_momentum_universe.py --help > /dev/null
+          python examples/research_xs_momentum.py --help > /dev/null
+      - name: TB-006-A strategy registry and research-trial ledger chain
+        run: python examples/strategy_library_status.py
       - name: No executable exchange client code in offline package
         run: |
           python - <<'PY'

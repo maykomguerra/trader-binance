@@ -1,0 +1,491 @@
+{
+  "btc_hold": {
+    "total_return": -0.17091968025989568
+  },
+  "coverage": {
+    "dropped": {},
+    "per_symbol": {
+      "BTCUSDT": {
+        "covered_months": 25
+      },
+      "ETHUSDT": {
+        "covered_months": 25
+      }
+    }
+  },
+  "d4_sma50_btc": {
+    "total_return": 0.17082034352144104
+  },
+  "dataset_sha256": "fd49b2f434bde3d025fc8d17577444e31ed6129135318b6c9ea71f7c29de7374",
+  "decision_days": 669,
+  "family": "tb_res003_c1_funding_carry",
+  "frozen_config_sha256": "53c4dde5d25c0bc2ae8c4797ee351402db3f59e70edf56e205cde13052d62072",
+  "runtime_seconds": 5.1,
+  "study": "TB-RES-003-JUDGE",
+  "variants": [
+    {
+      "adverse": {
+        "annualized_return": 0.019541824494234694,
+        "by_year": {
+          "2025": 0.025549289627186944,
+          "2026": 0.010296563640488143
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.03610892315428815,
+        "max_drawdown": 0.002976615255029569,
+        "sharpe": 6.859108423856189,
+        "total_return": 0.03610892315428682,
+        "worst_30d": -0.0011830210922784135
+      },
+      "base": {
+        "annualized_return": 0.02051852369785445,
+        "by_year": {
+          "2025": 0.0273481600516432,
+          "2026": 0.010299086447164596
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.037928907563352654,
+        "max_drawdown": 0.0015792756881565229,
+        "sharpe": 10.346317662985888,
+        "total_return": 0.03792890756335421,
+        "worst_30d": -0.0011833104279477258
+      },
+      "correlation": {
+        "btc": -0.030892476577029412,
+        "d4": -0.013144033728426402
+      },
+      "counts": {
+        "deferred_exits": 0,
+        "entries": 1,
+        "entry_attempts": 1,
+        "exits": 0,
+        "funding_events": 2006,
+        "funding_price_fallback": 3,
+        "liquidations": 0,
+        "mark_missing_hours": 24,
+        "no_open_price": 0,
+        "rebalances": 0,
+        "refused_min_order": 0,
+        "refused_symbol_days": 0
+      },
+      "decomposition": {
+        "basis_and_price_residual": 1.7190158974835748,
+        "funding_net": 390.05112889102185,
+        "funding_paid": 49.0063180366467,
+        "funding_received": 439.05744692766854,
+        "liquidation_loss": 0.0,
+        "perp_fees": 2.4942810126263546,
+        "slippage": 4.991783147332201,
+        "spot_fees": 4.9950049950049955,
+        "total_pnl": 379.28907563354187
+      },
+      "execution_200_usdt": {
+        "counts": {
+          "deferred_exits": 0,
+          "entries": 0,
+          "entry_attempts": 1,
+          "exits": 0,
+          "funding_events": 0,
+          "funding_price_fallback": 0,
+          "liquidations": 0,
+          "mark_missing_hours": 0,
+          "no_open_price": 0,
+          "rebalances": 0,
+          "refused_min_order": 1,
+          "refused_symbol_days": 669
+        },
+        "inviable_200_usdt": true,
+        "metrics": {
+          "annualized_return": 0.0,
+          "by_year": {
+            "2025": 0.0,
+            "2026": 0.0
+          },
+          "days": 669,
+          "half_2020_2022": 0.0,
+          "half_2023_2024": 0.0,
+          "max_drawdown": 0.0,
+          "sharpe": 0.0,
+          "total_return": 0.0,
+          "worst_30d": 0.0
+        },
+        "refused_share": 1.0
+      },
+      "gates": {
+        "J1_adverse_return_positive": true,
+        "J2_sharpe_ge_05_and_half_validation": true,
+        "J3_dd_le_15pct_worst30_ge_m8pct_no_liquidation": true,
+        "J4_corr_le_030_btc_and_d4": true,
+        "J5_base_return_ge_4pct": false
+      },
+      "severe": {
+        "annualized_return": 0.017596850350424464,
+        "by_year": {
+          "2025": 0.021971381041492766,
+          "2026": 0.010291476759291207
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.032488975758141025,
+        "max_drawdown": 0.006440959756772502,
+        "sharpe": 3.424991388081092,
+        "total_return": 0.03248897575813925,
+        "worst_30d": -0.00266812247678494
+      },
+      "validation_sharpe": 9.107714912552652,
+      "variant_id": "c1_btc_always_l1",
+      "verdict": "REJECTED_BY_JUDGE"
+    },
+    {
+      "adverse": {
+        "annualized_return": 0.021528990971108053,
+        "by_year": {
+          "2025": 0.028639089906548065,
+          "2026": 0.010863142523805047
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.03981334294575989,
+        "max_drawdown": 0.003968820340039203,
+        "sharpe": 5.862331280064728,
+        "total_return": 0.039813342945759,
+        "worst_30d": -0.0012479944920740227
+      },
+      "base": {
+        "annualized_return": 0.0231547181734737,
+        "by_year": {
+          "2025": 0.03164819885467485,
+          "2026": 0.01085665280178505
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.04284844516322628,
+        "max_drawdown": 0.0016645778334651862,
+        "sharpe": 9.752646940248658,
+        "total_return": 0.04284844516322783,
+        "worst_30d": -0.0012472503449515449
+      },
+      "correlation": {
+        "btc": -0.025270985160287883,
+        "d4": -0.007920908012144075
+      },
+      "counts": {
+        "deferred_exits": 0,
+        "entries": 1,
+        "entry_attempts": 1,
+        "exits": 0,
+        "funding_events": 2006,
+        "funding_price_fallback": 3,
+        "liquidations": 0,
+        "mark_missing_hours": 24,
+        "no_open_price": 0,
+        "rebalances": 1,
+        "refused_min_order": 0,
+        "refused_symbol_days": 0
+      },
+      "decomposition": {
+        "basis_and_price_residual": 1.7825728625088644,
+        "funding_net": 447.73479716138553,
+        "funding_paid": 54.90760825260599,
+        "funding_received": 502.6424054139915,
+        "liquidation_loss": 0.0,
+        "perp_fees": 4.204425088594862,
+        "slippage": 8.412447564529398,
+        "spot_fees": 8.416045738490974,
+        "total_pnl": 428.48445163227916
+      },
+      "execution_200_usdt": {
+        "counts": {
+          "deferred_exits": 0,
+          "entries": 1,
+          "entry_attempts": 1,
+          "exits": 0,
+          "funding_events": 2006,
+          "funding_price_fallback": 3,
+          "liquidations": 0,
+          "mark_missing_hours": 24,
+          "no_open_price": 0,
+          "rebalances": 1,
+          "refused_min_order": 0,
+          "refused_symbol_days": 0
+        },
+        "inviable_200_usdt": false,
+        "metrics": {
+          "annualized_return": 0.023154718173472588,
+          "by_year": {
+            "2025": 0.031648198854673515,
+            "2026": 0.010856652801784383
+          },
+          "days": 669,
+          "half_2020_2022": 0.0,
+          "half_2023_2024": 0.04284844516322206,
+          "max_drawdown": 0.0016645778334662964,
+          "sharpe": 9.752646940247413,
+          "total_return": 0.042848445163225835,
+          "worst_30d": -0.001247250344952211
+        },
+        "refused_share": 0.0
+      },
+      "gates": {
+        "J1_adverse_return_positive": true,
+        "J2_sharpe_ge_05_and_half_validation": true,
+        "J3_dd_le_15pct_worst30_ge_m8pct_no_liquidation": true,
+        "J4_corr_le_030_btc_and_d4": true,
+        "J5_base_return_ge_4pct": false
+      },
+      "severe": {
+        "annualized_return": 0.0184102438055751,
+        "by_year": {
+          "2025": 0.022809919709808613,
+          "2026": 0.010942627022916929
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.03400214717653327,
+        "max_drawdown": 0.008587946342363262,
+        "sharpe": 2.654112699953585,
+        "total_return": 0.03400214717653438,
+        "worst_30d": -0.00355749663571292
+      },
+      "validation_sharpe": 8.775704914344459,
+      "variant_id": "c1_btc_always_l2",
+      "verdict": "REJECTED_BY_JUDGE"
+    },
+    {
+      "adverse": {
+        "annualized_return": 0.017166237036326804,
+        "by_year": {
+          "2025": 0.023177334070391797,
+          "2026": 0.008318177984333541
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.03168830524472277,
+        "max_drawdown": 0.0029466639988182664,
+        "sharpe": 6.408997790813201,
+        "total_return": 0.031688305244722104,
+        "worst_30d": -0.0008979040329010202
+      },
+      "base": {
+        "annualized_return": 0.018140069401274328,
+        "by_year": {
+          "2025": 0.024971436012630743,
+          "2026": 0.008320220992936722
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.03349942487170399,
+        "max_drawdown": 0.0017256667012741644,
+        "sharpe": 10.355031158058235,
+        "total_return": 0.0334994248717031,
+        "worst_30d": -0.000898124293608138
+      },
+      "correlation": {
+        "btc": -0.04571566250706798,
+        "d4": -0.05914174934865724
+      },
+      "counts": {
+        "deferred_exits": 0,
+        "entries": 2,
+        "entry_attempts": 2,
+        "exits": 0,
+        "funding_events": 4012,
+        "funding_price_fallback": 6,
+        "liquidations": 0,
+        "mark_missing_hours": 48,
+        "no_open_price": 0,
+        "rebalances": 0,
+        "refused_min_order": 0,
+        "refused_symbol_days": 0
+      },
+      "decomposition": {
+        "basis_and_price_residual": 0.7996776574674085,
+        "funding_net": 346.67546839642483,
+        "funding_paid": 54.256020456449036,
+        "funding_received": 400.9314888528739,
+        "liquidation_loss": 0.0,
+        "perp_fees": 2.494195125058267,
+        "slippage": 4.991697216798847,
+        "spot_fees": 4.9950049950049955,
+        "total_pnl": 334.99424871703013
+      },
+      "execution_200_usdt": {
+        "counts": {
+          "deferred_exits": 0,
+          "entries": 1,
+          "entry_attempts": 2,
+          "exits": 0,
+          "funding_events": 2006,
+          "funding_price_fallback": 3,
+          "liquidations": 0,
+          "mark_missing_hours": 24,
+          "no_open_price": 0,
+          "rebalances": 0,
+          "refused_min_order": 1,
+          "refused_symbol_days": 669
+        },
+        "inviable_200_usdt": true,
+        "metrics": {
+          "annualized_return": 0.007904135472042606,
+          "by_year": {
+            "2025": 0.011297355986808144,
+            "2026": 0.0032014472143628847
+          },
+          "days": 669,
+          "half_2020_2022": 0.0,
+          "half_2023_2024": 0.014534971090024884,
+          "max_drawdown": 0.0009827372570268,
+          "sharpe": 7.234279079834455,
+          "total_return": 0.014534971090025106,
+          "worst_30d": -0.0005435380604227324
+        },
+        "refused_share": 0.5
+      },
+      "gates": {
+        "J1_adverse_return_positive": true,
+        "J2_sharpe_ge_05_and_half_validation": true,
+        "J3_dd_le_15pct_worst30_ge_m8pct_no_liquidation": true,
+        "J4_corr_le_030_btc_and_d4": true,
+        "J5_base_return_ge_4pct": false
+      },
+      "severe": {
+        "annualized_return": 0.01522698293180258,
+        "by_year": {
+          "2025": 0.019608919600664354,
+          "2026": 0.008314058559286908
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.02808600786579518,
+        "max_drawdown": 0.006411076582464759,
+        "sharpe": 3.0289687101515184,
+        "total_return": 0.028086007865794516,
+        "worst_30d": -0.002617824215475406
+      },
+      "validation_sharpe": 8.933163779512222,
+      "variant_id": "c1_btceth_always_l1",
+      "verdict": "REJECTED_BY_JUDGE"
+    },
+    {
+      "adverse": {
+        "annualized_return": 0.019127886472128264,
+        "by_year": {
+          "2025": 0.026315514453414846,
+          "2026": 0.008791169074793714
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.03533802766505634,
+        "max_drawdown": 0.003928885331757503,
+        "sharpe": 5.527731419012074,
+        "total_return": 0.03533802766505478,
+        "worst_30d": -0.000948868099520439
+      },
+      "base": {
+        "annualized_return": 0.0204113195423119,
+        "by_year": {
+          "2025": 0.0289310222106538,
+          "2026": 0.008550670245675907
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.03772907208712173,
+        "max_drawdown": 0.001751279776214254,
+        "sharpe": 9.649638022351697,
+        "total_return": 0.037729072087121285,
+        "worst_30d": -0.000923343189058845
+      },
+      "correlation": {
+        "btc": -0.04358099185198647,
+        "d4": -0.056099179443550674
+      },
+      "counts": {
+        "deferred_exits": 0,
+        "entries": 2,
+        "entry_attempts": 2,
+        "exits": 0,
+        "funding_events": 4012,
+        "funding_price_fallback": 6,
+        "liquidations": 0,
+        "mark_missing_hours": 48,
+        "no_open_price": 0,
+        "rebalances": 2,
+        "refused_min_order": 0,
+        "refused_symbol_days": 0
+      },
+      "decomposition": {
+        "basis_and_price_residual": 0.8347741786947935,
+        "funding_net": 398.25845344936596,
+        "funding_paid": 58.49666010381908,
+        "funding_received": 456.755113553185,
+        "liquidation_loss": 0.0,
+        "perp_fees": 4.358326869322198,
+        "slippage": 8.720277596974908,
+        "spot_fees": 8.723902290550521,
+        "total_pnl": 377.2907208712131
+      },
+      "execution_200_usdt": {
+        "counts": {
+          "deferred_exits": 0,
+          "entries": 1,
+          "entry_attempts": 2,
+          "exits": 0,
+          "funding_events": 2006,
+          "funding_price_fallback": 3,
+          "liquidations": 0,
+          "mark_missing_hours": 24,
+          "no_open_price": 0,
+          "rebalances": 1,
+          "refused_min_order": 1,
+          "refused_symbol_days": 669
+        },
+        "inviable_200_usdt": true,
+        "metrics": {
+          "annualized_return": 0.008863073094154572,
+          "by_year": {
+            "2025": 0.013106922783316488,
+            "2026": 0.0031565540124904867
+          },
+          "days": 669,
+          "half_2020_2022": 0.0,
+          "half_2023_2024": 0.016304849505508257,
+          "max_drawdown": 0.0009689703785407122,
+          "sharpe": 7.066617030323189,
+          "total_return": 0.016304849505508257,
+          "worst_30d": -0.0005359235089946734
+        },
+        "refused_share": 0.5
+      },
+      "gates": {
+        "J1_adverse_return_positive": true,
+        "J2_sharpe_ge_05_and_half_validation": true,
+        "J3_dd_le_15pct_worst30_ge_m8pct_no_liquidation": true,
+        "J4_corr_le_030_btc_and_d4": true,
+        "J5_base_return_ge_4pct": false
+      },
+      "severe": {
+        "annualized_return": 0.015959884802211555,
+        "by_year": {
+          "2025": 0.020431140422061622,
+          "2026": 0.008835098701061028
+        },
+        "days": 669,
+        "half_2020_2022": 0.0,
+        "half_2023_2024": 0.029446750265328392,
+        "max_drawdown": 0.008548102109952715,
+        "sharpe": 2.379210322047967,
+        "total_return": 0.029446750265329946,
+        "worst_30d": -0.0034904322873003935
+      },
+      "validation_sharpe": 8.806424353146271,
+      "variant_id": "c1_btceth_always_l2",
+      "verdict": "REJECTED_BY_JUDGE"
+    }
+  ],
+  "window": [
+    "2025-01-01",
+    "2026-10-31"
+  ]
+}

@@ -3,6 +3,7 @@ import { AppShell, type OfflineRoute } from "./components/AppShell";
 import { SyntheticMarketReadAdapter } from "./data/synthetic-market-read-adapter";
 import { DashboardPage } from "./pages/DashboardPage";
 import { MarketsPage } from "./pages/MarketsPage";
+import { PaperAccountPage } from "./pages/PaperAccountPage";
 import { ScreenerPage } from "./pages/ScreenerPage";
 
 interface AppLocation {
@@ -13,7 +14,7 @@ interface AppLocation {
 function readLocation(): AppLocation {
   const raw = window.location.hash.replace(/^#/, "") || "/dashboard";
   const [rawRoute, rawQuery = ""] = raw.split("?", 2);
-  const route: OfflineRoute = rawRoute === "/markets" || rawRoute === "/screener"
+  const route: OfflineRoute = rawRoute === "/markets" || rawRoute === "/screener" || rawRoute === "/paper"
     ? rawRoute
     : "/dashboard";
   const scenario = new URLSearchParams(rawQuery).get("scenario") ?? "normal";
@@ -43,7 +44,9 @@ export function App() {
 
   return (
     <AppShell route={location.route} scenario={location.scenario} onScenarioChange={changeScenario}>
-      {location.route === "/markets" ? (
+      {location.route === "/paper" ? (
+        <PaperAccountPage />
+      ) : location.route === "/markets" ? (
         <MarketsPage adapter={adapter} scenario={location.scenario} />
       ) : location.route === "/screener" ? (
         <ScreenerPage adapter={adapter} scenario={location.scenario} />

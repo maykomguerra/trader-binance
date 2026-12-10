@@ -64,6 +64,8 @@ def main() -> int:
     p.add_argument("--from", dest="first", required=True, help="YYYY-MM (or YYYY-MM-DD if daily)")
     p.add_argument("--to", dest="last", required=True, help="inclusive, same format")
     p.add_argument("--data-dir", type=Path, required=True)
+    p.add_argument("--gap-tolerant", action="store_true",
+                   help="TB-009-E: accept months with exchange gaps (counted, never filled)")
     p.add_argument("--combine-out", type=Path, default=None,
                    help="new folder for combined.csv, manifest.json, custody.json")
     args = p.parse_args()
@@ -75,7 +77,7 @@ def main() -> int:
         print(f"TB-005-L: {len(planned)} public archive(s) planned -> {args.data_dir}")
         collected = collect_spot_klines(
             planned, args.data_dir, https_get,
-            base_asset=args.base, quote_asset=args.quote,
+            base_asset=args.base, quote_asset=args.quote, gap_tolerant=args.gap_tolerant,
             progress=lambda r: print(
                 f"  {r.status:27} {r.planned.zip_name} candles={r.candles} sha256={r.zip_sha256}"
             ),

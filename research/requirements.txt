@@ -1,0 +1,2 @@
+# Dependências só da pesquisa TB-010 (D-025). O pacote src/ continua só stdlib (D-004).
+numpy==2.5.3

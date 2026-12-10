@@ -48,6 +48,41 @@ class AlignmentResearchPolicy:
             raise ValueError("distinct EMA and SMA periods required for research")
         _decimal(self.base_quantity, "base_quantity", positive=True)
 
+    # --- TB-006-A StrategySpec plugin surface (same semantics as TB-005-C) ---
+    @property
+    def family(self) -> str:
+        return "ema_sma_crossover"
+
+    @property
+    def variant_id(self) -> str:
+        return f"ema{self.ema_period}_sma{self.sma_period}"
+
+    @property
+    def params(self) -> tuple[tuple[str, str], ...]:
+        return (("ema_period", str(self.ema_period)),
+                ("sma_period", str(self.sma_period)))
+
+    @property
+    def warmup_bars(self) -> int:
+        return max(self.ema_period, self.sma_period)
+
+    def target_exposure(
+        self, admitted: tuple, previous: Decimal | None,
+    ) -> Decimal | None:
+        """1 while EMA > SMA, 0 while EMA < SMA, unchanged on equality.
+
+        Reproduces `evaluate_alignment_research` transitions exactly when the
+        generic evaluator turns target changes into unit intents.
+        """
+        as_of = admitted[-1].close_time
+        ema = ema_close(admitted, self.ema_period, as_of=as_of).value
+        sma = sma_close(admitted, self.sma_period, as_of=as_of).value
+        if ema > sma:
+            return Decimal(1)
+        if ema < sma:
+            return Decimal(0)
+        return previous
+
 
 @dataclass(frozen=True, slots=True)
 class CausalObservation:

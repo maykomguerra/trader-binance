@@ -170,7 +170,7 @@ class ReplayTests(unittest.TestCase):
 
     def test_no_unbounded_window_allocations(self) -> None:
         with self.assertRaisesRegex(ValueError, "budget"):
-            window(10001)
+            window(300_001)
 
 
 if __name__ == "__main__":

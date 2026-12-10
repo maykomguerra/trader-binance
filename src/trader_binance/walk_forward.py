@@ -16,11 +16,8 @@ from decimal import Decimal, localcontext
 from .holdout_research import HoldoutPlan, HoldoutReport, evaluate_sealed_holdout
 from .offline_backtest import SimulationStatus
 from .replay import CandleReceipt, HistoricalWindow, query_historical
-from .strategy_research import (
-    AlignmentResearchPolicy,
-    OfflineMetrics,
-    evaluate_alignment_research,
-)
+from .strategy_plugin import StrategySpec, evaluate_strategy
+from .strategy_research import OfflineMetrics
 
 # TB-005-L: long collected histories need many small folds. Each fold window is
 # still capped at 512 slots by HoldoutPlan; the TOTAL is capped by the TB-005-A
@@ -82,7 +79,7 @@ class AggregateAssessment:
     sum_independent_buy_hold_net_change_quote: Decimal
     selected_beats_buy_hold_folds: int
     selected_beats_cash_folds: int
-    selected_policies: tuple[AlignmentResearchPolicy, ...]
+    selected_policies: tuple[StrategySpec, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -214,10 +211,11 @@ def evaluate_rolling_walk_forward(
         selected = report.selected_policy
         if selected is None:
             raise AssertionError("no trained policy in completed fold")
-        comparison = evaluate_alignment_research(
+        comparison = evaluate_strategy(
             fold_evidence, report.holdout_window, selected,
             initial_quote_cash=plan.holdout.initial_quote_cash,
             costs=plan.holdout.baseline_costs,
+            context_slots=train_slots if plan.holdout.warm_start else 0,
         )
         if (comparison.status is not SimulationStatus.COMPLETE
             or comparison.strategy_metrics is None

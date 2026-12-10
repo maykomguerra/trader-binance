@@ -1,0 +1,47 @@
+{
+  "note": "Summary of C:\\TraderBinanceData\\reports\\tb013-f1.json (23749 bytes, Owner machine); values copied from the single run, not recomputed",
+  "study": "TB-013-F1",
+  "family": "tb013_f1_constant_mix",
+  "dataset_sha256": "eb80468728fd3a9feb02c290ff76251a2bd1b19207bf70fa86fbd0ad42278c34",
+  "window": ["2020-01-01", "2024-12-31"],
+  "n_total": 89,
+  "runtime_seconds": 234.8,
+  "dropped_candles_files": 106,
+  "window_days_missing_a_candle": 0,
+  "steps": {"BTCUSDT": 1e-05, "ETHUSDT": 0.0001},
+  "dsr_trial_sharpes": "D4 archived 12 + H1 archived 2 (annual/sqrt(365)) + F1 variants run here",
+  "benchmarks": {
+    "btc_hold_base": {"total_return": 11.98573307995208, "sharpe": 1.1207846133734694, "max_drawdown": 0.7662921827025991},
+    "parked_mix_base": {"total_return": 12.263041283651582, "sharpe": 1.0996438126833539, "max_drawdown": 0.7617642208885543, "mean_weights_btc_eth_cash": [0.24520175988072182, 0.6742284070437848, 0.08056983307549231]},
+    "parked_mix_severe": {"total_return": 12.1860699839054, "sharpe": 1.0981286574111953, "max_drawdown": 0.7616682557186799},
+    "d4_btc_sma50_daily": {"sharpe": 1.521636547449393, "max_drawdown": 0.5847135479018597, "total_return": 18.149430903345202, "trades": 86, "archived_1h": {"sharpe": 1.521829359652933, "max_drawdown": 0.5847134577666555}},
+    "h1_main_rerun_sharpe": 1.223
+  },
+  "variants": {
+    "f1_band25_third": {
+      "verdict": "REJECTED",
+      "base": {"total_return": 9.766019943391688, "sharpe": 1.2269859933992429, "max_drawdown": 0.5911809531482177, "rebalances": 20, "fees_paid": 168.01864518315006, "rebalancing_return": -0.1882691372858648},
+      "adverse": {"total_return": 9.795967617067296, "sharpe": 1.2286505606770999, "rebalancing_return": -0.18442674905712086},
+      "severe": {"total_return": 9.679296527360453, "sharpe": 1.2239864931447708, "max_drawdown": 0.591825701504204, "rebalancing_return": -0.19010770150656375},
+      "deflated_sharpe": 0.8691137975873477,
+      "semester_rr_base": {"2020H1": 0.109940994088924, "2020H2": -0.34143992286819724, "2021H1": -0.45395383384726906, "2021H2": -0.21444986650696873, "2022H1": 0.1953190470701308, "2022H2": -0.03884474834116136, "2023H1": -0.17263511872657666, "2023H2": -0.018988930215754873, "2024H1": -0.14939304070670478, "2024H2": 0.05436243950148478},
+      "half_rr_base": {"2020-2022": -0.021130403227845873, "2023-2024": -0.17074668026176987},
+      "null_random_dates": {"draws": 1000, "seed": 20261207, "rebalances": 20, "p_value": 0.642, "null_rr_p95": 0.0240723762356094},
+      "null_shuffled_paths_informative": {"draws": 1000, "seed": 20261208, "mean_rr": -0.21545308427786392, "rr_p05_p50_p95": [-0.29323077171927703, -0.21698620751861114, -0.1329537561210417], "share_ge_main": 0.288},
+      "verification_200_usdt": {"rebalance_orders": 40, "rebalance_refused_min_notional": 2, "total_return": 9.68918403779375},
+      "d018_informative_base": {"total_return": 0.8044848425261502, "sharpe": 0.5539549319004826, "max_drawdown": 0.44552379209440374, "mean_exposure": 0.36176868989995364, "risk_decisions": {"ENTRY:REDUCED:DRAWDOWN_SIZE_CUT+RISK_PER_TRADE_CAP": 2, "ENTRY:REDUCED:RISK_PER_TRADE_CAP": 2, "ENTRY:REJECTED:MONTHLY_LIMIT_REACHED": 38, "STOP_EXIT": 2}},
+      "correlation": {"btc_hold": [0.9388105033078055, 0.9383433139476791], "d4_btc_sma50": [0.6466321007112756, 0.13251649727968], "h1_archived": [0.6391494917876517, 0.2927406588202793], "excess_vs_btc_hold": [-0.6548287305836704, -0.4967255038134391], "excess_vs_d4_btc_sma50": [-0.3983556690873106, 0.03799349921746109], "excess_vs_h1_archived": [-0.509642071397278, -0.19786508993759472], "_columns": ["all_days", "btc_worst_10pct_days"]},
+      "gates": {"1_severe_return_and_sharpe_positive": true, "2_rr_positive_base_and_severe": false, "3_dd_le_60pct_btc": false, "4_dsr_095": false, "5_rr_6_of_10_semesters_and_both_halves": false, "6_beats_random_dates_null": false, "7_refusals_le_5pct_at_200_usdt": true}
+    },
+    "f1_monthly_third_control": {
+      "verdict": "CONTROL_NOT_A_CANDIDATE",
+      "base": {"total_return": 9.26357675322689, "sharpe": 1.2204304560902413, "max_drawdown": 0.5834604006568372, "rebalances": 59, "fees_paid": 234.6026095311001, "rebalancing_return": -0.2261520918374823},
+      "severe": {"total_return": 9.042771440187801, "sharpe": 1.2110778059159175, "rebalancing_return": -0.23838024123595836},
+      "deflated_sharpe": 0.8651905505027567,
+      "half_rr_base": {"2020-2022": -0.0899138898290921, "2023-2024": -0.14969814447866792},
+      "null_random_dates": {"p_value": 0.722, "rebalances": 59, "null_rr_p95": -0.10314171936158516},
+      "verification_200_usdt": {"rebalance_orders": 118, "rebalance_refused_min_notional": 29},
+      "gates": {"1_severe_return_and_sharpe_positive": true, "2_rr_positive_base_and_severe": false, "3_dd_le_60pct_btc": false, "4_dsr_095": false, "5_rr_6_of_10_semesters_and_both_halves": false, "6_beats_random_dates_null": false, "7_refusals_le_5pct_at_200_usdt": false}
+    }
+  }
+}

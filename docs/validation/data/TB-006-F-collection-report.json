@@ -1,0 +1,303 @@
+{
+  "dropped_candles_by_archive": {
+    "BCCUSDT-1d-2018-11.zip": {
+      "TRUNCATED_CANDLE": 2
+    },
+    "BCHABCUSDT-1d-2019-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BCHSVUSDT-1d-2019-04.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BEAMUSDT-1d-2023-01.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BETHUSDT-1d-2023-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BLZUSDT-1d-2024-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BNXUSDT-1d-2023-02.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BONDUSDT-1d-2024-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BTCSTUSDT-1d-2021-03.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BTCSTUSDT-1d-2022-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BTGUSDT-1d-2022-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BTSUSDT-1d-2023-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BTTUSDT-1d-2022-01.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "BZRXUSDT-1d-2021-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "COCOSUSDT-1d-2021-01.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "COCOSUSDT-1d-2023-05.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "CVCUSDT-1d-2022-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "CVPUSDT-1d-2024-08.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "DNTUSDT-1d-2022-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "DOCKUSDT-1d-2024-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "DREPUSDT-1d-2021-03.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "DREPUSDT-1d-2024-04.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "EPSUSDT-1d-2022-05.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "EPXUSDT-1d-2024-08.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "ERDUSDT-1d-2020-08.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "FORUSDT-1d-2024-08.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "FRONTUSDT-1d-2024-08.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "FTTUSDT-1d-2022-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "GALUSDT-1d-2024-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "GFTUSDT-1d-2024-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "GTOUSDT-1d-2022-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "GXSUSDT-1d-2022-04.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "HCUSDT-1d-2020-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "HNTUSDT-1d-2022-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "IRISUSDT-1d-2024-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "KEEPUSDT-1d-2022-02.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "KEYUSDT-1d-2023-02.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "KEYUSDT-1d-2024-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "KLAYUSDT-1d-2024-10.zip": {
+      "GHOST_ROW_AFTER_TRUNCATION": 2,
+      "TRUNCATED_CANDLE": 1
+    },
+    "KP3RUSDT-1d-2024-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "LENDUSDT-1d-2020-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "LOOMUSDT-1d-2024-08.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "LUNAUSDT-1d-2022-05.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "MATICUSDT-1d-2024-09.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "MCOUSDT-1d-2020-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "MCUSDT-1d-2023-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "MDXUSDT-1d-2024-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "MFTUSDT-1d-2023-01.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "MIRUSDT-1d-2022-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "MITHUSDT-1d-2022-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "MOBUSDT-1d-2024-04.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "MULTIUSDT-1d-2024-02.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "NANOUSDT-1d-2022-01.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "NBSUSDT-1d-2022-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "NEBLUSDT-1d-2023-04.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "NPXSUSDT-1d-2021-04.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "NUUSDT-1d-2022-02.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "OAXUSDT-1d-2024-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "OCEANUSDT-1d-2024-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "OMGUSDT-1d-2024-06.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "OOKIUSDT-1d-2024-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "ORNUSDT-1d-2024-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "PERLUSDT-1d-2023-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "PLAUSDT-1d-2024-02.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "PNTUSDT-1d-2024-04.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "POLSUSDT-1d-2024-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "POLYUSDT-1d-2022-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "QUICKUSDT-1d-2023-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "RAMPUSDT-1d-2022-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "REEFUSDT-1d-2024-08.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "RENUSDT-1d-2024-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "REPUSDT-1d-2022-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "RGTUSDT-1d-2022-03.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "RNDRUSDT-1d-2024-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "SCRUSDT-1d-2024-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "SRMUSDT-1d-2022-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "STORMUSDT-1d-2020-06.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "STRATUSDT-1d-2020-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "STRAXUSDT-1d-2024-03.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "SUNUSDT-1d-2021-06.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "TCTUSDT-1d-2022-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "TOMOUSDT-1d-2023-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "TORNUSDT-1d-2022-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "TRIBEUSDT-1d-2022-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "TVKUSDT-1d-2023-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "UNFIUSDT-1d-2024-11.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "USUALUSDT-1d-2024-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "VENUSDT-1d-2018-07.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "VENUSDT-1d-2018-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "VGXUSDT-1d-2024-08.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "VIDTUSDT-1d-2022-10.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "WAVESUSDT-1d-2024-06.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "WNXMUSDT-1d-2024-06.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "WRXUSDT-1d-2024-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "WTCUSDT-1d-2023-12.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "XEMUSDT-1d-2024-06.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "XMRUSDT-1d-2024-02.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "XZCUSDT-1d-2021-01.zip": {
+      "TRUNCATED_CANDLE": 1
+    },
+    "YFIIUSDT-1d-2023-08.zip": {
+      "TRUNCATED_CANDLE": 1
+    }
+  },
+  "failed_symbols": {}
+}
